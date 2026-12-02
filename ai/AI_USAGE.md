@@ -79,6 +79,23 @@ Nhật ký ghi nhận các lượt trao đổi về chọn đề tài và lập 
 - **Kiểm chứng** — Đối chiếu thông tin trích dẫn với nhà xuất bản hoặc bản ghi DOI, kiểm tra tiêu đề của sáu PDF, đối chiếu khóa với danh mục và chạy BibTeX cho cả tám mục.
 - **Commit/issue liên quan** — `lastest commit - add references`.
 
+## 7. Nghiên cứu và thiết kế PCAM cho phương pháp Jacobi
+
+- **Thời gian** — 29/11-02/12/2026.
+- **Người sử dụng** — Đặng Thị Thùy Dương.
+- **Công cụ/mô hình** — ChatGPT (GPT-6.2).
+- **Mục đích** — Nghiên cứu phương pháp Jacobi và xây dựng quy trình thiết kế thuật toán song song trên GPU theo PCAM..
+- **Prompt chính hoặc bản tóm tắt** — Đọc và phân tích các tài liệu về Jacobi, đối chiếu với kiến thức PCAM trong slide môn học, tìm thêm tài liệu kỹ thuật khi cần thiết. Đồng thời, phân tích phụ thuộc dữ liệu, lựa chọn phương án song song hóa và xây dựng quy trình PCAM.
+- **Kết quả** — AI đề xuất sử dụng Jacobi cổ điển với phương án one-thread-per-row, double buffering, pointer swapping, reduction trên GPU và đồng bộ giữa các vòng lặp thông qua thứ tự kernel trong cùng CUDA stream. AI hỗ trợ xây dựng giả thuật toán, phân tích độ phức tạp và tổng hợp tài liệu tham khảo.
+- **Phần đã sử dụng** — Bản dự thảo tài liệu `human-doc/jacobi_pcam.md`, gồm cơ sở lý thuyết, phân tích khả năng song song hóa, quy trình PCAM, giả thuật toán song song và tài liệu tham khảo.
+- **Chỉnh sửa của nhóm** — Chỉnh sửa lại các kĩ thuật cho đúng chuẩn công thức hơn.
+- **Kiểm chứng** — Đã đối chiếu nội dung với tài liệu Templates for the Solution of Linear Systems, CUDA-Based Jacobi's Iterative Method và các nguồn kỹ thuật bổ sung được liệt kê trong tài liệu. Chưa biên dịch, chạy kiểm thử, profiling hoặc benchmark.
+- **Commit/issue liên quan** — `0c16622` (add AGENTS.md) và `fb852eb` (update checklist and outline).
+
+
+
+
+
 ## Mẫu cho phiên tiếp theo
 
 - **Thời gian** — [ĐIỀN].
