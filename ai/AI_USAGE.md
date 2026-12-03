@@ -77,7 +77,7 @@ Nhật ký ghi nhận các lượt trao đổi về chọn đề tài và lập 
 - **Phần đã sử dụng** — Khóa trích dẫn và ghi chú về các mục liên quan đến lý thuyết, triển khai GPU, hội tụ và đồng bộ trong `references/`.
 - **Chỉnh sửa của nhóm** — Yêu cầu lưu các tệp tải về bên ngoài kho và chỉ đưa danh mục cùng BibTeX vào `references/`.
 - **Kiểm chứng** — Đối chiếu thông tin trích dẫn với nhà xuất bản hoặc bản ghi DOI, kiểm tra tiêu đề của sáu PDF, đối chiếu khóa với danh mục và chạy BibTeX cho cả tám mục.
-- **Commit/issue liên quan** — `lastest commit - add references`.
+- **Commit/issue liên quan** — `5f099a9` (add references).
 
 ## 7. Nghiên cứu và thiết kế PCAM cho phương pháp Jacobi
 
@@ -90,11 +90,20 @@ Nhật ký ghi nhận các lượt trao đổi về chọn đề tài và lập 
 - **Phần đã sử dụng** — Bản dự thảo tài liệu `human-doc/jacobi_pcam.md`, gồm cơ sở lý thuyết, phân tích khả năng song song hóa, quy trình PCAM, giả thuật toán song song và tài liệu tham khảo.
 - **Chỉnh sửa của nhóm** — Chỉnh sửa lại các kĩ thuật cho đúng chuẩn công thức hơn.
 - **Kiểm chứng** — Đã đối chiếu nội dung với tài liệu Templates for the Solution of Linear Systems, CUDA-Based Jacobi's Iterative Method và các nguồn kỹ thuật bổ sung được liệt kê trong tài liệu. Chưa biên dịch, chạy kiểm thử, profiling hoặc benchmark.
-- **Commit/issue liên quan** — `0c16622` (add AGENTS.md) và `fb852eb` (update checklist and outline).
+- **Commit/issue liên quan** — `5bc876a` (add jacobi pcam design) và `c493318` (update AI usage for Jacobi).
 
+## 8. Viết lại tài liệu PCAM Jacobi
 
-
-
+- **Thời gian** — 03/12/2026.
+- **Người sử dụng** — Đoàn Vĩnh Nhân.
+- **Công cụ/mô hình** — Codex.
+- **Mục đích** — Viết lại phần PCAM của Jacobi theo hướng độc lập với phần cứng và tách riêng các phương án triển khai trên GPU bằng CUDA.
+- **Prompt chính hoặc bản tóm tắt** — Làm rõ quan hệ phụ thuộc giữa các phần tử của vector nghiệm qua từng vòng lặp, phạm vi giao tiếp và đồng bộ giữa các tác vụ; đọc lại tài liệu tham khảo; không mặc định một thread xử lý một hàng trong phần PCAM; trình bày riêng các phương án ánh xạ lên GPU và sửa các thuật ngữ dịch chưa tự nhiên.
+- **Kết quả** — Viết lại `human-doc/jacobi_pcam.md` thành hai lớp: thiết kế PCAM độc lập với phần cứng và các phương án triển khai CUDA. Tài liệu so sánh bốn cách phân công công việc trên GPU, nêu phương án cơ sở và các phương án cần đo thử.
+- **Phần đã sử dụng** — Nội dung phân tích, giả thuật toán và bảng so sánh các phương án triển khai trong `human-doc/jacobi_pcam.md`.
+- **Chỉnh sửa của nhóm** — Yêu cầu PCAM chỉ mô tả cấu trúc thuật toán, không gắn sẵn với thread hoặc CUDA; phần triển khai phần cứng được đặt sau PCAM. Nhóm cũng yêu cầu thay các cách dịch máy và thuật ngữ gượng bằng tiếng Việt tự nhiên hơn. Hoạt ảnh minh họa không được duyệt nên không đưa vào commit.
+- **Kiểm chứng** — Đã đối chiếu các khẳng định với nguồn được liệt kê trong tài liệu, kiểm tra công thức ví dụ Jacobi, rà soát cấu trúc Markdown, số cặp dấu phân cách công thức và khối mã, rồi chạy `git diff --check`. Chưa cài đặt bộ giải, chạy benchmark hoặc tạo số liệu thực nghiệm.
+- **Commit/issue liên quan** — `lastest commit - edit jacobi PCAM`.
 
 ## Mẫu cho phiên tiếp theo
 

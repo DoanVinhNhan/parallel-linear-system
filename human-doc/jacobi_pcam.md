@@ -3,390 +3,778 @@
 **Đề tài:** Giải hệ phương trình tuyến tính song song trên GPU  
 **Trạng thái:** Bản đề xuất thiết kế kỹ thuật — cần nhóm rà soát, chưa cài đặt và chưa benchmark.
 
-Phạm vi: Jacobi cổ điển (synchronous point Jacobi) cho hệ đại số $Ax=b$, với ma trận thực, đặc, đối xứng xác định dương (SPD), lưu trữ tường minh. Thiết kế dưới đây giả định một GPU hỗ trợ CUDA và dùng một thread cho một hàng ở phiên bản cơ sở. Đây là lựa chọn đề xuất, không phải kết luận tối ưu hay cấu hình đã được kiểm chứng. 
+Phạm vi là Jacobi cổ điển (synchronous point Jacobi) cho hệ đại số
+$Ax=b$, với ma trận thực, đặc, đối xứng xác định dương (SPD) và lưu trữ
+tường minh. Ngoài tính SPD, dữ liệu chính phải thỏa điều kiện hội tụ của
+Jacobi.
+
+Tài liệu tách hai lớp thiết kế:
+
+1. Mục 3 áp dụng PCAM ở mức thuật toán, độc lập với CPU, GPU, CUDA và
+   cách tổ chức bộ nhớ cụ thể.
+2. Mục 4 trình bày các phương án triển khai PCAM trên GPU bằng CUDA. Các cấu
+   hình trong mục này là đề xuất cần kiểm chứng, không phải kết quả tối ưu
+   đã được đo.
 
 ## 1. Cơ sở lý thuyết
 
 ### 1.1. Phát biểu bài toán
 
-Cho $A=(a_{ij})\in\mathbb R^{n\times n}$, $b\in\mathbb R^n$ và $a_{ii}\ne 0 \ \forall i$. Cần tìm $x\in\mathbb R^n$ thỏa mãn:
+Cho $A=(a_{ij})\in\mathbb R^{n\times n}$, $b\in\mathbb R^n$ và
+$a_{ii}\ne 0$ với mọi $i$. Cần tìm vector cột
 
-$$Ax=b$$ Hay ta có hệ phương trình: $$\begin{cases}
-a_{11}x_1+a_{12}x_2+\cdots+a_{1n}x_n=b_1,\\
-a_{21}x_1+a_{22}x_2+\cdots+a_{2n}x_n=b_2,\\
-\qquad\vdots\\
-a_{n1}x_1+a_{n2}x_2+\cdots+a_{nn}x_n=b_n.
-\end{cases}.$$
+$$
+x=(x_1,\ldots,x_n)^T
+$$
 
+thỏa mãn $Ax=b$. Phương trình hàng thứ $i$ là
 
-Bộ dữ liệu chính dùng chung với Blocked Cholesky và Conjugate Gradient (CG). Ngoài tính SPD, ma trận phải thỏa điều kiện hội tụ của Jacobi.
+$$
+a_{ii}x_i+\sum_{\substack{j=1\\j\ne i}}^n a_{ij}x_j=b_i.
+$$
+
+Bộ dữ liệu chính dùng chung với Blocked Cholesky và Conjugate Gradient
+(CG). Nguồn ma trận, kích thước, kiểu số và chuẩn kiểm chứng cuối vẫn là
+các quyết định nhóm cần khóa trước khi benchmark.
 
 ### 1.2. Công thức lặp Jacobi
 
-Từ phương trình thứ $i$,
+Từ phương trình hàng thứ $i$, công thức cập nhật là
 
-$$a_{ii}x_i+\sum_{\substack{j=1\\j\ne i}}^na_{ij}x_j=b_i,$$
+$$
+x_i^{(k+1)}
+=
+\frac{1}{a_{ii}}
+\left(
+b_i-\sum_{\substack{j=1\\j\ne i}}^n a_{ij}x_j^{(k)}
+\right),
+\qquad i=1,\ldots,n.
+$$
 
-Suy ra công thức cập nhật:
+Phân tích $A=D+L+U$, trong đó $D$ là phần đường chéo, còn $L,U$ là
+phần tam giác dưới và trên nghiêm ngặt. Khi đó
 
-$$x_i^{(k+1)}=\frac{1}{a_{ii}}\left(b_i-\sum_{\substack{j=1\\j\ne i}}^n a_{ij}x_j^{(k)}\right),\qquad i=1,\ldots,n.$$
+$$
+x^{(k+1)}
+=B_Jx^{(k)}+D^{-1}b,
+\qquad
+B_J=-D^{-1}(L+U)=I-D^{-1}A.
+$$
 
-Phân tích $A=D+L+U$, trong đó $D$ là phần đường chéo, $L,U$ là phần tam giác dưới và trên nghiêm ngặt của $A$. Khi đó
+Một dạng tương đương, hữu ích khi tổ chức phép nhân ma trận--vector, là
 
-$$x^{(k+1)}=B_Jx^{(k)}+D^{-1}b,\qquad B_J=-D^{-1}(L+U)=I-D^{-1}A.$$
+$$
+x^{(k+1)}
+=x^{(k)}+D^{-1}\left(b-Ax^{(k)}\right).
+$$
 
-<!-- Công thức trên tương đương phương trình (2.3)–(2.4) trong [1, mục 2.2.1] và phương trình (2) trong [2, mục III.B]. Tài liệu [1] dùng quy ước $A=D-L-U$, nên cần thống nhất dấu khi đối chiếu. -->
+Mọi thành phần mới đều phải được tính từ cùng một phiên bản
+$x^{(k)}$. Nếu một thành phần mới được dùng ngay để tính thành phần khác
+trong cùng vòng, phương pháp không còn là Jacobi đồng bộ.
 
 ### 1.3. Điều kiện hội tụ
 
-Gọi $x^*$ là nghiệm chính xác và $e^{(k)}=x^{(k)}-x^*$. Vì $x^*=B_Jx^*+D^{-1}b$ nên
+Gọi $x^\star$ là nghiệm chính xác và
+$e^{(k)}=x^{(k)}-x^\star$. Khi đó
 
-$$e^{(k+1)}=B_Je^{(k)},\qquad e^{(k)}=B_J^ke^{(0)}.$$
+$$
+e^{(k+1)}=B_Je^{(k)},
+\qquad
+e^{(k)}=B_J^ke^{(0)}.
+$$
 
-Jacobi hội tụ với mọi nghiệm khởi tạo khi và chỉ khi $\rho(B_J)<1$. Một điều kiện đủ là $A$ chéo trội nghiêm ngặt theo hàng:
+Jacobi hội tụ với mọi nghiệm khởi tạo khi và chỉ khi
+$\rho(B_J)<1$. Một điều kiện đủ là $A$ chéo trội nghiêm ngặt theo hàng:
 
-$$|a_{ii}|>\sum_{j\ne i}|a_{ij}|,\quad i=1,\ldots,n.$$
+$$
+|a_{ii}|>\sum_{j\ne i}|a_{ij}|,
+\qquad i=1,\ldots,n.
+$$
 
-Thật vậy, đặt
+Đặt
 
-$$\gamma=\|B_J\|_\infty=\max_i\frac{\sum_{j\ne i}|a_{ij}|}{|a_{ii}|}.$$
+$$
+\gamma
+=\|B_J\|_\infty
+=\max_i
+\frac{\sum_{j\ne i}|a_{ij}|}{|a_{ii}|}.
+$$
 
-Khi $\gamma<1$ thì $\rho(B_J)\leq\gamma<1$, đồng thời $\|e^{(k)}\|_\infty\leq\gamma^k\|e^{(0)}\|_\infty$.
+Nếu $\gamma<1$ thì $\rho(B_J)\leq\gamma<1$ và
 
-**Lưu ý:** SPD không đủ để bảo đảm Jacobi cổ điển hội tụ. Ví dụ, ma trận cấp 3 có đường chéo bằng 1 và mọi phần tử ngoài đường chéo bằng 0.6 có các trị riêng 2.2, 0.4, 0.4 (SPD), nhưng $B_J=I-A$ có trị riêng -1.2 nên Jacobi không hội tụ với mọi nghiệm khởi tạo.
+$$
+\|e^{(k)}\|_\infty
+\leq
+\gamma^k\|e^{(0)}\|_\infty.
+$$
 
-Để dùng chung dữ liệu với Cholesky và CG, đề xuất ma trận đối xứng, đường chéo dương và chéo trội nghiêm ngặt. Định lý Gershgorin bảo đảm tất cả trị riêng của ma trận đối xứng này dương; bất đẳng thức trên bảo đảm Jacobi hội tụ. Có thể điều chỉnh độ chéo trội để khảo sát tốc độ hội tụ, thay vì chỉ chọn ma trận quá dễ giải. Đây là đề xuất bộ dữ liệu, chưa chốt nguồn và kích thước.
+**SPD không đủ để bảo đảm Jacobi hội tụ.** Ví dụ, ma trận cấp 3 có
+đường chéo bằng 1 và mọi phần tử ngoài đường chéo bằng 0.6 có các trị
+riêng $2.2,0.4,0.4$, nên là SPD. Tuy nhiên, $B_J=I-A$ có trị riêng
+$-1.2$, vì vậy Jacobi không hội tụ với mọi nghiệm khởi tạo.
 
-### 1.4. Giả thuật toán tuần tự và độ phức tạp
+Để dùng chung dữ liệu với Cholesky và CG, một lựa chọn đủ là ma trận đối
+xứng, đường chéo dương và chéo trội nghiêm ngặt. Đây mới là đề xuất cho
+bộ dữ liệu, chưa phải nguồn dữ liệu đã chốt.
 
-Dùng hai vector `x_old` và `x_new` để bảo toàn toàn bộ nghiệm của vòng trước. Cách tổ chức này dựa trên Figure 2.1 của [1]. Quy ước chỉ số từ 0 trong giả thuật toán.
+### 1.4. Thuật toán tuần tự và độ phức tạp
 
-```text
+Hai phiên bản nghiệm được giữ riêng để bảo toàn toàn bộ dữ liệu của vòng
+trước [1, Figure 2.1]:
+
+~~~text
 Input: A, b, n, x0, STOP, Kmax, q
 Output: x, iterations, status
 
-x_old <- copy(x0)
-allocate x_new
+x_current <- sao_chép(x0)
+allocate x_next
 
-if STOP(A, b, x_old) is satisfied:
-    return x_old, 0, converged
+if STOP(A, b, x_current):
+    return x_current, 0, converged
 
 for k = 1,...,Kmax:
     for i = 0,...,n-1:
         sum <- 0
         for j = 0,...,n-1:
             if j != i:
-                sum <- sum + A[i,j] * x_old[j]
-        x_new[i] <- (b[i] - sum) / A[i,i]
+                sum <- sum + A[i,j] * x_current[j]
+        x_next[i] <- (b[i] - sum) / A[i,i]
 
     if numerical_error_detected:
         return failure, k, numerical_error
 
-    swap(x_old, x_new)
+    swap(x_current, x_next)
+
     if k mod q == 0 or k == Kmax:
-        if STOP(A, b, x_old) is satisfied:
-            return x_old, k, converged
+        if STOP(A, b, x_current):
+            return x_current, k, converged
 
-return x_old, Kmax, max_iterations
-```
+return x_current, Kmax, max_iterations
+~~~
 
-`STOP` là phép kiểm tra dừng theo chuẩn và ngưỡng do nhóm lựa chọn; giả thuật toán dùng lịch kiểm tra phần dư để minh họa (xem mục 3.2 và 4.2). Nếu dùng độ chênh hai nghiệm liên tiếp thì phải giữ cả hai vector tại thời điểm kiểm tra và không áp dụng kiểm tra độ chênh ở vòng 0. `q` là số nguyên dương; `Kmax` là giới hạn vòng lặp. Cách phát hiện lỗi số học cần được thống nhất khi cài đặt.
+<code>STOP</code>, chuẩn, ngưỡng, lịch kiểm tra $q$ và cách phát hiện
+lỗi số học vẫn là các quyết định nhóm cần xác nhận.
 
 | Công việc | Chi phí |
-|---|---|
-| Một thành phần nghiệm | $\Theta(n)$ |
+|---|---:|
+| Tính một thành phần nghiệm | $\Theta(n)$ |
 | Một vòng cập nhật toàn bộ nghiệm | $\Theta(n^2)$ |
 | $K$ vòng cập nhật | $\Theta(Kn^2)$ |
 | Lưu ma trận đặc | $\Theta(n^2)$ |
-| Hai vector nghiệm | $2n$ phần tử |
+| Hai phiên bản nghiệm | $2n$ phần tử |
 
-Nếu tính lại phần dư đầy đủ tại $N_{check}$ lần kiểm tra, chi phí tính toán bổ sung là $\Theta(N_{check}n^2)$. Việc hoán đổi con trỏ có chi phí $\Theta(1)$, không sao chép nội dung vector.
+Nếu tính lại phần dư đầy đủ tại $N_{\mathrm{check}}$ lần kiểm tra, chi
+phí bổ sung là $\Theta(N_{\mathrm{check}}n^2)$.
 
 ## 2. Phân tích khả năng song song hóa
 
-### 2.1. Phân tích phụ thuộc dữ liệu
+### 2.1. Phụ thuộc dữ liệu
 
-Xét một vòng lặp $k\to k+1$:
+Trong vòng $k\to k+1$, đặt
 
-$$x_i^{(k+1)}=\frac{b_i-S_i^{(k)}}{a_{ii}},\qquad S_i^{(k)}=\sum_{j\ne i}a_{ij}x_j^{(k)}.$$
+$$
+S_i^{(k)}
+=
+\sum_{j\ne i}a_{ij}x_j^{(k)},
+\qquad
+x_i^{(k+1)}
+=
+\frac{b_i-S_i^{(k)}}{a_{ii}}.
+$$
 
-Mỗi thành phần nghiệm mới chỉ phụ thuộc vào dữ liệu cố định $A,b$ và nghiệm cũ $x^{(k)}$. Các tác vụ cập nhật những hàng khác nhau không sử dụng kết quả mới của nhau và ghi vào các vị trí khác nhau. Vì vậy, chúng có thể thực hiện đồng thời trong cùng vòng lặp.
+Mỗi $x_i^{(k+1)}$ chỉ phụ thuộc vào dữ liệu cố định $A,b$ và nghiệm cũ
+$x^{(k)}$. Hai tác vụ cập nhật $x_i^{(k+1)}$ và
+$x_\ell^{(k+1)}$, với $i\ne\ell$, không sử dụng kết quả mới của nhau và
+ghi vào hai vị trí khác nhau. Vì vậy, chúng có thể được thực hiện đồng
+thời.
 
-Đối với ma trận đặc tổng quát, vòng $k+2$ cần các thành phần của vòng $k+1$. Thiết kế Jacobi đồng bộ chọn ranh giới hoàn thành toàn bộ vector giữa hai vòng. Không được ghi đè nghiệm cũ trong khi tác vụ khác còn cần đọc nó. Nếu ghi đè tuần tự, phương pháp có thể biến thành một dạng Gauss–Seidel; nếu nhiều thread đọc/ghi đồng thời, có nguy cơ race condition.
+Các vòng lặp không độc lập: mọi thành phần cần thiết của $x^{(k+1)}$
+phải sẵn sàng trước khi bắt đầu vòng $k+1\to k+2$.
 
-```mermaid
+~~~mermaid
 flowchart TD
-    X["Vector nghiệm cũ x(k), chỉ đọc"] --> T1["Tác vụ hàng 1"]
+    X["Phiên bản nghiệm x(k), chỉ đọc"] --> T1["Tác vụ hàng 1"]
     X --> T2["Tác vụ hàng 2"]
     X --> TN["Tác vụ hàng n"]
-    T1 --> Y["Vector nghiệm mới x(k+1)"]
+    T1 --> Y["Phiên bản nghiệm x(k+1)"]
     T2 --> Y
     TN --> Y
-    Y --> B["Ranh giới phụ thuộc giữa hai vòng"]
-    B --> N["Cập nhật vòng tiếp theo"]
-```
+    Y --> B["Ranh giới hoàn thành một vòng"]
+    B --> N["Vòng tiếp theo"]
+~~~
 
-*Sơ đồ mô tả phụ thuộc logic; các tác vụ còn nhận hàng tương ứng của A và phần tử b. Không phải sơ đồ truyền thông điệp MPI.*
+Sơ đồ mô tả phụ thuộc logic, không mô tả cơ chế truyền dữ liệu của một
+framework cụ thể.
 
 ### 2.2. Các cấp độ song song
 
-| Cấp độ | Khả năng song song | Điều kiện |
+| Cấp độ | Khả năng song song | Ràng buộc |
 |---|---|---|
-| Giữa các vòng lặp $k$ | Không độc lập trong thiết kế đồng bộ đã chọn | Phải hoàn thành nghiệm cần dùng ở vòng trước |
-| Giữa các hàng $i$ | Song song trực tiếp | Chỉ đọc nghiệm cũ, mỗi hàng ghi một đầu ra riêng |
-| Giữa các tích theo cột $j$ trong một hàng | Có thể song song | Cần sum reduction để tổng hợp các tích |
-| Kiểm tra hội tụ | Có thể song song trên các thành phần | Cần reduction toàn cục để tạo chỉ số dừng |
+| Giữa các vòng $k$ | Không độc lập trong Jacobi đồng bộ | Vòng sau cần phiên bản nghiệm hoàn chỉnh của vòng trước |
+| Giữa các hàng $i$ | Song song trực tiếp | Mỗi tác vụ đọc nghiệm cũ và ghi một đầu ra riêng |
+| Giữa các tích theo $j$ của một hàng | Có thể song song | Phải cộng các tổng cục bộ của cùng một hàng |
+| Tính phần dư | Có thể song song theo hàng | Mỗi hàng tạo một thành phần phần dư |
+| Tính chuẩn dừng | Có thể song song | Phải tổng hợp các giá trị cục bộ để tính chuẩn |
 
-### 2.3. Lựa chọn phương án song song hóa
+Hai nguồn song song chính là song song giữa các hàng và song song bên
+trong một hàng. Cách khai thác hai nguồn này thuộc bước ánh xạ và hiện
+thực, không làm thay đổi công thức Jacobi.
 
-| Phương án | Cách thực hiện | Đánh đổi |
-|---|---|---|
-| One thread per row | Một thread cộng dồn và cập nhật một thành phần nghiệm | Dễ cài đặt, không cần reduction giữa thread trong mỗi hàng; có thể thiếu song song ở mức grid |
-| One warp per row | Các lane trong warp tính các tích/tổng riêng rồi hợp nhất | Khai thác song song trong hàng, cần warp reduction và layout phù hợp |
-| One block per row | Các thread trong block phối hợp tính tổng hàng | Tăng số thread có công việc, thêm chi phí reduction và đồng bộ trong block |
+## 3. Thiết kế PCAM độc lập với phần cứng
 
-**Phương án cơ sở đề xuất: one thread per row.** Bài báo [2, mục III.B] dùng cách gán mỗi phương trình cho một thread; [4, mục 3.1–3.2] phân tích các cách tổ chức phép nhân ma trận–vector và giới hạn của một thread/hàng khi số hàng không đủ lớn. Lựa chọn ở đây ưu tiên dễ kiểm chứng, rõ quan hệ với PCAM và phù hợp phạm vi đồ án. Không khẳng định đây là phương án nhanh nhất.
+Mục này chỉ mô tả cách chia công việc, dữ liệu cần trao đổi, cách gom
+nhóm tác vụ và nguyên tắc phân công. Chưa giả định chương trình sẽ chạy
+trên CPU hay GPU, cũng chưa chọn mô hình lập trình hoặc cách tổ chức bộ
+nhớ. Cách tổ chức bốn bước dựa trên phương pháp luận PCAM trong [3, 5].
 
-Không bê nguyên kích thước đoạn 9, 1440 hay 256 thread/block của [2], vì chúng được chọn trên phần cứng Tesla C1060. Shared memory tiling hoặc nhiều thread/hàng là hướng tối ưu tùy chọn sau khi đo bản cơ sở.
+### 3.1. Partitioning — Phân hoạch
 
-## 3. Thiết kế thuật toán theo quy trình PCAM
+Với $i\ne j$, tác vụ nhỏ nhất là tính một tích
 
-### 3.1. Partitioning – Phân hoạch
+$$
+P_{ij}^{(k)}
+:
+\quad
+p_{ij}^{(k)}=a_{ij}x_j^{(k)}.
+$$
 
-**Phân hoạch theo miền dữ liệu (data/domain decomposition):** chia không gian chỉ số của ma trận theo hàng. Mỗi hàng có một thành phần đầu ra tương ứng. Không phải phân rã miền vật lý và không giả định các hàng là các hệ tuyến tính độc lập.
+Các tích của cùng một hàng được cộng lại:
 
-Để nhận diện độ song song ở mức nguyên thủy, với $i\ne j$ đặt:
+$$
+R_i^{(k)}
+:
+\quad
+S_i^{(k)}=\sum_{j\ne i}p_{ij}^{(k)},
+$$
 
-$$P_{ij}^{(k)}=a_{ij}x_j^{(k)}.$$
+sau đó tác vụ cập nhật tạo một thành phần nghiệm:
 
-Các phép nhân độc lập. Mỗi hàng có một phép tổng hợp các tích và một phép cập nhật:
+$$
+U_i^{(k)}
+:
+\quad
+x_i^{(k+1)}
+=
+\frac{b_i-S_i^{(k)}}{a_{ii}}.
+$$
 
-$$S_i^{(k)}=\sum_{j\ne i}P_{ij}^{(k)},\qquad T_i^{(k)}:\ x_i^{(k+1)}=\frac{b_i-S_i^{(k)}}{a_{ii}}.$$
-
-| Tác vụ logic | Số lượng trong một vòng cập nhật | Phạm vi |
+| Tác vụ | Số lượng trong một vòng | Đầu ra |
 |---|---:|---|
-| Tính tích $P_{ij}$ | $n(n-1)$ | Từng phần tử ngoài đường chéo |
-| Tổng hợp $S_i$ | $n$ phép giảm tổng | Từng hàng |
-| Cập nhật $T_i$ | $n$ | Từng thành phần nghiệm |
+| $P_{ij}^{(k)}$ | $n(n-1)$ | Một tích $p_{ij}^{(k)}$ |
+| $R_i^{(k)}$ | $n$ | Một tổng hàng $S_i^{(k)}$ |
+| $U_i^{(k)}$ | $n$ | Một giá trị $x_i^{(k+1)}$ |
 
-Một phép giảm tổng của hàng cần kết hợp $n-1$ tích, không phải một phép cộng duy nhất. Nếu dùng cây nhị phân, với $n\geq 2$ có $n-2$ phép cộng trong mỗi hàng. Khi chưa tích tụ, có thể khai thác cả song song giữa các hàng và trong từng hàng.
+Nếu kiểm tra hội tụ tại vòng $k$, phân hoạch thêm:
 
-**Phân rã theo chức năng:** khởi tạo và nạp dữ liệu, cập nhật nghiệm, tính chỉ số hội tụ, quyết định dừng, trả nghiệm. Các chức năng phụ thuộc theo luồng dữ liệu; không mặc định chúng chạy đồng thời.
+- $Q_i^{(k)}$: tính thành phần phần dư
+  $r_i^{(k)}=b_i-\sum_j a_{ij}x_j^{(k)}$;
+- $N_i^{(k)}$: tính một giá trị cục bộ để dùng khi tính chuẩn, chẳng hạn
+  $|r_i^{(k)}|$, $(r_i^{(k)})^2$ hoặc
+  $|x_i^{(k)}-x_i^{(k-1)}|$;
+- $H^{(k)}$: tổng hợp các giá trị cục bộ để tính chỉ số dừng.
 
-**Lý do chọn theo hàng:** mỗi hàng của ma trận đặc có cùng số phần tử cần xét, dễ cân bằng khối lượng. Phân hoạch theo cột cũng có thể khai thác song song, nhưng cần hợp nhất các tổng từng phần của cùng một đầu ra từ nhiều nhóm. Tại giai đoạn P chưa gán tác vụ cho CUDA thread/block.
+Ở đây ta chia công việc theo chỉ số hàng của ma trận, không chia miền
+vật lý của bài toán. Với ma trận đặc, mỗi hàng đều cần khoảng
+$\Theta(n)$ phép tính nên khối lượng công việc giữa các hàng gần như
+bằng nhau.
 
-### 3.2. Communication – Giao tiếp
+### 3.2. Communication — Giao tiếp
 
-**Giao tiếp logic và quyền sở hữu dữ liệu:**
+Các tác vụ cần trao đổi và sử dụng dữ liệu như sau:
 
-| Dữ liệu | Cách truy cập |
-|---|---|
-| $A_{i,:}, b_i, a_{ii}$ | Tác vụ hàng $i$ đọc dữ liệu cố định |
-| $x^{(k)}$ | Tất cả tác vụ hàng đọc theo nhu cầu; không ghi |
-| $P_{ij}$, $S_i$ | Truyền các tích đến phép tổng hợp của cùng hàng ở mức logic |
-| $x_i^{(k+1)}$ | Chỉ tác vụ cập nhật hàng $i$ ghi |
-| Chỉ số dừng | Tổng hợp từ tất cả thành phần liên quan |
-
-- Trong một vòng: các tích trong mỗi hàng có phụ thuộc đến phép tổng hợp; các tác vụ cập nhật khác hàng không cần kết quả mới của nhau. Không có ghi cạnh tranh giữa các đầu ra.
-- Giữa hai vòng: nghiệm mới phải được công bố đầy đủ trước khi được dùng làm nghiệm cũ. Đây là quan hệ phụ thuộc toàn cục của thiết kế đồng bộ, thực hiện qua bộ nhớ GPU và thứ tự kernel, không phải gửi thông điệp trực tiếp giữa các block.
-- Dùng hai buffer `x_old`, `x_new` không chồng lấp. Tất cả phép đọc của vòng hiện tại lấy từ buffer cũ, phép ghi đưa vào buffer mới. Sau đó đổi vai trò buffer.
-- Trên một CUDA stream, kernel vòng sau được xếp sau kernel vòng trước. Thứ tự này bảo đảm phụ thuộc dữ liệu mà không bắt buộc host gọi `cudaDeviceSynchronize()` ở mỗi vòng [6]. `__syncthreads()` chỉ có phạm vi một block, không thay thế được ranh giới phụ thuộc giữa các block.
-
-**Giao tiếp kiểm tra hội tụ:** đặt $r^{(k)}=b-Ax^{(k)}$. Nếu dùng chuẩn 2, các tác vụ tính $r_i$ và đóng góp $r_i^2$, sau đó sum reduction; nếu dùng chuẩn vô cùng, thực hiện max reduction của $|r_i|$. Có thể tính đóng góp và giảm cục bộ trong từng block, sau đó giảm tiếp các kết quả cục bộ bằng một hoặc nhiều kernel. Khi chọn chuẩn 2, cần triển khai cách tính chuẩn phù hợp với miền giá trị để tránh overflow/underflow (xem [1, mục 4.2.5]). CPU chỉ nhận chỉ số vô hướng và trạng thái cần thiết khi kiểm tra dừng.
-
-Tiêu chuẩn dừng chưa chốt: `[NHÓM XÁC NHẬN]`. Hai lựa chọn có căn cứ:
-
-- Độ chênh hai vòng: $\|x^{(k+1)}-x^{(k)}\|_\infty\leq\varepsilon$ ([2], phương trình (3)).
-- Phần dư tương đối: $\|b-Ax^{(k)}\|/\|b\|\leq\varepsilon$ khi $\|b\|>0$; xử lý trường hợp $b=0$ bằng ngưỡng tuyệt đối. Đề xuất dùng phần dư để đối chiếu chất lượng nghiệm giữa các bộ giải, dựa trên [1, mục 4.2] và kế hoạch nhóm.
-
-Hai tiêu chuẩn không đồng nhất với sai số nghiệm. Trong số học chính xác,
-
-$$x^{(k+1)}-x^{(k)}=D^{-1}r^{(k)},$$
-
-và với $\gamma=\|B_J\|_\infty<1$,
-
-$$\|x^{(k+1)}-x^*\|_\infty\leq\frac{\gamma}{1-\gamma}\|x^{(k+1)}-x^{(k)}\|_\infty.$$
-
-Khi $\gamma$ gần 1, độ chênh nhỏ chưa bảo đảm sai số nhỏ. Cần kiểm chứng nghiệm cuối bằng phần dư tính lại từ $A,b$ gốc và sai số so với nghiệm tham chiếu nếu có.
-
-**Giao tiếp host–device:** truyền $A,b,x^{(0)}$ lên GPU trước vòng lặp; giữ dữ liệu cố định trên GPU; truyền chỉ số hội tụ tại các vòng kiểm tra và truyền nghiệm cuối về host. Không sao chép toàn bộ ma trận hoặc vector nghiệm về host ở mỗi vòng. Đây là cách giảm chi phí truyền dữ liệu.V
-<!-- , phù hợp với phân tích trong [7, mục 4.2]. -->
-
-### 3.3. Agglomeration – Tích tụ
-
-Từ các tác vụ nguyên thủy ở P và quan hệ giao tiếp ở C, tích tụ tất cả phép nhân, cộng dồn và cập nhật của một hàng thành một tác vụ hoàn chỉnh $T_i$.
-
-```mermaid
-flowchart LR
-    P["Các tích P_ij"] --> S["Cộng dồn cục bộ S_i"]
-    S --> U["Cập nhật x_new[i]"]
-    subgraph T["Một tác vụ hàng T_i sau tích tụ"]
-        P
-        S
-        U
-    end
-```
-
-Nhờ đó, biến tổng trung gian có thể được giữ cục bộ (dự kiến trong thanh ghi khi biên dịch GPU), không cần lưu mảng $n(n-1)$ tích trung gian trong global memory và không cần reduction liên thread cho tổng của mỗi hàng trong bản cơ sở. Khối lượng mỗi tác vụ là $\Theta(n)$, toàn bộ vòng cập nhật có $n$ tác vụ và tổng công việc $\Theta(n^2)$.
-
-Đánh đổi: mất song song giữa các tích của cùng hàng, nhưng giảm chi phí quản lý, trao đổi và bộ nhớ trung gian so với phương án thực thể hóa các tích riêng lẻ. Đây là lý do thiết kế bản cơ sở, không phải chứng minh thời gian thực tế giảm trên mọi GPU.
-
-Nhóm các hàng liên tiếp thành nhóm logic $G_g$ có tối đa $B$ tác vụ (chỉ số từ 0):
-
-$$G_g=\{T_i\mid gB\leq i<\min((g+1)B,n)\}.$$
-
-Các nhóm cùng cần đọc nghiệm cũ; việc nhóm hàng tạo cơ hội phối hợp truy cập và tái sử dụng dữ liệu. Bản cơ sở chưa sử dụng shared memory cho vector nghiệm; lợi ích cache thực tế phải đo. Nếu chọn tiling sau này, cần cho các thread phối hợp nạp từng đoạn vector vào shared memory và đồng bộ thích hợp trước khi dùng hoặc ghi đè tile.
-
-**Tích tụ kiểm tra dừng:** gom các đóng góp cục bộ thành kết quả reduction trên GPU, thay vì truyền toàn bộ các đóng góp về host. Không trộn lẫn phép cộng trong từng hàng (cộng dồn riêng) với reduction toàn cục của tiêu chuẩn dừng.
-
-**Quản lý hai vector:** hoán đổi con trỏ thay cho sao chép toàn bộ vector ở mỗi vòng tiếp tục. Đây là tối ưu biểu diễn dữ liệu hỗ trợ thiết kế C/A, không phải một phép phân hoạch mới. Với $s$ byte/phần tử:
-
-$$M_{vectors}=2ns.$$
-
-Cả phương án copy và swap dùng hai buffer; swap không làm giảm dung lượng hai buffer. Nó tránh chuyển $ns$ byte dữ liệu hữu ích ở mỗi lần sao chép toàn bộ vector (lưu lượng đọc và ghi bộ nhớ logic khoảng $2ns$ byte, chưa tính cache và chi phí giao dịch). Số lần copy phụ thuộc quy ước dừng và cần ghi lại khi đo.
-
-### 3.4. Mapping – Ánh xạ
-
-Giả định CUDA trên một GPU hỗ trợ các cấu hình được chọn. Ánh xạ một tác vụ hàng $T_i$ vào một thread với chỉ số toàn cục
-
-```cpp
-i = blockIdx.x * blockDim.x + threadIdx.x;
-```
-
-Gọi $B$ là số thread/block, $G$ là số block:
-
-$$G=\left\lceil\frac{n}{B}\right\rceil.$$
-
-Nhóm logic $G_g$ được ánh xạ vào block $g$; thread thứ $t$ trong block xử lý hàng $i=gB+t$. Tổng số thread được launch là $GB$, trong đó $n$ thread có hàng hợp lệ và $GB-n$ thread dư. Với kernel cơ sở không có barrier trong block, thread có $i\geq n$ kết thúc ngay. Nếu thêm block-level reduction hoặc shared memory có barrier, phải tổ chức điều kiện biên để các thread tham gia barrier đúng cách (các phần tử không hợp lệ đóng góp phần tử trung hòa khi phù hợp).
-
-**Ví dụ minh họa:** $n=1000,B=256$ thì $G=4$, launch 1024 thread, 24 thread dư. Đây chỉ là phép tính cấu hình launch, không phải số thread chạy đồng thời hay số core vật lý.
-
-**Bố trí bộ nhớ:** ưu tiên column-major cho bản one-thread-per-row, vì các thread liên tiếp cùng bước cột $j$ đọc các địa chỉ liền kề của ma trận:
-
-| Layout | Chỉ số phần tử $a_{ij}$ (0-based) | Truy cập của các thread hàng liền kề tại cùng $j$ |
+| Dữ liệu | Nguồn | Nơi sử dụng |
 |---|---|---|
-| Row-major | `i*n + j` | Stride $n$ phần tử |
-| Column-major | `j*n + i` | Stride 1 phần tử |
+| $A_{i,:},b_i,a_{ii}$ | Dữ liệu đầu vào cố định | Các tác vụ của hàng $i$ |
+| $x^{(k)}$ | Vector nghiệm hiện tại | Các phép nhân cần phần tử $x_j^{(k)}$ tương ứng |
+| $p_{ij}^{(k)}$ | $P_{ij}^{(k)}$ | $R_i^{(k)}$ |
+| $S_i^{(k)}$ | $R_i^{(k)}$ | $U_i^{(k)}$ |
+| $x_i^{(k+1)}$ | $U_i^{(k)}$ | Vector nghiệm của vòng tiếp theo |
+| Giá trị cục bộ dùng để tính chuẩn | $N_i^{(k)}$ | $H^{(k)}$ |
 
-Column-major tạo điều kiện cho truy cập coalesced, không tự động bảo đảm đạt băng thông tối đa.
+Các yêu cầu chính là:
 
-**Cân bằng tải:** ánh xạ tĩnh ở mức logic vì mỗi hàng có khối lượng gần như bằng nhau. CUDA runtime và phần cứng lập lịch block lên SM; không gán cố định thread thứ $i$ vào CUDA core vật lý thứ $i$. Khảo sát một số giá trị $B$ (ví dụ 64, 128, 256, 512 nếu hỗ trợ) sau khi biết GPU thực tế. Các giá trị này chưa phải cấu hình tối ưu hay đã chốt.
+1. Trong một vòng, mọi tác vụ chỉ đọc phiên bản $x^{(k)}$; không tác vụ
+   nào được dùng một giá trị $x_i^{(k+1)}$ vừa tính xong để cập nhật
+   hàng khác trong cùng vòng.
+2. Phải cộng xong các tích của hàng $i$ trước khi tính
+   $x_i^{(k+1)}$.
+3. Phải tính xong toàn bộ vector $x^{(k+1)}$ trước khi bắt đầu vòng tiếp
+   theo.
+4. Nếu kiểm tra hội tụ, phải tính xong chuẩn dừng trước khi quyết định
+   tiếp tục hay kết thúc.
 
-### 3.5. Bảng tổng hợp quy trình PCAM
+Hai vector <code>x_current</code> và <code>x_next</code> lần lượt chứa
+nghiệm của vòng hiện tại và vòng tiếp theo. PCAM chỉ yêu cầu phải giữ
+riêng hai vector này; cách cấp phát và đổi vai trò của chúng sẽ được
+quyết định khi triển khai.
 
-| Giai đoạn | Quyết định thiết kế đề xuất | Lý do |
+Đặt $r^{(k)}=b-Ax^{(k)}$. Hai tiêu chuẩn dừng đang được cân nhắc là:
+
+$$
+\|x^{(k+1)}-x^{(k)}\|_\infty\leq\varepsilon
+$$
+
+và
+
+$$
+\frac{\|r^{(k)}\|_\nu}{\|b\|_\nu}\leq\varepsilon
+\quad\text{khi }\|b\|_\nu>0.
+$$
+
+Trường hợp $\|b\|_\nu=0$ cần ngưỡng tuyệt đối. Tiêu chuẩn dừng cuối
+cùng vẫn là <code>[NHÓM XÁC NHẬN]</code>. Dù chọn tiêu chuẩn nào, nghiệm
+cuối phải được kiểm chứng bằng phần dư tính lại từ $A,b$ gốc và sai số
+so với nghiệm tham chiếu nếu có.
+
+### 3.3. Agglomeration — Gộp
+
+Không cần lưu riêng toàn bộ $n(n-1)$ giá trị $p_{ij}^{(k)}$. Các phép
+nhân, phép cộng và phép cập nhật thuộc cùng một hàng được gom thành nhóm
+công việc
+
+$$
+T_i^{(k)}
+=
+\left\{
+P_{ij}^{(k)}\ (j\ne i),\,
+R_i^{(k)},\,
+U_i^{(k)}
+\right\}.
+$$
+
+$T_i^{(k)}$ tạo ra một giá trị $x_i^{(k+1)}$, nhưng không bắt buộc một
+đơn vị xử lý phải thực hiện toàn bộ nhóm công việc này. Nhiều đơn vị xử
+lý vẫn có thể chia nhau các phép nhân $P_{ij}^{(k)}$ rồi cộng các tổng
+cục bộ của cùng một hàng.
+
+Có thể tiếp tục gom $r$ tác vụ hàng liên tiếp thành
+
+$$
+G_g^{(k)}
+=
+\left\{
+T_i^{(k)}
+\mid
+gr\leq i<\min((g+1)r,n)
+\right\}.
+$$
+
+Tham số $r$ là số hàng được gom vào cùng một nhóm. Giá trị phù hợp phụ
+thuộc vào nền tảng triển khai và phải được xác định ở mục 4 hoặc bằng
+thực nghiệm.
+
+Đối với kiểm tra dừng, các giá trị $N_i^{(k)}$ có thể được tổng hợp theo
+cấu trúc cây hoặc qua nhiều bước để tránh cộng tuần tự toàn bộ $n$ giá
+trị. Phép cộng các tích trong một hàng và phép tính chuẩn dừng toàn cục
+là hai phép tổng hợp khác nhau, nên cần được mô tả riêng.
+
+### 3.4. Mapping — Ánh xạ
+
+Ở mức PCAM, ánh xạ chỉ mô tả cách phân công các tác vụ cho những đơn vị
+xử lý nói chung. Có ba cách:
+
+1. **Một đơn vị xử lý cho một hàng:** đơn vị đó tự thực hiện toàn bộ
+   phép cộng của $T_i^{(k)}$.
+2. **Một nhóm đơn vị xử lý cho một hàng:** các đơn vị chia nhau các
+   $P_{ij}^{(k)}$, sau đó cộng các tổng cục bộ để thực hiện
+   $R_i^{(k)}$.
+3. **Một nhóm đơn vị xử lý cho nhiều hàng:** nhóm dùng chung dữ liệu và
+   tính nhiều phần tử nghiệm.
+
+Với ma trận đặc, ánh xạ tĩnh theo các đoạn hàng liên tiếp là một lựa
+chọn tự nhiên vì khối lượng các hàng gần bằng nhau. Tuy nhiên, PCAM
+không chốt số đơn vị xử lý trong nhóm, số hàng trong nhóm hoặc cách lập
+lịch thực tế.
+
+Mọi cách ánh xạ phải bảo đảm:
+
+- mỗi $x_i^{(k+1)}$ chỉ được ghi một lần bởi tác vụ hoặc nhóm tác vụ
+  phụ trách hàng $i$;
+- không dùng các giá trị mới của vòng $k+1$ trước khi toàn bộ vòng $k$
+  hoàn thành;
+- chỉ quyết định dừng sau khi đã tính xong chuẩn dừng.
+
+### 3.5. Bảng tổng hợp PCAM
+
+| Giai đoạn | Quyết định độc lập với phần cứng | Phần cần quyết định khi triển khai |
 |---|---|---|
-| P – Partitioning | Phân hoạch theo hàng; nhận diện tích, giảm tổng, cập nhật và chức năng kiểm tra dừng | Khai thác song song giữa các hàng và trong hàng ở mức logic |
-| C – Communication | Chia sẻ nghiệm cũ chỉ đọc; hai buffer; ranh giới phụ thuộc giữa các vòng; reduction hội tụ; hạn chế H2D/D2H | Bảo đảm đúng công thức Jacobi và xác định chi phí giao tiếp |
-| A – Agglomeration | Gộp tích, cộng dồn và cập nhật của cùng hàng; nhóm hàng; tổng hợp chỉ số dừng trên GPU | Giảm bộ nhớ trung gian và phối hợp liên thread; đánh đổi mức song song trong hàng |
-| M – Mapping | Một thread/hàng, grid 1D; truy cập coalesced khi layout phù hợp; xử lý thread dư, ánh xạ tĩnh logic | Dễ cài đặt, kiểm thử và khảo sát cấu hình GPU |
+| P — Partitioning | Tách các phép nhân, cộng theo hàng, cập nhật từng phần tử và chia công việc kiểm tra dừng | Số tác vụ chạy thực tế và cách lưu dữ liệu |
+| C — Communication | Các tác vụ cùng đọc nghiệm cũ, cộng các tích của từng hàng, đồng bộ giữa hai vòng và tính chuẩn dừng | Cách lưu, trao đổi và đồng bộ dữ liệu |
+| A — Agglomeration | Gom các phép tính theo hàng; có thể tiếp tục gom nhiều hàng; không lưu mảng tích trung gian | Số hàng trong một nhóm và số đơn vị cùng xử lý |
+| M — Mapping | Một đơn vị/hàng, một nhóm/hàng hoặc một nhóm/nhiều hàng | Loại đơn vị xử lý, kích thước nhóm và cách lập lịch |
 
-## 4. Thuật toán song song
+### 3.6. Giả thuật toán song song độc lập với phần cứng
 
-### 4.1. Giả thuật toán cập nhật nghiệm trên GPU
-
-```text
-Kernel JacobiUpdate(A, b, x_old, x_new, n):
-    i <- blockIdx.x * blockDim.x + threadIdx.x
-    if i >= n:
-        return
-
-    sum <- 0
-    for j = 0,...,n-1:
-        if j != i:
-            sum <- sum + A[i,j] * x_old[j]
-
-    x_new[i] <- (b[i] - sum) / A[i,i]
-```
-
-`A[i,j]` biểu thị phần tử toán học; công thức địa chỉ thực tế tùy layout đã chốt. Kernel cơ sở không cần atomic, lock hay block barrier trong pha cập nhật vì mỗi thread ghi riêng một phần tử. Giả thuật toán chưa phải mã CUDA chạy được.
-
-### 4.2. Giả thuật toán điều khiển vòng lặp
-
-```text
-Input: A, b, n, x0, STOP, Kmax, q, B
+~~~text
+Input: A, b, n, x0, STOP, Kmax, q
 Output: x, iterations, status
 
-Validate inputs and allocate device buffers
-Copy A, b, x0 to GPU; x_old <- device buffer containing x0
-G <- ceil(n / B)
+x_current <- sao_chép(x0)
+allocate x_next
 
-Check initial residual on GPU and return converged if satisfied
-status <- max_iterations
-k_done <- 0
+check STOP(A, b, x_current)
 
 for k = 1,...,Kmax:
-    Enqueue JacobiUpdate<<<G, B, stream>>>(A, b, x_old, x_new, n)
-    Check launch status
-    swap(x_old, x_new)
-    k_done <- k
+    thực hiện song song với mỗi hàng i:
+        tính p_ij = A[i,j] * x_current[j], j != i
+        S_i <- cộng các p_ij của hàng i
+        x_next[i] <- (b[i] - S_i) / A[i,i]
+
+    chờ tất cả các hàng hoàn thành
+    đổi vai trò của x_current và x_next
 
     if k mod q == 0 or k == Kmax:
-        Enqueue residual evaluation using x_old in the same stream
-        Enqueue hierarchical reduction of residual norm and error flag
-        Transfer scalar result/flag to host and wait for completion
-        if GPU error or nonfinite result detected:
-            status <- numerical_error
-            break
-        if STOP is satisfied:
-            status <- converged
-            break
+        tính song song các giá trị cục bộ dùng cho chuẩn dừng
+        stop_value <- tổng hợp các giá trị cục bộ
+        if STOP(stop_value):
+            return x_current, k, converged
 
-Synchronize as needed, copy latest solution to host if valid
-Independently verify final solution using original A, b
-Free all allocated device buffers
-Return solution/status, k_done
-```
+return x_current, Kmax, max_iterations
+~~~
 
-Cú pháp launch trong khối trên là ký hiệu giả thuật toán, không phải cú pháp CUDA C++ hoàn chỉnh. Cài đặt thực tế cần kiểm tra lỗi API/launch, lỗi thực thi tại điểm chờ, giá trị NaN/Inf và giải phóng tài nguyên cả khi lỗi. Nếu kiểm tra phần dư mỗi $q$ vòng, phải luôn kiểm tra ở giới hạn $K_{max}$; ghi riêng lý do dừng. Không báo `converged` chỉ vì đã hết số vòng. Nếu dùng độ chênh nghiệm thay phần dư trong vòng lặp, thay pha kiểm tra tương ứng và vẫn kiểm chứng phần dư cuối.
+Các dòng “thực hiện song song”, “chờ” và “tổng hợp” chỉ mô tả yêu cầu
+của thuật toán. Mục 4 mới quy định cách triển khai các thao tác này.
 
-### 4.3. Phân tích độ phức tạp song song
+### 3.7. Tổng công việc và đường tới hạn
 
-Với thiết kế one-thread-per-row, xét riêng pha cập nhật một vòng trong mô hình work/span, bỏ qua chi phí truy cập bộ nhớ và launch:
+Tổng công việc (work) của pha cập nhật trong một vòng là
 
-| Đại lượng | Chi phí lý thuyết |
+$$
+W=\Theta(n^2).
+$$
+
+Độ dài đường tới hạn (span) phụ thuộc vào mức gom nhóm và cách ánh xạ:
+
+- nếu một tác vụ hàng cộng tuần tự, span của pha cập nhật là
+  $\Theta(n)$;
+- nếu các tích trong hàng được giảm bằng cây lý tưởng, span là
+  $\Theta(\log n)$;
+- tính chuẩn từ $n$ giá trị cục bộ có work $\Theta(n)$ và span cây lý
+  tưởng $\Theta(\log n)$, chưa tính work $\Theta(n^2)$ để tính lại phần
+  dư đầy đủ.
+
+Những cận này không bao gồm chi phí bộ nhớ, truyền dữ liệu hoặc đồng bộ
+của một kiến trúc cụ thể.
+
+## 4. Các phương án triển khai trên GPU bằng CUDA
+
+Mục này trình bày cách đưa thiết kế PCAM lên một GPU hỗ trợ CUDA. Đây là
+các phương án để so sánh, không phải cấu hình đã được chứng minh tối ưu
+[4, 6, 8].
+
+### 4.1. Nguyên tắc chung
+
+- Giữ $A$, $b$ và hai vector nghiệm trên GPU trong suốt quá trình lặp.
+- Trong một vòng, các thread chỉ đọc <code>x_old</code> và ghi kết quả
+  vào <code>x_new</code>.
+- Sau mỗi vòng, đổi hai con trỏ thay vì sao chép toàn
+  bộ vector.
+- Phải có một điểm đồng bộ toàn cục giữa hai vòng. Nếu các kernel được
+  đưa vào cùng một stream, thứ tự thực hiện trong stream bảo đảm kernel
+  của vòng sau chỉ chạy sau kernel của vòng trước;
+  <code>__syncthreads()</code> không thay thế được vì chỉ có phạm vi
+  block [6].
+- Tại vòng cần kiểm tra, dùng phép rút gọn (reduction) trên GPU để tính
+  chuẩn dừng và chỉ truyền giá trị vô hướng cần thiết về CPU.
+- Luôn kiểm tra tại $K_{\max}$, ghi rõ lý do dừng và không báo
+  hội tụ chỉ vì đã chạy hết số vòng.
+
+### 4.2. Phương án A — một thread cho một hàng
+
+Thread có chỉ số toàn cục $i$ xử lý toàn bộ hàng $i$:
+
+~~~cpp
+int i = blockIdx.x * blockDim.x + threadIdx.x;
+if (i >= n) return;
+
+double sum = 0;
+for (int j = 0; j < n; ++j)
+    if (j != i)
+        sum += A(i,j) * x_old[j];
+
+x_new[i] = (b[i] - sum) / A(i,i);
+~~~
+
+Với $B$ thread/block, số block là
+
+$$
+G=\left\lceil\frac{n}{B}\right\rceil.
+$$
+
+**Ưu điểm:** đơn giản, dễ đối chiếu CPU, không cần reduction giữa các
+thread cho tổng hàng và mỗi thread ghi một đầu ra riêng.
+
+**Hạn chế:** mỗi thread phải cộng tuần tự $\Theta(n)$ phần tử và toàn
+grid chỉ có $n$ thread hữu ích. Nếu ma trận được lưu theo hàng
+(row-major), tại cùng một giá trị $j$, các thread liên tiếp đọc những
+địa chỉ cách xa nhau. Lưu theo cột (column-major) có thể phù hợp hơn với
+cách ánh xạ này.
+
+### 4.3. Phương án B — một warp cho một hàng
+
+Một warp phụ trách hàng $i$. Lane $t$ tính tổng từng phần
+
+$$
+s_{i,t}
+=
+\sum_{\substack{j=t\\j<n}}^{\text{bước }w}
+a_{ij}x_j^{(k)},
+$$
+
+với $w$ là kích thước warp. Các lane cộng các tổng cục bộ bằng phép
+reduction trong warp; một lane ghi $x_i^{(k+1)}$.
+
+~~~text
+row <- global_warp_id
+lane <- lane_id
+
+partial <- 0
+for j = lane, lane + warp_size, ... < n:
+    if j != row:
+        partial <- partial + A[row,j] * x_old[j]
+
+sum <- warp_reduce_sum(partial)
+if lane == 0:
+    x_new[row] <- (b[row] - sum) / A[row,row]
+~~~
+
+**Ưu điểm:** khai thác song song trong hàng; phép reduction trong warp
+không cần đồng bộ toàn block; với cách lưu theo hàng, các lane đọc các
+phần tử liên tiếp trong cùng một hàng.
+
+**Hạn chế:** cần cài đặt phép reduction và xử lý các lane vượt quá phạm
+vi dữ liệu; hàng ngắn có thể không dùng hết warp; số warp trong mỗi
+block và lượng thanh ghi sử dụng phải được đo.
+
+### 4.4. Phương án C — một block cho một hàng
+
+$B$ thread của một block chia các cột của hàng $i$, sau đó cộng $B$ tổng
+cục bộ bằng shared memory, cooperative groups hoặc một hàm reduction.
+Một thread ghi kết quả của hàng.
+
+**Ưu điểm:** mức song song trong hàng lớn, phù hợp khi $n$ lớn hoặc số
+hàng chưa đủ tạo nhiều tác vụ.
+
+**Hạn chế:** mỗi hàng cần một block; phép reduction có nhiều bước đồng
+bộ và chi phí này có thể lớn hơn phần thời gian tiết kiệm được. Những
+thread không có dữ liệu hợp lệ vẫn phải tham gia các điểm đồng bộ với
+giá trị trung hòa.
+
+### 4.5. Phương án D — một block cho nhiều hàng
+
+Một block xử lý $r$ hàng liên tiếp. Các thread phối hợp tính từng tổng
+hàng và có thể dùng lại các đoạn của $x^{(k)}$ đã nạp vào shared memory.
+
+Mẫu <code>jacobiCudaGraphs</code> của NVIDIA là một ví dụ: một block
+(CTA) xử lý tám hàng, nhiều thread chia nhau các cột của mỗi hàng, warp
+shuffle được dùng để cộng các tổng cục bộ và một nhóm thread ghi các giá
+trị nghiệm. Mẫu này nhằm minh họa CUDA Graphs, không phải bằng chứng rằng
+tám hàng/block là cấu hình tối ưu cho đồ án [8].
+
+**Ưu điểm:** có thể dùng lại dữ liệu của nghiệm cũ và giảm chi phí tổ
+chức thực thi khi một block xử lý nhiều hàng.
+
+**Hạn chế:** phức tạp nhất; phụ thuộc dung lượng shared memory, số hàng
+mỗi block, cách reduction và mẫu truy cập; cần kiểm tra kỹ các điểm đồng
+bộ và số hàng còn dư ở block cuối.
+
+### 4.6. Cách sắp xếp ma trận trong bộ nhớ
+
+| Phương án | Mẫu truy cập chính | Cách lưu ban đầu nên khảo sát |
+|---|---|---|
+| Một thread/hàng | Các thread liên tiếp đọc cùng cột của các hàng liên tiếp | Lưu theo cột |
+| Một warp/hàng | Các lane đọc các cột liên tiếp của cùng hàng | Lưu theo hàng |
+| Một block/hàng | Các thread đọc các đoạn liên tiếp của cùng hàng | Lưu theo hàng |
+| Một block/nhiều hàng | Đọc theo các khối hàng–cột | Lưu theo hàng hoặc theo khối |
+
+Cách sắp xếp phù hợp chỉ tạo điều kiện cho truy cập gộp (coalesced).
+Hiệu năng thực tế còn phụ thuộc cache, băng thông, mức sử dụng GPU
+(occupancy) và chi phí reduction. Nếu đổi cách sắp xếp ma trận giữa các
+biến thể, phải ghi chi phí chuyển đổi và xác định rõ chi phí này có nằm
+trong thời gian so sánh hay không.
+
+### 4.7. So sánh và đề xuất triển khai
+
+| Phương án | Song song giữa các hàng | Song song trong một hàng | Cách phối hợp trong hàng | Mức độ phức tạp khi cài đặt |
+|---|---:|---:|---|---|
+| A. Thread/hàng | Có | Không | Không | Thấp |
+| B. Warp/hàng | Có | Tối đa một warp | Reduction trong warp | Trung bình |
+| C. Block/hàng | Có | Tối đa một block | Reduction và đồng bộ trong block | Cao |
+| D. Block/nhiều hàng | Có | Có | Reduction, đồng bộ và dùng lại dữ liệu | Cao nhất |
+
+Đề xuất tiến trình:
+
+1. Cài đặt phương án A làm bản GPU cơ sở để kiểm chứng công thức, hai
+   buffer, vòng chẵn/lẻ và đối chiếu với CPU.
+2. Cài đặt phương án B làm ứng viên tối ưu chính cho ma trận đặc lưu
+   theo hàng vì nó khai thác song song trong hàng và có phép reduction
+   trong phạm vi warp.
+3. Chỉ triển khai C hoặc D nếu kết quả đo thử cho thấy phương án hiện
+   tại chưa tạo đủ công việc song song hoặc chưa sử dụng tốt băng thông,
+   đồng thời thời gian đồ án cho phép.
+4. Chốt phương án dùng trong benchmark chính sau khi đo trên GPU sẽ dùng
+   cho thí nghiệm:
+   <code>[NHÓM XÁC NHẬN SAU BENCHMARK THỬ]</code>.
+
+Không dùng số thread/block, số hàng/block hoặc speedup từ tài liệu ngoài
+làm kết quả của nhóm.
+
+### 4.8. Điều khiển vòng lặp bằng CUDA
+
+~~~text
+Sao chép A, b và x0 lên GPU
+x_old <- vector trên GPU chứa x0
+cấp phát x_new
+
+kiểm tra điều kiện dừng với nghiệm ban đầu
+
+for k = 1,...,Kmax:
+    chạy kernel Jacobi đã chọn
+    kiểm tra lỗi khởi chạy
+    đổi hai con trỏ x_old và x_new
+
+    if k mod q == 0 or k == Kmax:
+        chạy kernel tính phần dư hoặc độ chênh hai vòng
+        stop_value <- thực hiện reduction để tính chuẩn
+        sao chép chỉ số dừng và cờ lỗi về CPU
+        chờ các dữ liệu cần thiết cho quyết định dừng
+
+        if có lỗi thực thi hoặc kết quả NaN/Inf:
+            return numerical_error
+        if STOP(stop_value):
+            return x_old, k, converged
+
+chép nghiệm mới nhất về CPU
+kiểm chứng độc lập bằng A và b ban đầu
+return x_old, Kmax, max_iterations
+~~~
+
+Hoán đổi con trỏ có chi phí $\Theta(1)$ và không làm giảm dung lượng hai
+buffer:
+
+$$
+M_{\mathrm{vectors}}=2ns,
+$$
+
+với $s$ là số byte mỗi phần tử. So sánh sao chép vector và đổi con trỏ
+là một thí nghiệm riêng theo kế hoạch nhóm.
+
+### 4.9. Chi phí tính toán của các phương án
+
+Tổng công việc của mọi phương án vẫn là $\Theta(n^2)$ mỗi vòng. Nếu bỏ
+qua chi phí truy cập bộ nhớ và khởi chạy kernel, đường tới hạn gần đúng
+của phép tính một hàng là:
+
+| Phương án | Span lý tưởng của một hàng |
+|---|---:|
+| Một thread/hàng | $\Theta(n)$ |
+| Một warp/hàng | $\Theta(\lceil n/w\rceil+\log w)$ |
+| Một block/hàng với $B$ thread | $\Theta(\lceil n/B\rceil+\log B)$ |
+
+Đây chỉ là mô hình thuật toán. Jacobi trên ma trận đặc có thể bị giới
+hạn bởi băng thông bộ nhớ. Chi phí reduction, mức sử dụng GPU và đồng bộ
+có thể khiến một phương án có đường tới hạn lý thuyết ngắn hơn nhưng
+thời gian chạy thực tế lại dài hơn.
+
+## 5. Kiểm thử và thiết kế thực nghiệm
+
+| Kiểm thử hoặc thí nghiệm | Mục đích |
 |---|---|
-| Work $W$ | $\Theta(n^2)$ |
-| Span $T_\infty$ | $\Theta(n)$ do tổng trong mỗi hàng được thực hiện tuần tự |
-| Parallelism $W/T_\infty$ | $\Theta(n)$ |
-| Thời gian với $p$ đơn vị xử lý lý tưởng, phân việc đều | $\Theta(n\lceil n/p\rceil)$ |
-| Work của phép giảm chuẩn trên n đóng góp | $\Theta(n)$; span cây lý tưởng $\Theta(\log n)$ |
+| Hệ nhỏ có nghiệm biết trước; so sánh sau từng vòng | Xác minh công thức và đối chiếu CPU/GPU |
+| Ma trận SPD chéo trội; ca SPD không hội tụ ngoài benchmark chính | Kiểm tra điều kiện áp dụng và giới hạn vòng |
+| $n$ không chia hết kích thước nhóm; lane/thread không có dữ liệu | Kiểm tra điều kiện biên của từng ánh xạ |
+| Số vòng chẵn/lẻ; nghiệm đầu đã đạt chuẩn | Kiểm tra vector chứa nghiệm cuối và trạng thái trả về |
+| Phương án A so với B; C/D nếu triển khai | Đo đánh đổi giữa song song trong hàng và chi phí reduction |
+| Lưu theo hàng so với lưu theo cột | Kiểm tra ảnh hưởng của cách sắp xếp ma trận |
+| Sao chép vector so với đổi con trỏ | Đo thời gian và lưu lượng sao chép |
+| Kiểm tra mỗi vòng so với mỗi $q$ vòng | Đo số vòng, reduction, thời gian CPU chờ và chất lượng nghiệm |
+| Ít nhất 3 kích thước và 5 lượt/cấu hình | Báo median, độ phân tán, thời gian, speedup và chỉ số đã chốt |
 
-Nếu tính lại $r=b-Ax$ cho mỗi lần kiểm tra, có thêm một phép nhân ma trận–vector đặc, work $\Theta(n^2)$ mỗi lần; chi phí reduction không đại diện cho toàn bộ chi phí kiểm tra dừng.
+Mọi biến thể phải dùng cùng $A,b,x^{(0)}$, kiểu số, tiêu chuẩn dừng,
+lịch kiểm tra và phép kiểm chứng cuối. Báo riêng thời gian tổng và pha
+giải; không dùng số thread đã khởi chạy làm số bộ xử lý khi tính
+efficiency.
 
-Không đồng nhất $p$ trong mô hình với số thread đã launch trên GPU. Thời gian thực còn chịu ảnh hưởng của băng thông, occupancy, độ trễ launch, chi phí đồng bộ, truyền dữ liệu và độ chính xác số. Speedup CPU–GPU phải tính từ thời gian đo cùng phạm vi. Efficiency $S_p/p$ cần quy ước tài nguyên đồng nhất phù hợp; không lấy threads/block làm số core vật lý. Cách đáp ứng chỉ tiêu efficiency: `[NHÓM XÁC NHẬN]`.
+Ví dụ kiểm thử lý thuyết:
 
-### 4.4. Ưu điểm và hạn chế
+$$
+A=
+\begin{bmatrix}
+4&1&1\\
+1&5&1\\
+1&1&6
+\end{bmatrix},
+\qquad
+b=
+\begin{bmatrix}
+9\\14\\21
+\end{bmatrix},
+\qquad
+x^\star=
+\begin{bmatrix}
+1\\2\\3
+\end{bmatrix}.
+$$
 
-- **Ưu điểm:** cập nhật theo hàng độc lập; dễ đối chiếu với thuật toán tuần tự; một chủ thể ghi mỗi đầu ra; tránh ghi đè nghiệm cũ; ít bộ nhớ trung gian; có thể kiểm tra ảnh hưởng của layout, buffer và lịch kiểm tra dừng.
-- **Hạn chế:** số tác vụ hàng chỉ là $n$, có thể chưa đủ khai thác GPU; mỗi thread cộng dồn tuần tự; phép nhân ma trận–vector đặc thường chịu giới hạn băng thông; kiểm tra phần dư có thể tốn thêm một lượt đọc ma trận; Jacobi có thể hội tụ chậm hoặc không hội tụ nếu không đủ điều kiện.
+Với $x^{(0)}=0$,
 
-**Kiểm thử và thực nghiệm cần thực hiện (chưa chạy):**
+$$
+x^{(1)}
+=
+\left(\frac94,\frac{14}{5},\frac72\right)^T,
+\qquad
+x^{(2)}
+=
+\left(\frac{27}{40},\frac{33}{20},\frac{319}{120}\right)^T.
+$$
 
-| Kiểm thử/thí nghiệm | Mục đích |
-|---|---|
-| Hệ nhỏ có nghiệm biết trước; so sánh sau từng vòng | Xác minh công thức và CPU/GPU với dung sai thích hợp |
-| Ma trận SPD chéo trội; ca SPD không hội tụ ngoài bộ benchmark chính | Kiểm tra điều kiện áp dụng và xử lý giới hạn vòng |
-| n không chia hết B; số vòng chẵn/lẻ; nghiệm đầu đã đạt chuẩn | Kiểm tra biên, buffer cuối và trạng thái trả về |
-| Copy so với pointer swap, giữ nguyên dữ liệu và lịch dừng | Đo chi phí sao chép, dung lượng và tính đúng đắn |
-| Kiểm tra mỗi vòng so với mỗi q vòng | Đo số vòng, số lần kiểm tra, reduction, chờ host và chất lượng nghiệm cuối |
-| CPU/GPU trên ít nhất 3 kích thước và 5 lượt/cấu hình | Đo thời gian tổng/pha giải, median, độ phân tán, speedup và efficiency theo quy ước phù hợp |
+Đây là giá trị suy ra từ công thức, chưa phải kết quả chạy chương trình.
 
-Ví dụ kiểm thử lý thuyết: $A=\begin{bmatrix}4&1&1\\1&5&1\\1&1&6\end{bmatrix}$, $b=(9,14,21)^T$, $x^*=(1,2,3)^T$. Với $x^{(0)}=0$, theo công thức Jacobi, $x^{(1)}=(9/4,14/5,7/2)^T$ và $x^{(2)}=(27/40,33/20,319/120)^T$. Đây là giá trị kỳ vọng suy ra bằng công thức, không phải kết quả chạy chương trình.
+## 6. Tài liệu tham khảo
 
-## 5. Tài liệu tham khảo
+[1] Barrett, R. và cộng sự. *Templates for the Solution of Linear
+Systems: Building Blocks for Iterative Methods*. SIAM, 1994.
+[Bản điện tử Netlib](https://www.netlib.org/templates/templates.pdf).
+Mục 2.2.1 và Figure 2.1 dùng cho công thức, tính độc lập của cập nhật và
+hai phiên bản nghiệm; mục 4.2 dùng cho tiêu chuẩn dừng; mục 4.4 dùng cho
+các phép toán song song tổng quát.
 
-[1] Barrett, R. và cộng sự. *Templates for the Solution of Linear Systems: Building Blocks for Iterative Methods*. SIAM, bản điện tử được cung cấp (`Jacobi.pdf`). Mục 2.2.1, Figure 2.1 (tr. 7–8 theo số trang sách), mục 2.4 (tr. 27–28), mục 4.2 (tr. 51–56), mục 4.4.1–4.4.3 (tr. 67–69). Dùng làm căn cứ công thức, hai vector nghiệm, kiểm tra dừng và các phép toán song song.
+[2] Zhang, Z., Miao, Q., & Wang, Y. (2009). *CUDA-Based Jacobi’s
+Iterative Method*. International Forum on Computer Science-Technology
+and Applications, 259–262.
+[DOI](https://doi.org/10.1109/IFCSTA.2009.68). Danh mục của nhóm hiện
+mới xác minh được thông tin xuất bản và tóm tắt công khai; không dùng
+nguồn này để khẳng định chi tiết ánh xạ thread khi chưa có toàn văn.
 
-[2] Zhang, Z., Miao, Q., & Wang, Y. (2009). *CUDA-Based Jacobi’s Iterative Method*. International Forum on Computer Science-Technology and Applications, 259–262. [DOI: 10.1109/IFCSTA.2009.68](https://doi.org/10.1109/IFCSTA.2009.68). Mục III.B, phương trình (2)–(3), Figure 2, mục IV. Dùng làm căn cứ cách gán mỗi phương trình cho một thread; các tham số và kết quả đo của bài báo không được coi là kết quả của nhóm.
+[3] Slide môn Tính toán song song, <code>Bai 3_2(1).pdf</code>, mục
+5.3–5.6: phân hoạch, giao tiếp, gộp và ánh xạ. Đây là căn cứ phương
+pháp luận PCAM của học phần.
 
-[3] Slide môn Tính toán song song, `Bai 3_2(1).pdf`, mục 5.3–5.6: phân hoạch, truyền thông, tích tụ và ánh xạ. Căn cứ phương pháp luận PCAM theo học phần.
+[4] Sørensen, H. H. B. (2012). *High-Performance Matrix-Vector
+Multiplication on the GPU*. Euro-Par 2012.
+[PDF](https://gpulab.compute.dtu.dk/papers/Sorensen2012_Euro-Par.pdf).
+Mục 3.1–3.2 dùng để đối chiếu các mức phân chia công việc của phép nhân
+ma trận--vector.
 
-[4] Sørensen, H. H. B. (2012). *High-Performance Matrix-Vector Multiplication on the GPU*. Euro-Par 2012. [PDF](https://gpulab.compute.dtu.dk/papers/Sorensen2012_Euro-Par.pdf). Mục 3.1–3.2: các phương án ánh xạ phép nhân ma trận–vector và giới hạn của one-thread-per-row.
+[5] Foster, I. (1995). *Designing and Building Parallel Programs*.
+Addison-Wesley, Chương 2.
+[Bản điện tử](https://edoras.sdsu.edu/~mthomas/docs/foster/Foster_Designing_and_Building_Parallel_Programs.pdf).
 
-[5] Foster, I. (1995). *Designing and Building Parallel Programs*. Addison-Wesley. Chương 2: Designing Parallel Algorithms. [PDF](https://edoras.sdsu.edu/~mthomas/docs/foster/Foster_Designing_and_Building_Parallel_Programs.pdf); [tóm tắt của Cornell Virtual Workshop](https://cvw.cac.cornell.edu/parallel/thinking-big/parallelization-strategy).
+[6] NVIDIA. *CUDA Programming Guide*:
+[Writing SIMT Kernels](https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/writing-cuda-kernels.html)
+và
+[Asynchronous Execution](https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/asynchronous-execution.html).
+Dùng cho tổ chức thực thi, phạm vi đồng bộ và thứ tự công việc trong
+stream.
 
-[6] NVIDIA. *CUDA Programming Guide*: [Writing SIMT Kernels](https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/writing-cuda-kernels.html), [Asynchronous Execution](https://docs.nvidia.com/cuda/archive/13.4.3/cuda-programming-guide/02-basics/asynchronous-execution.html). Căn cứ coalescing, tổ chức thread và thứ tự công việc trong stream. Phiên bản CUDA dùng để triển khai thực tế chưa chốt.
+[7] Fujimoto, N. (2008). *Faster Matrix-Vector Multiplication on
+GeForce 8800GTX*. IEEE IPDPS, LSPP Workshop.
+[PDF](https://www.nvidia.com/docs/IO/47905/fujimoto_lspp2008.pdf).
+Dùng để tham khảo cách giữ dữ liệu trên GPU qua nhiều vòng lặp và đánh
+đổi của phép nhân ma trận--vector.
 
-[7] Fujimoto, N. (2008). *Faster Matrix-Vector Multiplication on GeForce 8800GTX*. IEEE IPDPS, LSPP Workshop. [PDF](https://www.nvidia.com/docs/IO/47905/fujimoto_lspp2008.pdf). Mục 4.2: vận dụng nhân ma trận–vector vào Jacobi và giữ ma trận trên GPU qua nhiều vòng lặp.
-
+[8] NVIDIA. *jacobiCudaGraphs*, CUDA Samples, snapshot tại commit
+<code>0ec046d</code>.
+[Mã nguồn](https://github.com/NVIDIA/cuda-samples/tree/0ec046d5e99d7214cc8e9fbac2cc1e66f3019878/cpp/3_CUDA_Features/jacobiCudaGraphs).
+Dùng như một ví dụ block xử lý nhiều hàng và phối hợp nhiều thread trong
+mỗi hàng; mục tiêu chính của mẫu là minh họa CUDA Graphs.
