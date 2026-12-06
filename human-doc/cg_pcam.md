@@ -1426,8 +1426,8 @@ Sau vòng thứ nhất,
 
 $$
 x^{(1)}=\begin{bmatrix}
-\frac{34}{25}
-\\\frac{119}{75}
+\frac{34}{25}\\ 
+\frac{119}{75}
 \end{bmatrix},\qquad
 r^{(1)}=
 \begin{bmatrix}
