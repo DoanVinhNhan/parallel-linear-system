@@ -118,7 +118,17 @@ Nhật ký ghi nhận các lượt trao đổi về chọn đề tài và lập 
 - **Kiểm chứng** — AI đã đối chiếu nội dung với hai bài báo của Haidar et al. (2017), Buttari et al. (2009), slide PCAM của môn học và các tài liệu kỹ thuật bổ sung. Tài liệu ghi nhận kết quả mô phỏng logic bằng NumPy FP64 trên 108 tổ hợp tham số, kiểm tra phần dư, sai số phân tích nhân tử và sai số nghiệm. Nhóm chưa kiểm chứng độc lập các kết quả mô phỏng; chưa biên dịch CUDA, kiểm thử thực thi song song, profiling hoặc benchmark.
 - **Commit/issue liên quan** — `lastest commit - add cholesky pcam design`.
 
-
+## 10. Nghiên cứu và thiết kế PCAM cho phương pháp Conjugate Gradient (CG)
+- **Thời gian** — 06/12-07/12/2026.
+- **Người sử dụng** — Đặng Thị Thùy Dương.
+- **Công cụ/mô hình** — ChatGPT (GPT-6.2).
+- **Mục đích** — Nghiên cứu phương pháp Conjugate Gradient và xây dựng quy trình thiết kế thuật toán song song theo PCAM cho bài toán giải hệ phương trình tuyến tính có ma trận đặc, đối xứng xác định dương (SPD).
+- **Prompt chính hoặc bản tóm tắt** — Đọc các tài liệu về CG, xây dựng cơ sở lý thuyết, phân tích hội tụ, phụ thuộc dữ liệu, PCAM, giả thuật toán và độ phức tạp. Tách riêng thiết kế thuật toán độc lập với phần cứng và các phương án triển khai trên GPU bằng CUDA, không đưa các chi tiết framework vào phần PCAM.
+- **Kết quả** — AI đề xuất CG cổ điển không tiền điều kiện cho ma trận đặc SPD. Phân tích hàm toàn phương, hướng liên hợp, không gian Krylov, cận hội tụ, phần dư truy hồi và phần dư thật; xây dựng DAG, phân hoạch tác vụ nguyên thủy, giao tiếp, gộp và ánh xạ tổng quát, giả thuật toán độc lập với phần cứng, work/span. Tách riêng các phương án GEMV, reduction, cập nhật vector và điều phối hệ số trên host/device bằng CUDA. Làm rõ hai phép tích vô hướng bắt buộc mỗi vòng và sự khác biệt giữa giảm tần suất kiểm tra dừng với giảm số lần tổng hợp toán học.
+- **Phần đã sử dụng** — Bản dự thảo human-doc/cg_pcam.md, gồm 6 mục: cơ sở lý thuyết, phân tích khả năng song song hóa, thiết kế PCAM độc lập với phần cứng, các phương án triển khai trên GPU bằng CUDA, kiểm thử và thiết kế thực nghiệm, tài liệu tham khảo. 
+- **Chỉnh sửa của nhóm** — Định hướng phạm vi ma trận đặc SPD, các lựa chọn kỹ thuật, chuẩn, ngưỡng dừng, kiểu số, chính sách thư viện và kết quả rà soát độc lập.
+- **Kiểm chứng** — AI đã đối chiếu các công thức với Hestenes và Stiefel (1952), Shewchuk (1994), Trotter et al. (2025), slide PCAM và tài liệu CUDA/cuBLAS. AI đã chạy mô phỏng logic tuần tự NumPy FP64 trên 144 tổ hợp tham số, tất cả đạt assertion kiểm tra; thêm 8 assertion trường hợp biên. Phần dư tương đối lớn nhất 8.669277e-11, sai số nghiệm tương đối lớn nhất 9.278952e-11. Các kết quả này chưa được nhóm kiểm chứng độc lập.
+- **Commit/issue liên quan** — `lastest commit - add cholesky pcam design`.
 
 ## Mẫu cho phiên tiếp theo
 
