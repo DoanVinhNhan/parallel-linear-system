@@ -82,8 +82,10 @@ vụ nguyên thủy ở mục 3.1.
 **Phân tích theo khối.** Xét phân hoạch tại một bước:
 
 $$
-A=\begin{bmatrix}A_{11}&A_{21}^T\\A_{21}&A_{22}\end{bmatrix},\qquad
-L=\begin{bmatrix}L_{11}&0\\L_{21}&L_{22}\end{bmatrix}.
+A=\begin{bmatrix}A_{11}&A_{21}^T\\
+A_{21}&A_{22}\end{bmatrix},\qquad
+L=\begin{bmatrix}L_{11}&0\\
+L_{21}&L_{22}\end{bmatrix}.
 $$
 
 Nhân hai nhân tử và đối chiếu từng khối:
@@ -140,7 +142,8 @@ $$
 cũng SPD. Thật vậy, với $u\ne0$, đặt
 
 $$
-v=\begin{bmatrix}-A_{11}^{-1}A_{21}^Tu\\u\end{bmatrix}.
+v=\begin{bmatrix}-A_{11}^{-1}A_{21}^Tu\\
+u\end{bmatrix}.
 $$
 
 Khi đó $u^TS_{22}u=v^TAv>0$. Lặp lại lập luận cho các khối tiếp theo
@@ -1087,23 +1090,48 @@ Ví dụ kiểm thử lý thuyết (với $n=4,B=2$):
 
 $$
 A=\begin{bmatrix}
-16&4&4&4\\4&17&5&5\\4&5&18&6\\4&5&6&19
+16&4&4&4\\
+4&17&5&5\\
+4&5&18&6\\
+4&5&6&19
 \end{bmatrix},\qquad
-b=\begin{bmatrix}52\\73\\92\\108\end{bmatrix}.
+b=\begin{bmatrix}
+52\\
+73\\
+92\\
+108
+\end{bmatrix}.
 $$
 
 Bước đầu:
 
 $$
-L_{11}=\begin{bmatrix}4&0\\1&4\end{bmatrix},\qquad
-L_{21}=\begin{bmatrix}1&1\\1&1\end{bmatrix},\qquad
-S_{22}=\begin{bmatrix}16&4\\4&17\end{bmatrix}.
+L_{11}=\begin{bmatrix}4&0\\
+1&4
+\end{bmatrix},
+\qquad
+L_{21}=\begin{bmatrix}
+1&1\\
+1&1
+\end{bmatrix},
+\qquad
+S_{22}=
+\begin{bmatrix}
+16&4\\
+4&17
+\end{bmatrix}.
 $$
 
 Do đó $L_{22}=L_{11}$ và
 
 $$
-L=\begin{bmatrix}4&0&0&0\\1&4&0&0\\1&1&4&0\\1&1&1&4\end{bmatrix},
+L=
+\begin{bmatrix}
+4&0&0&0\\
+1&4&0&0\\
+1&1&4&0\\
+1&1&1&4
+\end{bmatrix},
 \qquad y=(13,15,16,16)^T,\qquad x^\star=(1,2,3,4)^T.
 $$
 
