@@ -98,7 +98,7 @@ $$
 
 Do đó, thực hiện lần lượt:
 
-- **POTRF:** $L_{11}=\operatorname{chol}(A_{11})$. Có thể dùng phép
+- **POTRF:** $L_{11}=\mathrm{chol}(A_{11})$. Có thể dùng phép
   phân tích không chia khối (POTF2) bên trong khối đường chéo.
 - **TRSM:** giải $L_{21}L_{11}^T=A_{21}$, tức
   $L_{21}=A_{21}L_{11}^{-T}$. Không tạo nghịch đảo; từng hàng của panel
@@ -157,11 +157,13 @@ trị tuyệt đối hoặc tự thêm đường chéo vì sẽ thay đổi bài
 Sau phân tích, giải tiến rồi giải lùi:
 
 $$
-y_i=\frac{b_i-\sum_{j<i}l_{ij}y_j}{l_{ii}},\qquad i=1,\ldots,n,
+y_i=\frac{b_i-\sum_{j=1}^{i-1}l_{ij}y_j}{l_{ii}},
+\qquad i=1,\ldots,n.
 $$
 
 $$
-x_i=\frac{y_i-\sum_{j>i}l_{ji}x_j}{l_{ii}},\qquad i=n,\ldots,1.
+x_i=\frac{y_i-\sum_{j=i+1}^{n}l_{ji}x_j}{l_{ii}},
+\qquad i=n,\ldots,1.
 $$
 
 Vì $L$ khả nghịch, nghiệm hai hệ tam giác thỏa mãn $LL^Tx=b$, tức
@@ -244,7 +246,8 @@ ban đầu, còn $C_{ij}^{(k)}$ là tile chưa phân tích ở đầu bước $k
 nhận đầy đủ đóng góp của các panel trước đó:
 
 $$
-C_{ij}^{(k)}=A_{ij}-\sum_{r<k}L_{ir}L_{jr}^T,\qquad i\ge j\ge k.
+C_{ij}^{(k)}=A_{ij}-\sum_{r=1}^{k-1}L_{ir}L_{jr}^T,
+\qquad i\geq j\geq k.
 $$
 
 Tại bước $k$, các tác vụ đại số tuyến tính có dạng:
@@ -361,10 +364,15 @@ giải lùi. Tại pivot $p$, tác vụ $F_p$ hoặc $H_p$ tính nghiệm thành
 $z_p/l_{pp}$. Sau đó các tác vụ cập nhật độc lập có dạng
 
 $$
-\begin{aligned}
-F_{ip}^{\rm upd}&:\quad z_i\leftarrow z_i-l_{ip}z_p, &&i>p\quad\text{(tiến)},\\
-H_{ip}^{\rm upd}&:\quad z_i\leftarrow z_i-l_{pi}z_p, &&i<p\quad\text{(lùi)}.
-\end{aligned}
+F_{ip}^{\mathrm{upd}}:\quad
+z_i\leftarrow z_i-l_{ip}z_p,
+\qquad i\gt p\quad\text{(tiến)}.
+$$
+
+$$
+H_{ip}^{\mathrm{upd}}:\quad
+z_i\leftarrow z_i-l_{pi}z_p,
+\qquad i\lt p\quad\text{(lùi)}.
 $$
 
 Mỗi phép giải có $n$ tác vụ pivot và $n(n-1)/2$ tác vụ cập nhật.
@@ -430,7 +438,7 @@ các tile biên có kích thước thực nhỏ hơn $B$.
 
 $$
 \begin{aligned}
-P_k &: L_{kk}=\operatorname{chol}(C_{kk}^{(k)}),\\
+P_k &: L_{kk}=\mathrm{chol}(C_{kk}^{(k)}),\\
 T_{ik} &: L_{ik}L_{kk}^T=C_{ik}^{(k)}, &&i>k,\\
 S_{ik} &: C_{ii}^{(k+1)}=C_{ii}^{(k)}-L_{ik}L_{ik}^T, &&i>k,\\
 G_{ijk} &: C_{ij}^{(k+1)}=C_{ij}^{(k)}-L_{ik}L_{jk}^T, &&i>j>k.
@@ -905,7 +913,7 @@ $A=LL^T$ là đã tìm được nghiệm.
 Đề xuất bản cơ sở lưu theo cột (column-major), với chỉ số 0-based:
 
 $$
-\operatorname{index}(i,j)=j\,ld+i,\qquad ld\ge n.
+\mathrm{index}(i,j)=j\,ld+i,\qquad ld\ge n.
 $$
 
 Dùng kiểu chỉ số đủ rộng cho phép nhân $j\,ld$. Ma trận vẫn cấp phát

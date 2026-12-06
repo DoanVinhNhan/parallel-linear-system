@@ -203,7 +203,7 @@ $$
 
 $$
 \mathcal K_k(A,r^{(0)})=
-\operatorname{span}\{r^{(0)},Ar^{(0)},\ldots,A^{k-1}r^{(0)}\},
+\mathrm{span}\{r^{(0)},Ar^{(0)},\ldots,A^{k-1}r^{(0)}\},
 \qquad \mathcal K_0=\{0\}.
 $$
 
@@ -1024,7 +1024,8 @@ phù hợp hơn. Cần benchmark thay vì kết luận từ số thread đã lau
 Dùng $w_s=32$ lane/warp. Mỗi lane $t$ tính tổng từng phần
 
 $$
-s_{i,t}=\sum_{j=t,\,t+w_s,\ldots<n}a_{ij}p_j.
+s_{i,t}=\sum_{\substack{j=t+\ell w_s\\
+\ell\geq 0,\;j\lt n}}a_{ij}p_j.
 $$
 
 Sau đó reduction trong warp để có $w_i$. Với $H$ thread/block là bội
@@ -1107,9 +1108,9 @@ chắn. Không phải lựa chọn bắt buộc của nhóm.
 Với chỉ số bắt đầu từ 0, layout thông thường:
 
 $$
-\operatorname{index}_{row}(i,j)=i\cdot ld+j,
+\mathrm{index}_{row}(i,j)=i\cdot ld+j,
 \qquad
-\operatorname{index}_{col}(i,j)=j\cdot ld+i,
+\mathrm{index}_{col}(i,j)=j\cdot ld+i,
 $$
 
 trong đó $ld\ge n$ là bước lưu phù hợp với layout tương ứng.
@@ -1402,9 +1403,17 @@ nhóm và không dùng số thread đã launch làm số bộ xử lý vật lý
 **a. Ví dụ kiểm thử lý thuyết.** Xét hệ nhỏ SPD:
 
 $$
-A=\begin{bmatrix}4&1\\1&3\end{bmatrix},\qquad
-b=\begin{bmatrix}6\\7\end{bmatrix},\qquad
-x^\star=\begin{bmatrix}1\\2\end{bmatrix},\quad x^{(0)}=0.
+A=\begin{bmatrix}
+4&1 \\ 
+1&3\end{bmatrix},\qquad
+b=\begin{bmatrix}
+6\\
+7
+\end{bmatrix},\qquad
+x^\star=\begin{bmatrix}
+1\\
+2
+\end{bmatrix},\quad x^{(0)}=0.
 $$
 
 Ta có $r^{(0)}=p^{(0)}=(6,7)^T$, $\rho_0=85$ và
@@ -1416,8 +1425,15 @@ $$
 Sau vòng thứ nhất,
 
 $$
-x^{(1)}=\begin{bmatrix}34/25\\119/75\end{bmatrix},\qquad
-r^{(1)}=\begin{bmatrix}-77/75\\66/75\end{bmatrix},
+x^{(1)}=\begin{bmatrix}
+\frac{34}{25}
+\\\frac{119}{75}
+\end{bmatrix},\qquad
+r^{(1)}=
+\begin{bmatrix}
+-\frac{77}{75}\\
+\frac{1121}{5625}
+\end{bmatrix},
 $$
 
 $$
