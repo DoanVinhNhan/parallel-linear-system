@@ -105,6 +105,21 @@ Nhật ký ghi nhận các lượt trao đổi về chọn đề tài và lập 
 - **Kiểm chứng** — Đã đối chiếu các khẳng định với nguồn được liệt kê trong tài liệu, kiểm tra công thức ví dụ Jacobi, rà soát cấu trúc Markdown, số cặp dấu phân cách công thức và khối mã, rồi chạy `git diff --check`. Chưa cài đặt bộ giải, chạy benchmark hoặc tạo số liệu thực nghiệm.
 - **Commit/issue liên quan** — `lastest commit - edit jacobi PCAM`.
 
+## 9. Nghiên cứu và thiết kế PCAM cho phương pháp Blocked Cholesky
+
+- **Thời gian** — 05/12-06/12/2026.
+- **Người sử dụng** — Đặng Thị Thùy Dương.
+- **Công cụ/mô hình** — ChatGPT (GPT-6.2).
+- **Mục đích** — Nghiên cứu phương pháp Blocked Cholesky và xây dựng quy trình thiết kế thuật toán song song theo PCAM cho bài toán giải hệ phương trình tuyến tính với ma trận đặc, đối xứng xác định dương (SPD).
+- **Prompt chính hoặc bản tóm tắt** — Đọc và phân tích các bài báo về Cholesky trên GPU và thuật toán đại số tuyến tính. Xây dựng cơ sở lý thuyết, phân tích phụ thuộc dữ liệu, lựa chọn phương án song song hóa, thiết kế PCAM, giả thuật toán và phân tích độ phức tạp. Sử dụng tài liệu Jacobi của nhóm làm mẫu trình bày, bảo đảm tách biệt thiết kế PCAM độc lập với phần cứng và các phương án triển khai trên GPU bằng CUDA.
+- **Kết quả** — AI đề xuất phương pháp Right-Looking Blocked Cholesky, phân tích các tác vụ POTRF, TRSM, SYRK và GEMM; xây dựng đồ thị phụ thuộc dữ liệu (DAG), quy trình PCAM, giả thuật toán song song độc lập với phần cứng, tổng công việc (work) và đường tới hạn (span). Đồng thời, đề xuất và so sánh các phương án triển khai trên GPU, bao gồm phân tích nhân tử Cholesky, giải tiến, giải lùi, tổ chức bộ nhớ và cơ chế đồng bộ.
+- **Phần đã sử dụng** — Bản dự thảo `human-doc/cholesky_pcam.md`, gồm 6 mục: cơ sở lý thuyết, phân tích khả năng song song hóa, thiết kế PCAM độc lập với phần cứng, các phương án triển khai trên GPU bằng CUDA, kiểm thử và thiết kế thực nghiệm, tài liệu tham khảo.
+- **Chỉnh sửa của nhóm** — Định hướng lựa chọn thuật toán, phạm vi bài toán và yêu cầu tách biệt phương pháp luận PCAM với framework, kiến trúc phần cứng cụ thể. Các lựa chọn kỹ thuật và cấu hình triển khai vẫn cần nhóm rà soát, xác nhận.
+- **Kiểm chứng** — AI đã đối chiếu nội dung với hai bài báo của Haidar et al. (2017), Buttari et al. (2009), slide PCAM của môn học và các tài liệu kỹ thuật bổ sung. Tài liệu ghi nhận kết quả mô phỏng logic bằng NumPy FP64 trên 108 tổ hợp tham số, kiểm tra phần dư, sai số phân tích nhân tử và sai số nghiệm. Nhóm chưa kiểm chứng độc lập các kết quả mô phỏng; chưa biên dịch CUDA, kiểm thử thực thi song song, profiling hoặc benchmark.
+- **Commit/issue liên quan** — `lastest commit - add cholesky pcam design`.
+
+
+
 ## Mẫu cho phiên tiếp theo
 
 - **Thời gian** — [ĐIỀN].
