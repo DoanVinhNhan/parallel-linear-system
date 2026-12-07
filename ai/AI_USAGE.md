@@ -141,7 +141,20 @@ Nhật ký ghi nhận các lượt trao đổi về chọn đề tài và lập 
 - **Phần đã sử dụng** — Hai tài liệu PCAM đã sửa, mục nhật ký này và hai tệp lịch sử `ai/ai-history/history-6-12-2026.md`, `ai/ai-history/history-7-12-2026.md`.
 - **Chỉnh sửa của nhóm** — Yêu cầu dùng bản Jacobi làm chuẩn trình bày, không trộn PCAM với CUDA và không dùng các thuật ngữ dịch máy hoặc kết quả chưa có bằng chứng tái lập.
 - **Kiểm chứng** — Đã chạy `git diff --check`; kiểm tra số cặp dấu phân cách công thức và khối mã; dùng phép tính độc lập để xác nhận ví dụ CG hội tụ đúng về $x^\star=(1,2)^T$ và ví dụ Cholesky tái tạo đúng $A=LL^T$, $Ax^\star=b$. Chưa biên dịch CUDA hoặc chạy benchmark.
-- **Commit/issue liên quan** — `lastest commit - check and fix blocked cholesky and CG`.
+- **Commit/issue liên quan** — `6afd120` (check and fix blocked cholesky and CG).
+
+## 12. Khởi tạo cấu trúc mã nguồn, dữ liệu và kiểm thử
+
+- **Thời gian** — 08/12/2026.
+- **Người sử dụng** — Đoàn Vĩnh Nhân.
+- **Công cụ/mô hình** — Codex (GPT-6.2).
+- **Mục đích** — Khởi tạo khung thư mục cho mã nguồn, dữ liệu, kiểm thử và benchmark của bài tích vô hướng cùng ba bộ giải Blocked Cholesky, Jacobi và CG.
+- **Prompt chính hoặc bản tóm tắt** — Đề xuất cấu trúc repo nhưng chưa viết nội dung mã hoặc thuật toán; tạo các thư mục và tệp rỗng; cấu trúc hiện tại chỉ có CPU và CUDA nhưng phải cho phép bổ sung OpenMP hoặc MPI sau này mà không phải tổ chức lại repo.
+- **Kết quả** — Tạo các khu vực `include/`, `src/`, `apps/`, `tests/`, `data/`, `configs/`, `benchmarks/`, `results/`, `scripts/` và `cmake/`. Mỗi thuật toán có phần dùng chung và hai backend `cpu/`, `cuda/`; dữ liệu được dùng chung giữa các bộ giải; kiểm thử, cấu hình thí nghiệm, dữ liệu đầu vào và kết quả được tách riêng. Thêm các tệp `CMakeLists.txt` rỗng để giữ vị trí cho hệ thống build và `.gitkeep` rỗng để Git theo dõi các thư mục chưa có nội dung.
+- **Phần đã sử dụng** — Toàn bộ khung thư mục mới và quy tắc bỏ qua sản phẩm build, dữ liệu sinh tạm, cache cùng log trong `.gitignore`.
+- **Chỉnh sửa của nhóm** — Nhóm yêu cầu không tạo sẵn thư mục `openmp/` hoặc `mpi/`; khả năng mở rộng được giữ bằng cách đặt các backend hiện có ngang hàng và tách giao diện dùng chung khỏi phần triển khai.
+- **Kiểm chứng** — Kiểm tra cây thư mục và kích thước các tệp giữ chỗ; chạy `git diff --check`; rà soát danh sách staged trước khi commit. Không biên dịch hoặc chạy kiểm thử vì commit này chỉ chứa khung rỗng, chưa có mã thực thi.
+- **Commit/issue liên quan** — `lastest commit - init source`.
 
 ## Mẫu cho phiên tiếp theo
 
