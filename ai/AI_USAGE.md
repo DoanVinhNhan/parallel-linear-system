@@ -154,7 +154,20 @@ Nhật ký ghi nhận các lượt trao đổi về chọn đề tài và lập 
 - **Phần đã sử dụng** — Toàn bộ khung thư mục mới và quy tắc bỏ qua sản phẩm build, dữ liệu sinh tạm, cache cùng log trong `.gitignore`.
 - **Chỉnh sửa của nhóm** — Nhóm yêu cầu không tạo sẵn thư mục `openmp/` hoặc `mpi/`; khả năng mở rộng được giữ bằng cách đặt các backend hiện có ngang hàng và tách giao diện dùng chung khỏi phần triển khai.
 - **Kiểm chứng** — Kiểm tra cây thư mục và kích thước các tệp giữ chỗ; chạy `git diff --check`; rà soát danh sách staged trước khi commit. Không biên dịch hoặc chạy kiểm thử vì commit này chỉ chứa khung rỗng, chưa có mã thực thi.
-- **Commit/issue liên quan** — `lastest commit - init source`.
+- **Commit/issue liên quan** — `f09787d` (init source).
+
+## 13. Tìm, đánh giá và chuẩn hóa dữ liệu benchmark
+
+- **Thời gian** — 08/12/2026.
+- **Người sử dụng** — Đoàn Vĩnh Nhân.
+- **Công cụ/mô hình** — Codex (GPT-6.2).
+- **Mục đích** — Tìm dữ liệu ứng dụng có nguồn gốc rõ ràng cho Blocked Cholesky, Jacobi và CG; sàng lọc điều kiện số và hội tụ; tải, chuẩn hóa và tổ chức dữ liệu theo cấu trúc repo để có thể tái lập.
+- **Prompt chính hoặc bản tóm tắt** — Tra cứu nguồn trên internet và trong tài liệu tham khảo; chọn một hoặc nhiều nguồn đủ số lượng, chất lượng, miền ứng dụng và kích thước; không đưa dữ liệu vào trước khi đánh giá SPD và Jacobi; chuẩn hóa nhiều đầu vào về một định dạng chung. Sau khi hoàn tất, thêm tài liệu trong `human-doc/`, `data/README.md`, cập nhật nhật ký, commit và push với thông điệp `add data`.
+- **Kết quả** — Chọn SuiteSparse Matrix Collection, giấy phép CC BY 4.0. Tải tám tệp nén Matrix Market đã khóa SHA-256, tạo tám biến thể giữ nguyên ma trận nguồn và hai ma trận con chính của `Norris/fv1`. Chuẩn hóa thành 10 gói FP64 little-endian, ma trận đặc theo hàng nén gzip, kèm `b`, `x_ref`, `x0` và `metadata.json`. Chốt bộ đo chung gồm `n=1024,4096,9604`; tách các ca Jacobi hội tụ, hội tụ chậm và phân kỳ. Loại `Bai/mhd3200b` và `Boeing/msc01050` khỏi bộ ban đầu vì gần suy biến hoặc thiếu hạng số trong FP64.
+- **Phần đã sử dụng** — Dữ liệu gốc và chuẩn hóa trong `data/external/suitesparse/`; hai manifest trong `data/manifests/`; script `scripts/data/prepare_suitesparse.py`; hướng dẫn `data/README.md`; phân tích `human-doc/data_benchmark.md`; mục nguồn dữ liệu trong `references/README.md` và hai trích dẫn mới trong `references/refs.bib`.
+- **Chỉnh sửa của nhóm** — Yêu cầu ưu tiên dữ liệu bên ngoài có ý nghĩa trước dữ liệu tự sinh; dữ liệu phải đặt ngay ngắn trong repo, có README và tài liệu riêng; mọi thay đổi phải được ghi vào AI_USAGE rồi commit, push. Bộ tự sinh được để lại cho giai đoạn sau.
+- **Kiểm chứng** — Đã chạy trọn quy trình tải, chuẩn hóa và đọc ngược 10/10 gói. Lệnh `python3 scripts/data/prepare_suitesparse.py verify` xác nhận checksum tệp nén nguồn, checksum ma trận sau giải nén, độ dài vector và phần dư; `nasa2910` và `sts4098` có phần dư tương đối 2 lần lượt khoảng `6,958e-15` và `2,607e-14`, các hệ tạo `b=Ax_ref` khớp ở mức biểu diễn. Đã giải nén thử ca `n=1024` và xác nhận đúng 8.388.608 byte; kiểm tra hai manifest bằng `python3 -m json.tool`, kiểm tra cú pháp script bằng `python3 -m py_compile`, kiểm tra cặp dấu khối mã và chạy `git diff --check`. Đây là kiểm chứng dữ liệu, chưa phải kết quả chạy các bộ giải CPU/GPU hay benchmark hiệu năng.
+- **Commit/issue liên quan** — `lastest commit - add data`.
 
 ## Mẫu cho phiên tiếp theo
 

@@ -1,0 +1,90 @@
+{
+  "dataset_id": "ss-norris-fv1-principal-1024",
+  "description": "Leading 1024 by 1024 principal submatrix of fv1 for the small scaling tier.",
+  "files": {
+    "A": {
+      "compressed_bytes": 14530,
+      "compressed_sha256": "68f5ceec31038a3eeab8295e13741375be4ad1bf9b837131c2b3f81324cac8be",
+      "compression": "gzip",
+      "logical_bytes": 8388608,
+      "logical_sha256": "40095f9a9d03362c9081159a7cea807bbaec32db68c381fcb352860f9df180f0",
+      "path": "A.f64le.bin.gz"
+    },
+    "b": {
+      "bytes": 8192,
+      "length": 1024,
+      "path": "b.f64le.bin",
+      "sha256": "2742daf5da21b3ab5ea5c97be9de416540645f78c7a283a28daf2962541cf509"
+    },
+    "x0": {
+      "bytes": 8192,
+      "length": 1024,
+      "path": "x0.f64le.bin",
+      "sha256": "9f1dcbc35c350d6027f98be0f5c8b43b42ca52b7604459c0c42be3aa88913d47"
+    },
+    "x_ref": {
+      "bytes": 8192,
+      "length": 1024,
+      "path": "x_ref.f64le.bin",
+      "sha256": "7ea7c35ae8c9e759cac455ea01c3230a43b8773161405efeb54c5ba404838c2d"
+    }
+  },
+  "format_version": 1,
+  "linear_system": {
+    "formula": "x[i] = 1 + 0.25*sin(i+1) + 0.125*cos(sqrt(2)*(i+1))",
+    "mode": "manufactured",
+    "reference_relative_residual_2": 0.0,
+    "reference_solution": "stored exact input used to compute b=A*x_ref"
+  },
+  "matrix": {
+    "condition_2_estimate": 7.752719766505485,
+    "density": 0.00817108154296875,
+    "diagonal_max": 3.510152,
+    "diagonal_min": 3.510152,
+    "dtype": "float64",
+    "endianness": "little",
+    "jacobi_converges_estimate": true,
+    "jacobi_spectral_radius_estimate": 0.8342669103183524,
+    "lambda_max_estimate": 4.510131825284174,
+    "lambda_near_zero_estimate": 0.5817483362122222,
+    "layout": "row-major",
+    "n": 1024,
+    "nnz": 8568,
+    "source_values": "sparse-valued",
+    "storage": "dense",
+    "strict_diagonal_dominance_fraction": 1.0,
+    "symmetry_relative_max": 0.0,
+    "weak_diagonal_dominance_fraction": 1.0
+  },
+  "modification": "Derived from Norris/fv1 by taking the leading 1024 by 1024 principal submatrix, then converting storage to dense row-major FP64. The filename and dataset id are changed and the right-hand side is manufactured from a stored reference solution.",
+  "preparer": {
+    "numpy": "2.3.0",
+    "python": "3.12.7",
+    "scipy": "1.15.3",
+    "script": "scripts/data/prepare_suitesparse.py",
+    "script_version": 1
+  },
+  "source": {
+    "archive_file": "Norris__fv1.tar.gz",
+    "archive_sha256": "b485ef8bd029abaf1635c854658eaac33468c54eac776f26253544b31274cd0c",
+    "archive_url": "https://suitesparse-collection-website.herokuapp.com/MM/Norris/fv1.tar.gz",
+    "collection": "SuiteSparse Matrix Collection",
+    "domain": "finite-element Laplace equation",
+    "group": "Norris",
+    "license": "CC-BY-4.0",
+    "matrix_member": "fv1/fv1.mtx",
+    "name": "fv1",
+    "page_url": "https://sparse.tamu.edu/Norris/fv1",
+    "source_id": "ss-norris-fv1"
+  },
+  "suite_tags": [
+    "main-scaling",
+    "derived-principal",
+    "pde",
+    "jacobi-convergent"
+  ],
+  "transform": {
+    "n": 1024,
+    "type": "leading_principal"
+  }
+}

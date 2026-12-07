@@ -18,3 +18,14 @@ Các khóa trích dẫn bên dưới tương ứng với [refs.bib](refs.bib). C
 - **Shewchuk (1994)** · `shewchuk1994cg`. Mục 8–9 giải thích hướng liên hợp và hội tụ của CG, mục 11.2 thảo luận tiêu chuẩn dừng, và phụ lục B.2 cung cấp giả mã CG. [PDF Carnegie Mellon](https://www.cs.cmu.edu/~quake-papers/painless-conjugate-gradient.pdf)
 - **Hestenes và Stiefel (1952)** · `hestenes1952cg`. Bài báo gốc giới thiệu CG cho hệ tuyến tính và phát triển cơ sở toán học của phương pháp. Dùng khi trích nguồn gốc thuật toán. [PDF NIST](https://nvlpubs.nist.gov/nistpubs/jres/049/jresv49n6p409_a1b.pdf) · [DOI](https://doi.org/10.6028/jres.049.044)
 - **Trotter và cộng sự (2025)** · `trotter2025gpucg`. Mục 3.1 mô tả CG trên một GPU, gồm tích vô hướng, cập nhật vector, vị trí lưu hệ số vô hướng và điểm đồng bộ CPU–GPU. Các phép đo trong bài dùng ma trận thưa. Mục 3.1 có thể tham khảo khi thiết kế reduction và kiểm tra dừng cho đồ án. [PDF của nhóm tác giả](https://beyondmoore.com/_file/assets/preprint-pdfs/SC25_Inno4Scale_aCG.6fc2df87.pdf) · [Toàn văn ACM](https://doi.org/10.1145/3712285.3759774)
+
+## Dữ liệu benchmark
+
+- **Davis và Hu (2011)** · `davis2011suitesparse`. Bài báo mô tả nguồn gốc,
+  mục tiêu và metadata của University of Florida Sparse Matrix Collection,
+  nay là SuiteSparse Matrix Collection. Đây là trích dẫn chính cho các ma
+  trận trong `data/external/suitesparse/`.
+  [DOI](https://doi.org/10.1145/2049662.2049663)
+- **Kolodziej và cộng sự (2019)** · `kolodziej2019suitesparse`. Mô tả giao
+  diện web hiện tại của SuiteSparse Matrix Collection và cách truy cập dữ
+  liệu. [DOI](https://doi.org/10.21105/joss.01244)

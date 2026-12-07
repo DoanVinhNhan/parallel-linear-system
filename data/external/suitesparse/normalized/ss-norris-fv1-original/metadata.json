@@ -1,0 +1,89 @@
+{
+  "dataset_id": "ss-norris-fv1-original",
+  "description": "Full 9604 by 9604 finite-element Laplace matrix for the large scaling tier.",
+  "files": {
+    "A": {
+      "compressed_bytes": 911076,
+      "compressed_sha256": "048db67cd780df90e55984a66007501e979e6eab44a7fcf618bfeb713942d76a",
+      "compression": "gzip",
+      "logical_bytes": 737894528,
+      "logical_sha256": "c238d14f749041e976c17e497402c5ef3246d1f154af5a494ae58e9c3c434bd7",
+      "path": "A.f64le.bin.gz"
+    },
+    "b": {
+      "bytes": 76832,
+      "length": 9604,
+      "path": "b.f64le.bin",
+      "sha256": "fa51e7b65ad94cb3998fbd84e7b3ceaede8ceaf06a23a7abd54022d8856b7112"
+    },
+    "x0": {
+      "bytes": 76832,
+      "length": 9604,
+      "path": "x0.f64le.bin",
+      "sha256": "86301fb6703395768b44b61adf51efb9dfd0771b27d5357276f43b0b32649914"
+    },
+    "x_ref": {
+      "bytes": 76832,
+      "length": 9604,
+      "path": "x_ref.f64le.bin",
+      "sha256": "b0fb10b76fab6ec24dee1dac8f0c945af878041d84effea6dc8f20ba96d4ab3e"
+    }
+  },
+  "format_version": 1,
+  "linear_system": {
+    "formula": "x[i] = 1 + 0.25*sin(i+1) + 0.125*cos(sqrt(2)*(i+1))",
+    "mode": "manufactured",
+    "reference_relative_residual_2": 0.0,
+    "reference_solution": "stored exact input used to compute b=A*x_ref"
+  },
+  "matrix": {
+    "condition_2_estimate": 8.806042321251873,
+    "density": 0.0009244031146955463,
+    "diagonal_max": 3.510152,
+    "diagonal_min": 3.510152,
+    "dtype": "float64",
+    "endianness": "little",
+    "jacobi_converges_estimate": true,
+    "jacobi_spectral_radius_estimate": 0.8540901997982726,
+    "lambda_max_estimate": 4.510151746530021,
+    "lambda_near_zero_estimate": 0.5121655769976876,
+    "layout": "row-major",
+    "n": 9604,
+    "nnz": 85264,
+    "source_values": "sparse-valued",
+    "storage": "dense",
+    "strict_diagonal_dominance_fraction": 1.0,
+    "symmetry_relative_max": 0.0,
+    "weak_diagonal_dominance_fraction": 1.0
+  },
+  "modification": "Matrix values are unchanged; only storage is converted from Matrix Market sparse coordinates to dense row-major FP64. The right-hand side is manufactured from a stored reference solution.",
+  "preparer": {
+    "numpy": "2.3.0",
+    "python": "3.12.7",
+    "scipy": "1.15.3",
+    "script": "scripts/data/prepare_suitesparse.py",
+    "script_version": 1
+  },
+  "source": {
+    "archive_file": "Norris__fv1.tar.gz",
+    "archive_sha256": "b485ef8bd029abaf1635c854658eaac33468c54eac776f26253544b31274cd0c",
+    "archive_url": "https://suitesparse-collection-website.herokuapp.com/MM/Norris/fv1.tar.gz",
+    "collection": "SuiteSparse Matrix Collection",
+    "domain": "finite-element Laplace equation",
+    "group": "Norris",
+    "license": "CC-BY-4.0",
+    "matrix_member": "fv1/fv1.mtx",
+    "name": "fv1",
+    "page_url": "https://sparse.tamu.edu/Norris/fv1",
+    "source_id": "ss-norris-fv1"
+  },
+  "suite_tags": [
+    "main-scaling",
+    "external-original",
+    "pde",
+    "jacobi-convergent"
+  ],
+  "transform": {
+    "type": "original"
+  }
+}

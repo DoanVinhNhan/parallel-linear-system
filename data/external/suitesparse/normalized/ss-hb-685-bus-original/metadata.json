@@ -1,0 +1,89 @@
+{
+  "dataset_id": "ss-hb-685-bus-original",
+  "description": "Admittance matrix for a 685-bus power system.",
+  "files": {
+    "A": {
+      "compressed_bytes": 35143,
+      "compressed_sha256": "fba1ae104219c9db32f44c3d60acaa520ae9936704ae5d31e77a37469722ecdd",
+      "compression": "gzip",
+      "logical_bytes": 3753800,
+      "logical_sha256": "073be2cafd7c9778628d931e1445d1be8210152b0a71c204f8ca5357d5bf1f23",
+      "path": "A.f64le.bin.gz"
+    },
+    "b": {
+      "bytes": 5480,
+      "length": 685,
+      "path": "b.f64le.bin",
+      "sha256": "d4fba84add1daf725e7efc1a10c7499c12cb643d0f518306eb89dd8fec0d96de"
+    },
+    "x0": {
+      "bytes": 5480,
+      "length": 685,
+      "path": "x0.f64le.bin",
+      "sha256": "8ecda119a2eed52e91cfa1855a606093f10e113d32fbb48d337263ffdfa8a27d"
+    },
+    "x_ref": {
+      "bytes": 5480,
+      "length": 685,
+      "path": "x_ref.f64le.bin",
+      "sha256": "d0d6076925b60c8c11cb82771baa977ceb492dbf3e4e6bcb196e4d65b944d6a8"
+    }
+  },
+  "format_version": 1,
+  "linear_system": {
+    "formula": "x[i] = 1 + 0.25*sin(i+1) + 0.125*cos(sqrt(2)*(i+1))",
+    "mode": "manufactured",
+    "reference_relative_residual_2": 0.0,
+    "reference_solution": "stored exact input used to compute b=A*x_ref"
+  },
+  "matrix": {
+    "condition_2_estimate": 423125.6373634117,
+    "density": 0.006924183494059353,
+    "diagonal_max": 26185.5,
+    "diagonal_min": 1.945503,
+    "dtype": "float64",
+    "endianness": "little",
+    "jacobi_converges_estimate": true,
+    "jacobi_spectral_radius_estimate": 0.999763175535078,
+    "lambda_max_estimate": 26186.486290989676,
+    "lambda_near_zero_estimate": 0.061888205248359314,
+    "layout": "row-major",
+    "n": 685,
+    "nnz": 3249,
+    "source_values": "sparse-valued",
+    "storage": "dense",
+    "strict_diagonal_dominance_fraction": 0.5021897810218978,
+    "symmetry_relative_max": 0.0,
+    "weak_diagonal_dominance_fraction": 0.6423357664233577
+  },
+  "modification": "Matrix values are unchanged; only storage is converted from Matrix Market sparse coordinates to dense row-major FP64. The right-hand side is manufactured from a stored reference solution.",
+  "preparer": {
+    "numpy": "2.3.0",
+    "python": "3.12.7",
+    "scipy": "1.15.3",
+    "script": "scripts/data/prepare_suitesparse.py",
+    "script_version": 1
+  },
+  "source": {
+    "archive_file": "HB__685_bus.tar.gz",
+    "archive_sha256": "2ef60af9adfbe6e97132dc68c658fbc72052b4e16d4daa04ffaf0e5356618111",
+    "archive_url": "https://suitesparse-collection-website.herokuapp.com/MM/HB/685_bus.tar.gz",
+    "collection": "SuiteSparse Matrix Collection",
+    "domain": "power network",
+    "group": "HB",
+    "license": "CC-BY-4.0",
+    "matrix_member": "685_bus/685_bus.mtx",
+    "name": "685_bus",
+    "page_url": "https://sparse.tamu.edu/HB/685_bus",
+    "source_id": "ss-hb-685-bus"
+  },
+  "suite_tags": [
+    "external-original",
+    "power-network",
+    "jacobi-slow-convergence",
+    "numerical-diversity"
+  ],
+  "transform": {
+    "type": "original"
+  }
+}

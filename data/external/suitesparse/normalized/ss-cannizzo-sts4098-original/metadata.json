@@ -1,0 +1,90 @@
+{
+  "dataset_id": "ss-cannizzo-sts4098-original",
+  "description": "Finite-element structural system with its source right-hand side.",
+  "files": {
+    "A": {
+      "compressed_bytes": 782268,
+      "compressed_sha256": "b7c27689ea45908054c0dc1e1928e696535e34f2f50a2b25fe8cb4e9b75b5cfd",
+      "compression": "gzip",
+      "logical_bytes": 134348832,
+      "logical_sha256": "9480f4fe79d2a8d6eacaebf7c84e2e8d713f11f44b97b08122c33058ade1b8ed",
+      "path": "A.f64le.bin.gz"
+    },
+    "b": {
+      "bytes": 32784,
+      "length": 4098,
+      "path": "b.f64le.bin",
+      "sha256": "61c9c5d3856d2c522b7696e4a5de716fcf360eff650ef15cdeb959d463b3955a"
+    },
+    "x0": {
+      "bytes": 32784,
+      "length": 4098,
+      "path": "x0.f64le.bin",
+      "sha256": "5ae64f6d7628a3b3a900494bf767de06418d00bbdf28c947a78ebe9def670494"
+    },
+    "x_ref": {
+      "bytes": 32784,
+      "length": 4098,
+      "path": "x_ref.f64le.bin",
+      "sha256": "cf6f4b1879651776044f55159c1b18762f0268396d7ddac3121c119435723d59"
+    }
+  },
+  "format_version": 1,
+  "linear_system": {
+    "mode": "source",
+    "reference_relative_residual_2": 2.6066074951666536e-14,
+    "reference_solution": "SciPy sparse direct solve during preparation",
+    "source_member": "sts4098/sts4098_b.mtx"
+  },
+  "matrix": {
+    "condition_2_estimate": 217086601.45933217,
+    "density": 0.004308545086569863,
+    "diagonal_max": 247720414.6427947,
+    "diagonal_min": 4.11163788647119,
+    "dtype": "float64",
+    "endianness": "little",
+    "jacobi_converges_estimate": false,
+    "jacobi_spectral_radius_estimate": 4.131452557277417,
+    "lambda_max_estimate": 307102503.21717465,
+    "lambda_near_zero_estimate": 1.4146543414136297,
+    "layout": "row-major",
+    "n": 4098,
+    "nnz": 72356,
+    "source_values": "sparse-valued",
+    "storage": "dense",
+    "strict_diagonal_dominance_fraction": 0.007564665690580771,
+    "symmetry_relative_max": 0.0,
+    "weak_diagonal_dominance_fraction": 0.11322596388482187
+  },
+  "modification": "Matrix and right-hand-side values are unchanged; matrix storage is converted from Matrix Market sparse coordinates to dense row-major FP64. A reference solution is computed and stored.",
+  "preparer": {
+    "numpy": "2.3.0",
+    "python": "3.12.7",
+    "scipy": "1.15.3",
+    "script": "scripts/data/prepare_suitesparse.py",
+    "script_version": 1
+  },
+  "source": {
+    "archive_file": "Cannizzo__sts4098.tar.gz",
+    "archive_sha256": "146a68b8eb1d7502f1c57bf09e6f78124908ad3cd50e5f6e17507d8cf9493ed4",
+    "archive_url": "https://suitesparse-collection-website.herokuapp.com/MM/Cannizzo/sts4098.tar.gz",
+    "collection": "SuiteSparse Matrix Collection",
+    "domain": "structural engineering",
+    "group": "Cannizzo",
+    "license": "CC-BY-4.0",
+    "matrix_member": "sts4098/sts4098.mtx",
+    "name": "sts4098",
+    "page_url": "https://sparse.tamu.edu/Cannizzo/sts4098",
+    "source_id": "ss-cannizzo-sts4098"
+  },
+  "suite_tags": [
+    "external-original",
+    "structural",
+    "source-rhs",
+    "solver-stress",
+    "jacobi-divergent"
+  ],
+  "transform": {
+    "type": "original"
+  }
+}

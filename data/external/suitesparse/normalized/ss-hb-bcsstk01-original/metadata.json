@@ -1,0 +1,89 @@
+{
+  "dataset_id": "ss-hb-bcsstk01-original",
+  "description": "Small structural stiffness matrix for correctness and Jacobi non-convergence checks.",
+  "files": {
+    "A": {
+      "compressed_bytes": 1547,
+      "compressed_sha256": "cbb12547648ddb7ab354baeb51302ecbbc0f42424fe3be46877b951916bb3d81",
+      "compression": "gzip",
+      "logical_bytes": 18432,
+      "logical_sha256": "79123b15b3f4a326842d33e5d97af59b2198b83cccf098b64db1e561e2c65c4d",
+      "path": "A.f64le.bin.gz"
+    },
+    "b": {
+      "bytes": 384,
+      "length": 48,
+      "path": "b.f64le.bin",
+      "sha256": "971353c1c0b608755197ee41ba99dbedd192fb47af2362695c22b6d18784128a"
+    },
+    "x0": {
+      "bytes": 384,
+      "length": 48,
+      "path": "x0.f64le.bin",
+      "sha256": "a1a4f5721c1c4610af7f71078f3a68c330536d679803b0e0507ee8dc10c5dfca"
+    },
+    "x_ref": {
+      "bytes": 384,
+      "length": 48,
+      "path": "x_ref.f64le.bin",
+      "sha256": "b4033dd1ccf9516f73160ce5b26d44320202bbab5f39b1f42afe99bdb70c5103"
+    }
+  },
+  "format_version": 1,
+  "linear_system": {
+    "formula": "x[i] = 1 + 0.25*sin(i+1) + 0.125*cos(sqrt(2)*(i+1))",
+    "mode": "manufactured",
+    "reference_relative_residual_2": 0.0,
+    "reference_solution": "stored exact input used to compute b=A*x_ref"
+  },
+  "matrix": {
+    "condition_2_estimate": 882336.2627024708,
+    "density": 0.1736111111111111,
+    "diagonal_max": 2472387301.98,
+    "diagonal_min": 60879.6296296,
+    "dtype": "float64",
+    "endianness": "little",
+    "jacobi_converges_estimate": false,
+    "jacobi_spectral_radius_estimate": 1.101452214030456,
+    "lambda_max_estimate": 3015179089.897686,
+    "lambda_near_zero_estimate": 3417.2675626666646,
+    "layout": "row-major",
+    "n": 48,
+    "nnz": 400,
+    "source_values": "sparse-valued",
+    "storage": "dense",
+    "strict_diagonal_dominance_fraction": 0.5,
+    "symmetry_relative_max": 0.0,
+    "weak_diagonal_dominance_fraction": 0.5
+  },
+  "modification": "Matrix values are unchanged; only storage is converted from Matrix Market sparse coordinates to dense row-major FP64. The right-hand side is manufactured from a stored reference solution.",
+  "preparer": {
+    "numpy": "2.3.0",
+    "python": "3.12.7",
+    "scipy": "1.15.3",
+    "script": "scripts/data/prepare_suitesparse.py",
+    "script_version": 1
+  },
+  "source": {
+    "archive_file": "HB__bcsstk01.tar.gz",
+    "archive_sha256": "fbc7d883fbb1048ae7e98b12fd5b7c49fa68e0ec070b60f45047db44f63ba984",
+    "archive_url": "https://suitesparse-collection-website.herokuapp.com/MM/HB/bcsstk01.tar.gz",
+    "collection": "SuiteSparse Matrix Collection",
+    "domain": "structural engineering",
+    "group": "HB",
+    "license": "CC-BY-4.0",
+    "matrix_member": "bcsstk01/bcsstk01.mtx",
+    "name": "bcsstk01",
+    "page_url": "https://sparse.tamu.edu/HB/bcsstk01",
+    "source_id": "ss-hb-bcsstk01"
+  },
+  "suite_tags": [
+    "correctness-small",
+    "external-original",
+    "solver-stress",
+    "jacobi-divergent"
+  ],
+  "transform": {
+    "type": "original"
+  }
+}

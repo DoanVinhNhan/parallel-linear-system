@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "normalized_manifest": "suitesparse-v1.json",
+  "suites": {
+    "main_shared_scaling": {
+      "purpose": "Primary CPU/GPU comparison shared by Blocked Cholesky, Jacobi and CG.",
+      "dataset_ids": [
+        "ss-norris-fv1-principal-1024",
+        "ss-norris-fv1-principal-4096",
+        "ss-norris-fv1-original"
+      ],
+      "requirements": [
+        "real",
+        "symmetric",
+        "positive definite",
+        "Jacobi spectral radius below one",
+        "dense row-major FP64 storage"
+      ]
+    },
+    "external_original_diversity": {
+      "purpose": "Numerical and application diversity using unmodified source matrices.",
+      "dataset_ids": [
+        "ss-hb-bcsstk01-original",
+        "ss-hb-gr-30-30-original",
+        "ss-hb-685-bus-original",
+        "ss-hb-1138-bus-original",
+        "ss-fidap-ex3-original",
+        "ss-nasa-nasa2910-original",
+        "ss-cannizzo-sts4098-original",
+        "ss-norris-fv1-original"
+      ]
+    },
+    "jacobi_expected_converge": {
+      "purpose": "Convergence and slow-convergence checks for classical Jacobi.",
+      "dataset_ids": [
+        "ss-hb-gr-30-30-original",
+        "ss-hb-685-bus-original",
+        "ss-hb-1138-bus-original",
+        "ss-norris-fv1-principal-1024",
+        "ss-norris-fv1-principal-4096",
+        "ss-norris-fv1-original"
+      ]
+    },
+    "jacobi_expected_diverge": {
+      "purpose": "Verify max-iteration and non-convergence reporting; do not use for Jacobi speedup.",
+      "dataset_ids": [
+        "ss-hb-bcsstk01-original",
+        "ss-fidap-ex3-original",
+        "ss-nasa-nasa2910-original",
+        "ss-cannizzo-sts4098-original"
+      ]
+    },
+    "source_rhs": {
+      "purpose": "Preserve and solve right-hand sides supplied by the source archive.",
+      "dataset_ids": [
+        "ss-nasa-nasa2910-original",
+        "ss-cannizzo-sts4098-original"
+      ]
+    }
+  }
+}

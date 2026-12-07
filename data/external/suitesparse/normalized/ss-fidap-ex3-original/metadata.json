@@ -1,0 +1,89 @@
+{
+  "dataset_id": "ss-fidap-ex3-original",
+  "description": "Ill-conditioned SPD computational fluid dynamics matrix.",
+  "files": {
+    "A": {
+      "compressed_bytes": 428470,
+      "compressed_sha256": "7d84c234187fd05912e85fe93f4b44cba6d280daee971928c18719ce1d8a6d10",
+      "compression": "gzip",
+      "logical_bytes": 26528328,
+      "logical_sha256": "a4d5b0f5f8f0665cf74268a687eed338d0554516acd81ff902da66812860267f",
+      "path": "A.f64le.bin.gz"
+    },
+    "b": {
+      "bytes": 14568,
+      "length": 1821,
+      "path": "b.f64le.bin",
+      "sha256": "99d814a1354769c97029a7aa09c33549020a260d7fb6e6671abcfed6c948f8c6"
+    },
+    "x0": {
+      "bytes": 14568,
+      "length": 1821,
+      "path": "x0.f64le.bin",
+      "sha256": "d267194fd35b83203b88af297faaaca820930e8bdd4ba6a5fe8376014dbb3c88"
+    },
+    "x_ref": {
+      "bytes": 14568,
+      "length": 1821,
+      "path": "x_ref.f64le.bin",
+      "sha256": "bf3f54b9d5474962640ff332d9a51685d7fd967ae6e8de049c97d9401a98d5f7"
+    }
+  },
+  "format_version": 1,
+  "linear_system": {
+    "formula": "x[i] = 1 + 0.25*sin(i+1) + 0.125*cos(sqrt(2)*(i+1))",
+    "mode": "manufactured",
+    "reference_relative_residual_2": 0.0,
+    "reference_solution": "stored exact input used to compute b=A*x_ref"
+  },
+  "matrix": {
+    "condition_2_estimate": 16837790817.030472,
+    "density": 0.015887921771775438,
+    "diagonal_max": 11641123.8293415,
+    "diagonal_min": 30166.0269077596,
+    "dtype": "float64",
+    "endianness": "little",
+    "jacobi_converges_estimate": false,
+    "jacobi_spectral_radius_estimate": 4.905144301428919,
+    "lambda_max_estimate": 22618400.807682037,
+    "lambda_near_zero_estimate": 0.001343311664426001,
+    "layout": "row-major",
+    "n": 1821,
+    "nnz": 52685,
+    "source_values": "sparse-valued",
+    "storage": "dense",
+    "strict_diagonal_dominance_fraction": 0.0005491488193300384,
+    "symmetry_relative_max": 0.0,
+    "weak_diagonal_dominance_fraction": 0.0005491488193300384
+  },
+  "modification": "Matrix values are unchanged; only storage is converted from Matrix Market sparse coordinates to dense row-major FP64. The right-hand side is manufactured from a stored reference solution.",
+  "preparer": {
+    "numpy": "2.3.0",
+    "python": "3.12.7",
+    "scipy": "1.15.3",
+    "script": "scripts/data/prepare_suitesparse.py",
+    "script_version": 1
+  },
+  "source": {
+    "archive_file": "FIDAP__ex3.tar.gz",
+    "archive_sha256": "901d8dddd12e75be08a05caa2b2c99998017c99f06465f1d54b4a9071750d2f0",
+    "archive_url": "https://suitesparse-collection-website.herokuapp.com/MM/FIDAP/ex3.tar.gz",
+    "collection": "SuiteSparse Matrix Collection",
+    "domain": "computational fluid dynamics",
+    "group": "FIDAP",
+    "license": "CC-BY-4.0",
+    "matrix_member": "ex3/ex3.mtx",
+    "name": "ex3",
+    "page_url": "https://sparse.tamu.edu/FIDAP/ex3",
+    "source_id": "ss-fidap-ex3"
+  },
+  "suite_tags": [
+    "external-original",
+    "cfd",
+    "solver-stress",
+    "jacobi-divergent"
+  ],
+  "transform": {
+    "type": "original"
+  }
+}

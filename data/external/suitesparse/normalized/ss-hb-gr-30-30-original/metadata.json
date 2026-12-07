@@ -1,0 +1,89 @@
+{
+  "dataset_id": "ss-hb-gr-30-30-original",
+  "description": "Nine-point finite-difference Laplacian on a 30 by 30 grid.",
+  "files": {
+    "A": {
+      "compressed_bytes": 12512,
+      "compressed_sha256": "d833c19009a8bcb358e467f88e17a96fdfe210ebcaef40a93d8e87aa400225c1",
+      "compression": "gzip",
+      "logical_bytes": 6480000,
+      "logical_sha256": "f931ca8f550e01385c790241bf5e65dd3d23db59b8c7189f344be05472453fc1",
+      "path": "A.f64le.bin.gz"
+    },
+    "b": {
+      "bytes": 7200,
+      "length": 900,
+      "path": "b.f64le.bin",
+      "sha256": "6d8e7f9393c1d5b8b51617c1583e5c9b1bea500a5ff66c61c25029ea22a138ce"
+    },
+    "x0": {
+      "bytes": 7200,
+      "length": 900,
+      "path": "x0.f64le.bin",
+      "sha256": "e4331b4b5dff91084b34db4018c5905a016cdf9c0d74d02c0d5af88dabfc6bc6"
+    },
+    "x_ref": {
+      "bytes": 7200,
+      "length": 900,
+      "path": "x_ref.f64le.bin",
+      "sha256": "f321a2e12afab65d9dbcf384aba881bf0555b45b43895d8a7052468a38f28d1c"
+    }
+  },
+  "format_version": 1,
+  "linear_system": {
+    "formula": "x[i] = 1 + 0.25*sin(i+1) + 0.125*cos(sqrt(2)*(i+1))",
+    "mode": "manufactured",
+    "reference_relative_residual_2": 0.0,
+    "reference_solution": "stored exact input used to compute b=A*x_ref"
+  },
+  "matrix": {
+    "condition_2_estimate": 194.57387601690942,
+    "density": 0.009560493827160494,
+    "diagonal_max": 8.0,
+    "diagonal_min": 8.0,
+    "dtype": "float64",
+    "endianness": "little",
+    "jacobi_converges_estimate": true,
+    "jacobi_spectral_radius_estimate": 0.9923171470090701,
+    "lambda_max_estimate": 11.959059882504969,
+    "lambda_near_zero_estimate": 0.061462823927430354,
+    "layout": "row-major",
+    "n": 900,
+    "nnz": 7744,
+    "source_values": "sparse-valued",
+    "storage": "dense",
+    "strict_diagonal_dominance_fraction": 0.1288888888888889,
+    "symmetry_relative_max": 0.0,
+    "weak_diagonal_dominance_fraction": 1.0
+  },
+  "modification": "Matrix values are unchanged; only storage is converted from Matrix Market sparse coordinates to dense row-major FP64. The right-hand side is manufactured from a stored reference solution.",
+  "preparer": {
+    "numpy": "2.3.0",
+    "python": "3.12.7",
+    "scipy": "1.15.3",
+    "script": "scripts/data/prepare_suitesparse.py",
+    "script_version": 1
+  },
+  "source": {
+    "archive_file": "HB__gr_30_30.tar.gz",
+    "archive_sha256": "80f8694a3feba713c4a3965b13c0c0b2b96450e2d8901ccd0ef3061baef14cc5",
+    "archive_url": "https://suitesparse-collection-website.herokuapp.com/MM/HB/gr_30_30.tar.gz",
+    "collection": "SuiteSparse Matrix Collection",
+    "domain": "finite-difference partial differential equation",
+    "group": "HB",
+    "license": "CC-BY-4.0",
+    "matrix_member": "gr_30_30/gr_30_30.mtx",
+    "name": "gr_30_30",
+    "page_url": "https://sparse.tamu.edu/HB/gr_30_30",
+    "source_id": "ss-hb-gr-30-30"
+  },
+  "suite_tags": [
+    "external-original",
+    "pde",
+    "jacobi-convergent",
+    "numerical-diversity"
+  ],
+  "transform": {
+    "type": "original"
+  }
+}

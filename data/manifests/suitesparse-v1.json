@@ -1,0 +1,387 @@
+{
+  "schema_version": 1,
+  "normalized_format": {
+    "dtype": "float64",
+    "endianness": "little",
+    "layout": "row-major",
+    "matrix_storage": "dense",
+    "matrix_compression": "gzip",
+    "vector_storage": "uncompressed"
+  },
+  "source": {
+    "name": "SuiteSparse Matrix Collection",
+    "about_url": "https://sparse.tamu.edu/about",
+    "license": "CC-BY-4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "citation_keys": [
+      "davis2011suitesparse",
+      "kolodziej2019suitesparse"
+    ]
+  },
+  "datasets": [
+    {
+      "id": "ss-hb-bcsstk01",
+      "group": "HB",
+      "name": "bcsstk01",
+      "domain": "structural engineering",
+      "page_url": "https://sparse.tamu.edu/HB/bcsstk01",
+      "archive_url": "https://suitesparse-collection-website.herokuapp.com/MM/HB/bcsstk01.tar.gz",
+      "archive_file": "HB__bcsstk01.tar.gz",
+      "archive_sha256": "fbc7d883fbb1048ae7e98b12fd5b7c49fa68e0ec070b60f45047db44f63ba984",
+      "matrix_member": "bcsstk01/bcsstk01.mtx",
+      "rhs_member": null,
+      "expected": {
+        "n": 48,
+        "nnz": 400,
+        "real": true,
+        "symmetric": true,
+        "positive_definite": true
+      },
+      "variants": [
+        {
+          "id": "ss-hb-bcsstk01-original",
+          "description": "Small structural stiffness matrix for correctness and Jacobi non-convergence checks.",
+          "suite_tags": [
+            "correctness-small",
+            "external-original",
+            "solver-stress",
+            "jacobi-divergent"
+          ],
+          "transform": {
+            "type": "original"
+          },
+          "rhs": {
+            "mode": "manufactured"
+          },
+          "modification": "Matrix values are unchanged; only storage is converted from Matrix Market sparse coordinates to dense row-major FP64. The right-hand side is manufactured from a stored reference solution."
+        }
+      ]
+    },
+    {
+      "id": "ss-hb-gr-30-30",
+      "group": "HB",
+      "name": "gr_30_30",
+      "domain": "finite-difference partial differential equation",
+      "page_url": "https://sparse.tamu.edu/HB/gr_30_30",
+      "archive_url": "https://suitesparse-collection-website.herokuapp.com/MM/HB/gr_30_30.tar.gz",
+      "archive_file": "HB__gr_30_30.tar.gz",
+      "archive_sha256": "80f8694a3feba713c4a3965b13c0c0b2b96450e2d8901ccd0ef3061baef14cc5",
+      "matrix_member": "gr_30_30/gr_30_30.mtx",
+      "rhs_member": null,
+      "expected": {
+        "n": 900,
+        "nnz": 7744,
+        "real": true,
+        "symmetric": true,
+        "positive_definite": true
+      },
+      "variants": [
+        {
+          "id": "ss-hb-gr-30-30-original",
+          "description": "Nine-point finite-difference Laplacian on a 30 by 30 grid.",
+          "suite_tags": [
+            "external-original",
+            "pde",
+            "jacobi-convergent",
+            "numerical-diversity"
+          ],
+          "transform": {
+            "type": "original"
+          },
+          "rhs": {
+            "mode": "manufactured"
+          },
+          "modification": "Matrix values are unchanged; only storage is converted from Matrix Market sparse coordinates to dense row-major FP64. The right-hand side is manufactured from a stored reference solution."
+        }
+      ]
+    },
+    {
+      "id": "ss-hb-685-bus",
+      "group": "HB",
+      "name": "685_bus",
+      "domain": "power network",
+      "page_url": "https://sparse.tamu.edu/HB/685_bus",
+      "archive_url": "https://suitesparse-collection-website.herokuapp.com/MM/HB/685_bus.tar.gz",
+      "archive_file": "HB__685_bus.tar.gz",
+      "archive_sha256": "2ef60af9adfbe6e97132dc68c658fbc72052b4e16d4daa04ffaf0e5356618111",
+      "matrix_member": "685_bus/685_bus.mtx",
+      "rhs_member": null,
+      "expected": {
+        "n": 685,
+        "nnz": 3249,
+        "real": true,
+        "symmetric": true,
+        "positive_definite": true
+      },
+      "variants": [
+        {
+          "id": "ss-hb-685-bus-original",
+          "description": "Admittance matrix for a 685-bus power system.",
+          "suite_tags": [
+            "external-original",
+            "power-network",
+            "jacobi-slow-convergence",
+            "numerical-diversity"
+          ],
+          "transform": {
+            "type": "original"
+          },
+          "rhs": {
+            "mode": "manufactured"
+          },
+          "modification": "Matrix values are unchanged; only storage is converted from Matrix Market sparse coordinates to dense row-major FP64. The right-hand side is manufactured from a stored reference solution."
+        }
+      ]
+    },
+    {
+      "id": "ss-hb-1138-bus",
+      "group": "HB",
+      "name": "1138_bus",
+      "domain": "power network",
+      "page_url": "https://sparse.tamu.edu/HB/1138_bus",
+      "archive_url": "https://suitesparse-collection-website.herokuapp.com/MM/HB/1138_bus.tar.gz",
+      "archive_file": "HB__1138_bus.tar.gz",
+      "archive_sha256": "c746097ff48303b4eeb170cd010283c8eb3d8e8f212132cd91d22228c42c28c2",
+      "matrix_member": "1138_bus/1138_bus.mtx",
+      "rhs_member": null,
+      "expected": {
+        "n": 1138,
+        "nnz": 4054,
+        "real": true,
+        "symmetric": true,
+        "positive_definite": true
+      },
+      "variants": [
+        {
+          "id": "ss-hb-1138-bus-original",
+          "description": "Admittance matrix for a 1138-bus power system.",
+          "suite_tags": [
+            "external-original",
+            "power-network",
+            "jacobi-slow-convergence",
+            "numerical-diversity"
+          ],
+          "transform": {
+            "type": "original"
+          },
+          "rhs": {
+            "mode": "manufactured"
+          },
+          "modification": "Matrix values are unchanged; only storage is converted from Matrix Market sparse coordinates to dense row-major FP64. The right-hand side is manufactured from a stored reference solution."
+        }
+      ]
+    },
+    {
+      "id": "ss-fidap-ex3",
+      "group": "FIDAP",
+      "name": "ex3",
+      "domain": "computational fluid dynamics",
+      "page_url": "https://sparse.tamu.edu/FIDAP/ex3",
+      "archive_url": "https://suitesparse-collection-website.herokuapp.com/MM/FIDAP/ex3.tar.gz",
+      "archive_file": "FIDAP__ex3.tar.gz",
+      "archive_sha256": "901d8dddd12e75be08a05caa2b2c99998017c99f06465f1d54b4a9071750d2f0",
+      "matrix_member": "ex3/ex3.mtx",
+      "rhs_member": null,
+      "expected": {
+        "n": 1821,
+        "nnz": 52685,
+        "real": true,
+        "symmetric": true,
+        "positive_definite": true
+      },
+      "variants": [
+        {
+          "id": "ss-fidap-ex3-original",
+          "description": "Ill-conditioned SPD computational fluid dynamics matrix.",
+          "suite_tags": [
+            "external-original",
+            "cfd",
+            "solver-stress",
+            "jacobi-divergent"
+          ],
+          "transform": {
+            "type": "original"
+          },
+          "rhs": {
+            "mode": "manufactured"
+          },
+          "modification": "Matrix values are unchanged; only storage is converted from Matrix Market sparse coordinates to dense row-major FP64. The right-hand side is manufactured from a stored reference solution."
+        }
+      ]
+    },
+    {
+      "id": "ss-nasa-nasa2910",
+      "group": "Nasa",
+      "name": "nasa2910",
+      "domain": "structural engineering",
+      "page_url": "https://sparse.tamu.edu/Nasa/nasa2910",
+      "archive_url": "https://suitesparse-collection-website.herokuapp.com/MM/Nasa/nasa2910.tar.gz",
+      "archive_file": "Nasa__nasa2910.tar.gz",
+      "archive_sha256": "457b4d58b008f691e2c3541225f217c145f9c1495394d2ca048e364c3dd4672b",
+      "matrix_member": "nasa2910/nasa2910.mtx",
+      "rhs_member": "nasa2910/nasa2910_b.mtx",
+      "expected": {
+        "n": 2910,
+        "nnz": 174296,
+        "real": true,
+        "symmetric": true,
+        "positive_definite": true
+      },
+      "variants": [
+        {
+          "id": "ss-nasa-nasa2910-original",
+          "description": "NASA Langley structural system with its source right-hand side.",
+          "suite_tags": [
+            "external-original",
+            "structural",
+            "source-rhs",
+            "solver-stress",
+            "jacobi-divergent"
+          ],
+          "transform": {
+            "type": "original"
+          },
+          "rhs": {
+            "mode": "source"
+          },
+          "modification": "Matrix and right-hand-side values are unchanged; matrix storage is converted from Matrix Market sparse coordinates to dense row-major FP64. A reference solution is computed and stored."
+        }
+      ]
+    },
+    {
+      "id": "ss-cannizzo-sts4098",
+      "group": "Cannizzo",
+      "name": "sts4098",
+      "domain": "structural engineering",
+      "page_url": "https://sparse.tamu.edu/Cannizzo/sts4098",
+      "archive_url": "https://suitesparse-collection-website.herokuapp.com/MM/Cannizzo/sts4098.tar.gz",
+      "archive_file": "Cannizzo__sts4098.tar.gz",
+      "archive_sha256": "146a68b8eb1d7502f1c57bf09e6f78124908ad3cd50e5f6e17507d8cf9493ed4",
+      "matrix_member": "sts4098/sts4098.mtx",
+      "rhs_member": "sts4098/sts4098_b.mtx",
+      "expected": {
+        "n": 4098,
+        "nnz": 72356,
+        "real": true,
+        "symmetric": true,
+        "positive_definite": true
+      },
+      "variants": [
+        {
+          "id": "ss-cannizzo-sts4098-original",
+          "description": "Finite-element structural system with its source right-hand side.",
+          "suite_tags": [
+            "external-original",
+            "structural",
+            "source-rhs",
+            "solver-stress",
+            "jacobi-divergent"
+          ],
+          "transform": {
+            "type": "original"
+          },
+          "rhs": {
+            "mode": "source"
+          },
+          "modification": "Matrix and right-hand-side values are unchanged; matrix storage is converted from Matrix Market sparse coordinates to dense row-major FP64. A reference solution is computed and stored."
+        }
+      ]
+    },
+    {
+      "id": "ss-norris-fv1",
+      "group": "Norris",
+      "name": "fv1",
+      "domain": "finite-element Laplace equation",
+      "page_url": "https://sparse.tamu.edu/Norris/fv1",
+      "archive_url": "https://suitesparse-collection-website.herokuapp.com/MM/Norris/fv1.tar.gz",
+      "archive_file": "Norris__fv1.tar.gz",
+      "archive_sha256": "b485ef8bd029abaf1635c854658eaac33468c54eac776f26253544b31274cd0c",
+      "matrix_member": "fv1/fv1.mtx",
+      "rhs_member": null,
+      "expected": {
+        "n": 9604,
+        "nnz": 85264,
+        "real": true,
+        "symmetric": true,
+        "positive_definite": true
+      },
+      "variants": [
+        {
+          "id": "ss-norris-fv1-principal-1024",
+          "description": "Leading 1024 by 1024 principal submatrix of fv1 for the small scaling tier.",
+          "suite_tags": [
+            "main-scaling",
+            "derived-principal",
+            "pde",
+            "jacobi-convergent"
+          ],
+          "transform": {
+            "type": "leading_principal",
+            "n": 1024
+          },
+          "rhs": {
+            "mode": "manufactured"
+          },
+          "modification": "Derived from Norris/fv1 by taking the leading 1024 by 1024 principal submatrix, then converting storage to dense row-major FP64. The filename and dataset id are changed and the right-hand side is manufactured from a stored reference solution."
+        },
+        {
+          "id": "ss-norris-fv1-principal-4096",
+          "description": "Leading 4096 by 4096 principal submatrix of fv1 for the medium scaling tier.",
+          "suite_tags": [
+            "main-scaling",
+            "derived-principal",
+            "pde",
+            "jacobi-convergent"
+          ],
+          "transform": {
+            "type": "leading_principal",
+            "n": 4096
+          },
+          "rhs": {
+            "mode": "manufactured"
+          },
+          "modification": "Derived from Norris/fv1 by taking the leading 4096 by 4096 principal submatrix, then converting storage to dense row-major FP64. The filename and dataset id are changed and the right-hand side is manufactured from a stored reference solution."
+        },
+        {
+          "id": "ss-norris-fv1-original",
+          "description": "Full 9604 by 9604 finite-element Laplace matrix for the large scaling tier.",
+          "suite_tags": [
+            "main-scaling",
+            "external-original",
+            "pde",
+            "jacobi-convergent"
+          ],
+          "transform": {
+            "type": "original"
+          },
+          "rhs": {
+            "mode": "manufactured"
+          },
+          "modification": "Matrix values are unchanged; only storage is converted from Matrix Market sparse coordinates to dense row-major FP64. The right-hand side is manufactured from a stored reference solution."
+        }
+      ]
+    }
+  ],
+  "rejected_candidates": [
+    {
+      "id": "ss-bai-mhd3200b",
+      "page_url": "https://sparse.tamu.edu/Bai/mhd3200b",
+      "archive_sha256": "509fc012379395072c2a976c48ba135a2844f7d1d70ff722a746c5b4f483965d",
+      "n": 3200,
+      "condition_2_estimate": 16034752305783.459,
+      "lambda_near_zero_estimate": 1.3696929533990181e-13,
+      "jacobi_spectral_radius_estimate": 1.3390037018112697,
+      "reason": "Marked positive definite by the source but numerically near singular in FP64 and Jacobi-divergent; excluded from the initial benchmark."
+    },
+    {
+      "id": "ss-boeing-msc01050",
+      "page_url": "https://sparse.tamu.edu/Boeing/msc01050",
+      "archive_sha256": "e7e601f35053493ba475e313e45b16342f7f6f1fb0d2bb1fc867dc07863d7b6d",
+      "n": 1050,
+      "condition_2_estimate": 4580054595993291.0,
+      "lambda_near_zero_estimate": 4.58712067217587e-09,
+      "jacobi_spectral_radius_estimate": 4.069304780276407,
+      "reason": "Source metadata reports numerical rank deficiency; the independent estimate is extremely ill-conditioned and Jacobi-divergent, so it is excluded."
+    }
+  ]
+}
