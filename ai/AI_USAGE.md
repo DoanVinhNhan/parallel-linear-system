@@ -167,7 +167,20 @@ Nhật ký ghi nhận các lượt trao đổi về chọn đề tài và lập 
 - **Phần đã sử dụng** — Dữ liệu gốc và chuẩn hóa trong `data/external/suitesparse/`; hai manifest trong `data/manifests/`; script `scripts/data/prepare_suitesparse.py`; hướng dẫn `data/README.md`; phân tích `human-doc/data_benchmark.md`; mục nguồn dữ liệu trong `references/README.md` và hai trích dẫn mới trong `references/refs.bib`.
 - **Chỉnh sửa của nhóm** — Yêu cầu ưu tiên dữ liệu bên ngoài có ý nghĩa trước dữ liệu tự sinh; dữ liệu phải đặt ngay ngắn trong repo, có README và tài liệu riêng; mọi thay đổi phải được ghi vào AI_USAGE rồi commit, push. Bộ tự sinh được để lại cho giai đoạn sau.
 - **Kiểm chứng** — Đã chạy trọn quy trình tải, chuẩn hóa và đọc ngược 10/10 gói. Lệnh `python3 scripts/data/prepare_suitesparse.py verify` xác nhận checksum tệp nén nguồn, checksum ma trận sau giải nén, độ dài vector và phần dư; `nasa2910` và `sts4098` có phần dư tương đối 2 lần lượt khoảng `6,958e-15` và `2,607e-14`, các hệ tạo `b=Ax_ref` khớp ở mức biểu diễn. Đã giải nén thử ca `n=1024` và xác nhận đúng 8.388.608 byte; kiểm tra hai manifest bằng `python3 -m json.tool`, kiểm tra cú pháp script bằng `python3 -m py_compile`, kiểm tra cặp dấu khối mã và chạy `git diff --check`. Đây là kiểm chứng dữ liệu, chưa phải kết quả chạy các bộ giải CPU/GPU hay benchmark hiệu năng.
-- **Commit/issue liên quan** — `lastest commit - add data`.
+- **Commit/issue liên quan** — `f40a7e9` (add data).
+
+## 14. Lập kế hoạch dựng nền tảng thực thi và benchmark
+
+- **Thời gian** — 08/12/2026.
+- **Người sử dụng** — Đoàn Vĩnh Nhân.
+- **Công cụ/mô hình** — Codex (GPT-6.2).
+- **Mục đích** — Làm rõ toàn bộ kế hoạch dựng môi trường, hệ thống build và các thành phần dùng chung trước khi cài đặt bài tích vô hướng cùng ba bộ giải.
+- **Prompt chính hoặc bản tóm tắt** — Đánh giá Kaggle T4 x2, Lightning AI A100 và RunPod A100; ước tính thời gian benchmark; đề xuất cách thử lần lượt nhiều nhà cung cấp và lưu riêng kết quả; hoãn PCAM tích vô hướng để ưu tiên dựng nền tảng. Sau khi thống nhất hướng đi, tạo một tài liệu Markdown chi tiết trong repo, cập nhật nhật ký, commit và push với thông điệp `prepare enviroment`.
+- **Kết quả** — Tạo `human-doc/ke-hoach-nen-tang.md`, mô tả mục tiêu và phạm vi, các quyết định kỹ thuật, môi trường mục tiêu, kiến trúc Python/C++/CUDA, bố cục tệp, CMake presets, mô hình dữ liệu, I/O, kiểm tra nghiệm, đo thời gian, runner, bản ghi môi trường, cách lưu kết quả theo nhà cung cấp, kiểm thử, phụ thuộc, các giai đoạn triển khai, rủi ro, định nghĩa hoàn thành và ước tính thời gian. Tài liệu đặt Kaggle làm tầng thử miễn phí, Lightning AI làm tầng A100 ưu tiên khi có credit và RunPod làm tầng trả phí cuối cùng.
+- **Phần đã sử dụng** — Tài liệu kế hoạch nền tảng trong `human-doc/ke-hoach-nen-tang.md` và mục nhật ký này.
+- **Chỉnh sửa của nhóm** — Nhóm chốt hướng thử nhiều dịch vụ từ miễn phí đến trả phí, lưu kết quả riêng từng môi trường và thực hiện PCAM tích vô hướng sau giai đoạn dựng nền tảng.
+- **Kiểm chứng** — Đối chiếu kế hoạch với cấu trúc repo hiện có, `human-doc/ke-hoach.tex`, bộ dữ liệu đã chuẩn hóa và quy định trong `AGENTS.md`; kiểm tra cấu trúc tiêu đề, khối mã Markdown, liên kết đường dẫn nội bộ và chạy `git diff --check`. Đây là tài liệu kế hoạch, chưa có CMake, mã CPU/CUDA, kiểm thử thực thi hoặc số liệu benchmark mới.
+- **Commit/issue liên quan** — `lastest commit - prepare enviroment`.
 
 ## Mẫu cho phiên tiếp theo
 
