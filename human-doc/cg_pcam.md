@@ -503,7 +503,7 @@ mọi vòng.
 ## 3. Thiết kế PCAM độc lập với phần cứng
 
 Mục này chỉ mô tả các tác vụ, dữ liệu cần trao đổi, cách gộp công việc
-và nguyên tắc phân công cho đơn vị xử lý trừu tượng. Chưa giả định mô
+và nguyên tắc phân công cho đơn vị xử lý nói chung. Chưa giả định mô
 hình lập trình, cấu trúc bộ nhớ vật lý hay tài nguyên thực thi cụ thể.
 Phương pháp luận dựa trên slide học phần [4, mục 5.3--5.6] và Foster [5].
 
@@ -516,7 +516,7 @@ nhật hướng; kiểm tra và kiểm chứng nghiệm. Các chức năng này 
 
 Phân rã theo miền dữ liệu tại vòng $k$ như sau (chỉ số $i,j=1,\ldots,n$).
 
-**a. Phép nhân ma trận--vector.** Tác vụ nguyên thủy
+**a. Phép nhân ma trận--vector.** Tác vụ nhỏ nhất là
 
 $$
 M_{ij}^{(k)}:\quad m_{ij}^{(k)}=a_{ij}p_j^{(k)}.
@@ -580,7 +580,7 @@ $$
 P_i^{(k)}:\quad p_i^{(k+1)}=r_i^{(k+1)}+\beta_kp_i^{(k)}.
 $$
 
-Bảng số lượng tác vụ logic (vòng tiếp tục bình thường):
+Bảng số lượng tác vụ trong một vòng tiếp tục bình thường:
 
 | Tác vụ | Số lượng | Đầu ra |
 |---|---:|---|
@@ -971,14 +971,14 @@ các phương án GEMV đặc được suy ra từ thiết kế ở mục 3, tha
 
 ### 4.1. Nguyên tắc chung
 
-- Giữ $A,b,x,r,p,w$ trong bộ nhớ thiết bị trong quá trình giải. Không
-  chuyển toàn bộ vector về host ở mỗi vòng. Giữ bản đầu vào để đối chiếu.
+- Giữ $A,b,x,r,p,w$ trong bộ nhớ GPU trong quá trình giải. Không chuyển
+  toàn bộ vector về CPU ở mỗi vòng. Giữ bản đầu vào để đối chiếu.
 - Sử dụng cùng kiểu số và cách tính chuẩn giữa các phiên bản. FP64 là
   ứng viên ban đầu; kiểu số chính thức `[NHÓM XÁC NHẬN]`.
 - Phân biệt đồng bộ trong block (`__syncthreads()`) với hoàn thành toàn
   grid. Các kernel phụ thuộc trên cùng stream được thực thi theo thứ
   tự, không cần `cudaDeviceSynchronize()` giữa mọi kernel chỉ để bảo
-  đảm phụ thuộc. Nếu host đọc kết quả phải chờ dữ liệu sẵn sàng [6].
+  đảm phụ thuộc. Nếu CPU đọc kết quả thì phải chờ dữ liệu sẵn sàng [6].
 - Các tích vô hướng có thể thực hiện bằng reduction nhiều tầng. Không
   cho mỗi thread cộng trực tiếp vào một biến tổng dùng chung không có
   cơ chế phối hợp. Không dùng barrier của block thay cho barrier grid.
@@ -999,7 +999,7 @@ Với $H$ thread/block, số block là $G=\lceil n/H\rceil$. Mỗi thread
 xử lý một hàng và cộng dồn toàn bộ $n$ tích trong thanh ghi.
 
 ~~~cpp
-// Giả mã thân kernel, A(i,j) truy cập đúng layout đã chọn.
+// Giả mã thân kernel, A(i,j) truy cập đúng cách lưu đã chọn.
 size_t i = size_t(blockIdx.x)*blockDim.x + threadIdx.x;
 if (i >= n) return;
 Real s = 0;
@@ -1015,9 +1015,9 @@ nhưng ở CG phải tính cả phần tử đường chéo.
 **Hạn chế:** chỉ có $n$ thread hữu ích và mỗi thread thực hiện
 $\Theta(n)$ phép tính tuần tự. Với row-major, các thread liên tiếp
 cùng đọc một cột sẽ truy cập cách nhau một hàng; column-major có thể
-phù hợp hơn. Cần benchmark thay vì kết luận từ số thread đã launch.
+phù hợp hơn. Cần benchmark thay vì kết luận từ số thread đã khởi chạy.
 
-Đây là ứng viên baseline tự cài đặt, không cần thuật toán phức tạp.
+Đây là bản cơ sở tự cài đặt, không cần thuật toán phức tạp.
 
 ### 4.3. Phương án B — một warp cho một hàng
 
@@ -1025,7 +1025,7 @@ Dùng $w_s=32$ lane/warp. Mỗi lane $t$ tính tổng từng phần
 
 $$
 s_{i,t}=\sum_{\substack{j=t+\ell w_s\\
-\ell\geq 0,\;j\lt n}}a_{ij}p_j.
+\ell\geq 0,\;j<n}}a_{ij}p_j.
 $$
 
 Sau đó reduction trong warp để có $w_i$. Với $H$ thread/block là bội
@@ -1057,7 +1057,7 @@ mỗi lane xuống khoảng $\lceil n/32\rceil$.
 
 **Hạn chế:** có overhead shuffle; với hàng ngắn nhiều lane nhàn rỗi;
 chi phí và mức sử dụng phần cứng phụ thuộc $n$, số warp/block, thanh
-ghi và layout. Đây là ứng viên tối ưu chính nên khảo sát sau A.
+ghi và cách lưu. Đây là ứng viên tối ưu chính nên khảo sát sau A.
 
 ### 4.4. Phương án C — một block cho một hàng
 
@@ -1105,7 +1105,7 @@ chắn. Không phải lựa chọn bắt buộc của nhóm.
 
 ### 4.6. Cách sắp xếp ma trận trong bộ nhớ
 
-Với chỉ số bắt đầu từ 0, layout thông thường:
+Với chỉ số bắt đầu từ 0, hai cách lưu thông thường là:
 
 $$
 \mathrm{index}_{row}(i,j)=i\cdot ld+j,
@@ -1113,21 +1113,21 @@ $$
 \mathrm{index}_{col}(i,j)=j\cdot ld+i,
 $$
 
-trong đó $ld\ge n$ là bước lưu phù hợp với layout tương ứng.
+trong đó $ld\ge n$ là bước lưu phù hợp với cách sắp xếp tương ứng.
 
-| Phương án GEMV | Mẫu truy cập chính | Layout nên khảo sát |
+| Phương án GEMV | Mẫu truy cập chính | Cách lưu nên khảo sát |
 |---|---|---|
 | A — thread/hàng | Thread liên tiếp đọc cùng cột ở các hàng liên tiếp | Column-major |
 | B — warp/hàng | Lane đọc các cột liên tiếp của một hàng | Row-major |
 | C — block/hàng | Thread đọc các đoạn cột liên tiếp của hàng | Row-major |
-| D — block/nhiều hàng | Các nhóm đọc đoạn cột của nhiều hàng | Row-major hoặc layout theo khối |
+| D — block/nhiều hàng | Các nhóm đọc đoạn cột của nhiều hàng | Row-major hoặc lưu theo khối |
 
 Các điều kiện trên tạo cơ hội coalesced access, không bảo đảm băng
 thông tối ưu. Nếu $A$ thực sự đối xứng và được lưu đầy đủ, có thể dùng
 $a_{ij}=a_{ji}$ để khai thác cách truy cập tương đương mà không tạo một
 bản sao chuyển vị. Phải kiểm tra giả thiết đối xứng và quy ước địa chỉ;
 không sử dụng thủ thuật này với ma trận không đối xứng hoặc lưu một nửa
-mà chưa xử lý đầy đủ phần còn lại. Nếu đổi layout hoặc cấp phát bản sao,
+mà chưa xử lý đầy đủ phần còn lại. Nếu đổi cách lưu hoặc cấp phát bản sao,
 phải tính hoặc báo riêng chi phí chuyển đổi trong phạm vi timing.
 
 Với ma trận đặc, FP64 cần khoảng $8n^2$ byte chỉ riêng ma trận (chưa
@@ -1192,10 +1192,10 @@ thái chỉ đọc trong kernel. Phát hiện NaN/Inf bằng cờ lỗi tổng h
 chẳng hạn ghi cờ cục bộ và giảm OR hoặc atomic OR trên cờ lỗi dùng
 chung đã được khởi tạo. Không gán một biến boolean chung bằng nhiều
 phép ghi không được phối hợp. Việc tính $\alpha,\beta$ có thể làm trên
-host hoặc trong các kernel vô hướng trên device; phải kiểm tra mẫu số
+CPU hoặc trong các kernel vô hướng trên GPU; phải kiểm tra mẫu số
 và tính hữu hạn trước khi kernel sử dụng hệ số.
 
-**c. Gộp kernel — ứng viên tối ưu.** Hai gộp sau là hiện thực của
+**c. Gộp kernel — ứng viên tối ưu.** Hai cách gộp sau triển khai ý tưởng ở
 mục 3.3, không phải pipelined CG:
 
 - Gộp GEMV và đóng góp của DOT thứ nhất: khi đã có $w_i$, tính luôn
@@ -1223,18 +1223,19 @@ của tác giả.
 | C. Block/hàng | Một block | Block reduction | Cao hơn |
 | D. Block/nhiều hàng | Có | Dùng chung dữ liệu và reduction | Cao nhất |
 
-Đề xuất chỉ cài đặt A làm GPU baseline, sau đó B làm ứng viên chính;
+Đề xuất chỉ cài đặt A làm bản GPU cơ sở, sau đó B làm ứng viên chính;
 chọn C/D nếu cần và đủ thời gian. Với phần còn lại, trước hết sử dụng
 DOT nhiều tầng và UpdateXR/UpdateP riêng, sau đó khảo sát việc giữ hệ
 số trên thiết bị và gộp kernel. Không thay đồng thời quá nhiều yếu tố
 khi benchmark vì sẽ khó xác định nguyên nhân cải thiện.
 
 Có thể dùng cuBLAS GEMV, DOT, AXPY làm đối chứng nếu được phép [7]. Với
-cuBLAS chuẩn, cần khai báo layout/leading dimension và transpose đúng;
+cuBLAS chuẩn, cần khai báo cách lưu, leading dimension và phép chuyển
+vị đúng;
 ví dụ row-major $n\times n$ đầy đủ có thể được diễn giải như
 column-major của $A^T$, rồi chọn phép chuyển vị thích hợp. Với
 `CUBLAS_POINTER_MODE_DEVICE`, mọi con trỏ hệ số/vô hướng của cùng lời
-gọi phải nằm trên device, kể cả hằng số dùng cho GEMV; mode không làm
+gọi phải nằm trên GPU, kể cả hằng số dùng cho GEMV; chế độ này không làm
 thay đổi phụ thuộc toán học. Phải phân biệt mã tự viết và bản thư viện
 trong báo cáo, không coi sử dụng thư viện là đã tự cài đặt PCAM.
 
@@ -1244,26 +1245,26 @@ multi-GPU vào phiên bản chính chỉ vì tài liệu [3] có nghiên cứu c
 
 ### 4.8. Điều khiển vòng lặp bằng CUDA
 
-**Phương án điều khiển I — hệ số trên host (baseline).** Dữ liệu vector
-ở GPU, host nhận hai kết quả DOT mỗi vòng để tính các hệ số, kiểm tra
-lỗi và điều phối. Dùng một stream, tất cả kết quả cần cho host phải
+**Phương án điều khiển I — hệ số trên CPU (bản cơ sở).** Dữ liệu vector
+ở GPU, CPU nhận hai kết quả DOT mỗi vòng để tính các hệ số, kiểm tra
+lỗi và điều phối. Dùng một stream, tất cả kết quả CPU cần đọc phải
 được sao chép và chờ hoàn thành trước khi sử dụng.
 
 ~~~text
-cấp phát/copy A,b,x0; chuẩn bị workspace, stream và trạng thái
-khởi tạo r = b-A*x, p = r, rho = DOT(r,r) trên thiết bị
+cấp phát/sao chép A,b,x0; chuẩn bị workspace, stream và trạng thái
+khởi tạo r = b-A*x, p = r, rho = DOT(r,r) trên GPU
 đọc rho, cờ lỗi; tính tau và kiểm tra nghiệm khởi tạo
 nếu đủ điều kiện kết thúc ở vòng 0: VERIFY và trả kết quả
 
 for k = 0,...,Kmax-1:
-    launch GEMV(A,p,w)
+    chạy GEMV(A,p,w)
     d <- GPU_DOT(p,w)
-    copy d,cờ lỗi về host; chờ hoàn thành
+    sao chép d,cờ lỗi về CPU; chờ hoàn thành
     kiểm tra d,rho; alpha <- rho/d; kiểm tra alpha
 
-    launch UpdateXR(x,r,p,w,alpha)
+    chạy UpdateXR(x,r,p,w,alpha)
     rho_new <- GPU_DOT(r,r)
-    copy rho_new,cờ lỗi về host; chờ hoàn thành
+    sao chép rho_new,cờ lỗi về CPU; chờ hoàn thành
     kiểm tra lỗi và rho_new
     due <- ((k+1) mod q == 0) or (k+1 == Kmax)
     candidate <- (due and sqrt(rho_new) <= tau) or (rho_new == 0)
@@ -1271,7 +1272,7 @@ for k = 0,...,Kmax-1:
         VERIFY từ A,b,x; trả nghiệm và trạng thái
 
     beta <- rho_new/rho; kiểm tra beta
-    launch UpdateP(p,r,beta)
+    chạy UpdateP(p,r,beta)
     rho <- rho_new
 ~~~
 
@@ -1283,22 +1284,22 @@ số vòng đã hoàn thành. Kiểm chứng tính hữu hạn bao gồm $x,r,p$
 không chỉ giá trị DOT. Các giá trị hữu hạn nhưng bình phương quá lớn
 hoặc quá nhỏ cần xử lý theo mục 1.3.
 
-**Phương án điều khiển II — hệ số trên device.** Giữ $d,\rho,\rho_{new}$
+**Phương án điều khiển II — hệ số trên GPU.** Giữ $d,\rho,\rho_{new}$
 và các hệ số trên GPU. CPU vẫn khởi chạy từng pha nhưng không phải nhận
 $d$ để tính $\alpha$. Ví dụ:
 
 ~~~text
 cùng stream, trạng thái ban đầu đã được kiểm tra
 for k = 0,...,Kmax-1:
-    launch GEMV hoặc GEMV + DotPartial
-    launch các tầng còn lại của DOT thứ nhất -> d_device
-    launch ComputeAlpha: kiểm tra d,rho; alpha_device <- rho/d
-    launch UpdateXR (hoặc gộp với tầng đầu DOT thứ hai)
-    launch các tầng còn lại của DOT thứ hai -> rho_new_device
-    copy rho_new_device và cờ lỗi về host; chờ
-    host kiểm tra dừng theo đúng lịch q hoặc điều kiện đặc biệt
-    nếu kết thúc: VERIFY, copy x và trả trạng thái
-    launch ComputeBetaAndUpdateP với rho_new và rho cũ
+    chạy GEMV hoặc GEMV + DotPartial
+    chạy các tầng còn lại của DOT thứ nhất -> d_gpu
+    chạy ComputeAlpha: kiểm tra d,rho; alpha_gpu <- rho/d
+    chạy UpdateXR (hoặc gộp với tầng đầu DOT thứ hai)
+    chạy các tầng còn lại của DOT thứ hai -> rho_new_gpu
+    sao chép rho_new_gpu và cờ lỗi về CPU; chờ
+    CPU kiểm tra dừng theo đúng lịch q hoặc điều kiện đặc biệt
+    nếu kết thúc: VERIFY, sao chép x và trả trạng thái
+    chạy ComputeBetaAndUpdateP với rho_new và rho cũ
     cập nhật rho <- rho_new chỉ sau khi mọi tác vụ dùng rho cũ hoàn tất
 ~~~
 
@@ -1306,15 +1307,15 @@ for k = 0,...,Kmax-1:
 vô hướng rồi cập nhật vector trong kernel kế tiếp. Nếu gộp, mỗi thread
 có thể tự tính cùng một tỷ lệ từ hai giá trị chỉ đọc; không được ghi
 $\rho$ mới đồng thời với việc các thread khác còn đọc $\rho$ cũ.
-Có thể đổi vai trò hai ô nhớ rho sau khi đã enqueue các tác vụ tiêu
+Có thể đổi vai trò hai ô nhớ rho sau khi đã xếp các tác vụ tiêu
 thụ giá trị cũ; dùng cùng stream để bảo đảm lần ghi sau chỉ xảy ra sau
 lần đọc trước. Hoặc dùng kernel cập nhật rho riêng. Nếu ComputeAlpha
 phát hiện lỗi, các kernel sau phải kiểm tra cờ và bỏ qua công việc nguy
 hiểm; cờ trạng thái chỉ thay đổi theo lịch có thứ tự và nhất quán.
 
-Phương án II vẫn có hai phép tổng hợp toàn grid mỗi vòng, nhưng chỉ
-cần một điểm nhận kết quả thông thường từ device về host để điều khiển
-(ngoài khởi tạo/kiểm chứng/điểm đo). Đây là lợi ích về đồng bộ host--device,
+Phương án II vẫn có hai phép tổng hợp trên toàn bộ lưới mỗi vòng, nhưng
+chỉ cần một điểm nhận kết quả thông thường từ GPU về CPU để điều khiển
+(ngoài khởi tạo/kiểm chứng/điểm đo). Đây là lợi ích về đồng bộ CPU--GPU,
 không phải giảm số phép tích vô hướng. Trotter et al. [3, Listing 1 và
 mục 3.1.2] trình bày nguyên lý tương tự. Để kiểm chứng riêng lợi ích,
 giữ nguyên GEMV và DOT khi so sánh I và II.
@@ -1322,27 +1323,27 @@ giữ nguyên GEMV và DOT khi so sánh I và II.
 ~~~mermaid
 flowchart TD
     M["GEMV trên GPU"] --> D["DOT thứ nhất"]
-    D --> AL["alpha trên device"]
+    D --> AL["alpha trên GPU"]
     AL --> U["Update x, r"]
     U --> N["DOT thứ hai"]
-    N --> H["Đọc rho và cờ lỗi ở host"]
+    N --> H["Đọc rho và cờ lỗi ở CPU"]
     H --> S{"Dừng?"}
     S -->|Có| V["VERIFY và trả nghiệm"]
-    S -->|Không| P["beta và UpdateP trên device"]
+    S -->|Không| P["beta và UpdateP trên GPU"]
     P --> M
 ~~~
 
-**Giảm tần suất host chờ (tùy chọn).** Cả I và II ở trên vẫn chờ host
+**Giảm tần suất CPU chờ (tùy chọn).** Cả I và II ở trên vẫn chờ CPU
 mỗi vòng để kiểm tra lỗi/điều khiển. Chỉ đổi $q$ không tự giảm số điểm
-chờ đó. Muốn host chỉ chờ theo lô tối đa $q$ vòng, phải giữ quyết định
-và trạng thái trên thiết bị, dùng cờ `active` và bộ đếm số vòng hoàn
+chờ đó. Muốn CPU chỉ chờ theo lô tối đa $q$ vòng, phải giữ quyết định
+và trạng thái trên GPU, dùng cờ `active` và bộ đếm số vòng hoàn
 thành; mỗi vòng vẫn tính cả hai DOT nếu đang active. Lịch xét ngưỡng
-phải giống baseline; khi tới vòng kiểm tra, $\rho_{new}=0$, hết giới hạn
+phải giống bản cơ sở; khi tới vòng kiểm tra, $\rho_{new}=0$, hết giới hạn
 hoặc gặp lỗi, chốt trạng thái và không cập nhật thêm. Các công việc đã
-xếp hàng sau đó phải trở thành no-op (nhánh bỏ qua thống nhất trong
-block và vẫn bảo đảm barrier nếu đi vào pha reduction); không được
-làm hỏng scalar/partial hoặc tăng số vòng thực tế. Host nhận trạng
-thái ở cuối lô, kiểm chứng khi cần. Không báo hội tụ trước VERIFY.
+xếp hàng sau đó phải bỏ qua công việc (theo một nhánh thống nhất trong
+block và vẫn bảo đảm barrier nếu đi vào pha reduction); không được làm
+hỏng giá trị vô hướng, tổng cục bộ hoặc tăng số vòng thực tế. CPU nhận
+trạng thái ở cuối lô, kiểm chứng khi cần. Không báo hội tụ trước VERIFY.
 Đây là phương án mở rộng cần kiểm thử riêng, không phải kết luận rằng
 chỉ đặt $q=5$ thì bỏ được bốn phép DOT hay bốn điểm đồng bộ.
 
@@ -1366,9 +1367,9 @@ lượng đọc ma trận, cường độ tính toán lý tưởng xấp xỉ $2
 với $s$ là số byte mỗi phần tử (FP64: khoảng 0.25 FLOP/byte). Đây là
 ước lượng bỏ qua vector, cache và lưu kết quả; không phải băng thông
 thực đo. GEMV có thể bị giới hạn bởi băng thông, còn với kích thước
-nhỏ chi phí launch và reduction có thể nổi bật.
+nhỏ chi phí khởi chạy và reduction có thể nổi bật.
 
-Để đếm số kernel launch theo thiết kế cụ thể, gọi $L_d,L_\rho$ là số
+Để đếm số lần khởi chạy kernel theo thiết kế cụ thể, gọi $L_d,L_\rho$ là số
 kernel của hai DOT (bao gồm tầng đầu). Với phương án I tách riêng
 GEMV, UpdateXR và UpdateP, một vòng tiếp tục có
 
@@ -1378,25 +1379,26 @@ $$
 
 Ở II, nếu dùng kernel vô hướng riêng cho cả hai hệ số và dùng đổi ô
 rho hoặc gộp cập nhật trạng thái vào một kernel đã có một cách an toàn,
-thì số launch là $5+L_d+L_\rho$. Nếu dùng thêm kernel CommitRho hoặc
+thì số lần khởi chạy là $5+L_d+L_\rho$. Nếu dùng thêm kernel CommitRho hoặc
 kiểm tra lỗi riêng, phải cộng số kernel đó. Khi gộp GEMV với tầng đầu
-DOT thứ nhất hoặc UpdateXR với tầng đầu DOT thứ hai, bớt một launch cho
+DOT thứ nhất hoặc UpdateXR với tầng đầu DOT thứ hai, bớt một lần khởi chạy cho
 mỗi lần gộp thành công. Vòng dừng bỏ UpdateP và tính beta; kiểm chứng
-và khởi tạo tính riêng. Phương án II có thể tăng số launch nhưng giảm
-host chờ; vì vậy số launch không đủ để kết luận nhanh hơn.
+và khởi tạo tính riêng. Phương án II có thể tăng số lần khởi chạy nhưng
+giảm thời gian CPU chờ; vì vậy chỉ đếm số lần khởi chạy không đủ để kết
+luận nhanh hơn.
 
 | Chi phí | Điều khiển I | Điều khiển II |
 |---|---|---|
 | DOT bắt buộc | 2/vòng | 2/vòng |
-| Lần đọc kết quả DOT và chờ trên host (lịch cơ sở) | 2/vòng | 1/vòng |
-| Giá trị hệ số | Host tính và chuyển vào lời gọi | Device giữ và tính |
+| Lần đọc kết quả DOT và chờ trên CPU (lịch cơ sở) | 2/vòng | 1/vòng |
+| Giá trị hệ số | CPU tính và chuyển vào lời gọi | GPU giữ và tính |
 | GEMV và cập nhật vector | Như nhau nếu giữ cùng kernel | Như nhau nếu chưa gộp |
 | Kiểm chứng phần dư thật | Bổ sung theo chính sách chung | Bổ sung theo chính sách chung |
 
 Chưa tính các lần truyền/chờ do xử lý lỗi, khởi tạo, kiểm chứng hay
 profiling; lượng byte của cờ lỗi/trạng thái phải được tính nếu báo cáo.
 Lịch theo lô chỉ là mở rộng ở mục 4.8. Không gán speedup từ [3] cho
-nhóm và không dùng số thread đã launch làm số bộ xử lý vật lý.
+nhóm và không dùng số thread đã khởi chạy làm số bộ xử lý vật lý.
 
 ## 5. Kiểm thử và thiết kế thực nghiệm
 
@@ -1404,8 +1406,9 @@ nhóm và không dùng số thread đã launch làm số bộ xử lý vật lý
 
 $$
 A=\begin{bmatrix}
-4&1 \\ 
-1&3\end{bmatrix},\qquad
+4&1\\
+1&3
+\end{bmatrix},\qquad
 b=\begin{bmatrix}
 6\\
 7
@@ -1426,13 +1429,13 @@ Sau vòng thứ nhất,
 
 $$
 x^{(1)}=\begin{bmatrix}
-\frac{34}{25}\\ 
+\frac{34}{25}\\
 \frac{119}{75}
 \end{bmatrix},\qquad
 r^{(1)}=
 \begin{bmatrix}
 -\frac{77}{75}\\
-\frac{1121}{5625}
+\frac{66}{75}
 \end{bmatrix},
 $$
 
@@ -1478,56 +1481,51 @@ hoặc không SPD dành cho kiểm thử giới hạn riêng.
 | $K_{\max}=0,1$ hoặc nhỏ hơn số vòng cần thiết | Trạng thái giới hạn, kiểm chứng ở vòng cuối |
 | $q>1$ và hội tụ chính xác trước mốc | Không chia cho 0, không bỏ hai DOT mỗi vòng |
 | FP64, FP32 nếu khảo sát; ma trận điều kiện xấu | Độ lệch phần dư, mất trực giao, sai số cuối |
-| A so với B; C/D nếu cần | Ảnh hưởng ánh xạ GEMV và layout |
-| I so với II (giữ cùng GEMV/DOT) | Chi phí chuyển scalar và host chờ |
-| DOT tách riêng so với kernel gộp | Chi phí launch, đọc/ghi và sai số |
+| A so với B; C/D nếu cần | Ảnh hưởng ánh xạ GEMV và cách lưu |
+| I so với II (giữ cùng GEMV/DOT) | Chi phí chuyển giá trị vô hướng và CPU chờ |
+| DOT tách riêng so với kernel gộp | Chi phí khởi chạy, đọc/ghi và sai số |
 | Kiểm tra dừng mỗi vòng và mỗi $q$ vòng | Số vòng, thời gian, chi phí kiểm chứng, không nhầm với số DOT |
 | Kiểm thử đồng bộ và truy cập ngoài biên trên GPU | Phát hiện lỗi mà mô phỏng tuần tự không thể phát hiện |
 
-**c. Kiểm tra logic hiện có.** AI đã chạy mô phỏng CPU bằng NumPy FP64,
-seed `20261206`, với $A=R^TR+nI$ ($R$ sinh chuẩn tắc), nghiệm tham
-chiếu ngẫu nhiên, nghiệm khởi tạo khác 0 ngẫu nhiên. Dùng 6 kích thước
-$n\in\{1,2,3,7,17,33\}$, 4 số nhóm chia cột/tổng cục bộ
-$g\in\{1,4,8,32\}$, 3 chu kỳ $q\in\{1,3,5\}$ và 2 lịch tính đóng góp
-$p_iw_i$ (tách riêng hoặc gộp cùng hàng). Tổng cộng 144 tổ hợp.
+**c. Kịch bản kiểm tra logic cần tái lập.** Có thể dùng mô phỏng CPU
+FP64 với seed cố định, $A=R^TR+nI$, nghiệm tham chiếu ngẫu nhiên và
+nghiệm khởi tạo khác 0. Một bộ kiểm tra đề xuất dùng
+$n\in\{1,2,3,7,17,33\}$, số nhóm chia cột/tổng cục bộ
+$g\in\{1,4,8,32\}$, chu kỳ $q\in\{1,3,5\}$ và hai cách tạo đóng góp
+$p_iw_i$ (tách riêng hoặc gộp cùng hàng), tổng cộng 144 tổ hợp. Ngưỡng
+dùng cho kiểm tra logic có thể đặt là
+$\varepsilon_{rel}=10^{-10}$, $\varepsilon_{abs}=10^{-12}$ và
+$K_{\max}=200$; đây chưa phải cấu hình benchmark chính.
 
-Đây là mô phỏng tổng từng phần và thứ tự phụ thuộc bằng thực thi tuần
-tự, không phải chạy thread/warp thực tế. Ngưỡng chỉ dùng cho kiểm tra
-này: $\varepsilon_{rel}=10^{-10}$, $\varepsilon_{abs}=10^{-12}$,
-$K_{\max}=200$; assertion sai số nghiệm tương đối dưới $10^{-8}$.
+Các ca biên cần có gồm nghiệm đầu đúng, $b=0$ với nghiệm đầu 0,
+$K_{\max}=0$, $K_{\max}=1$, hệ $2\times2$ hội tụ sau hai vòng, ma trận
+$-I$ làm mẫu số không dương, một ma trận SPD không bảo đảm Jacobi hội
+tụ và $b=0$ với nghiệm đầu khác 0.
 
-| Kết quả mô phỏng | Giá trị |
-|---|---:|
-| Tổ hợp trả trạng thái converged và qua các assertion | 144/144 |
-| Phần dư tương đối lớn nhất | $8.669277\times10^{-11}$ |
-| Sai số nghiệm tương đối lớn nhất | $9.278952\times10^{-11}$ |
-| Assertion bổ sung | 8/8 |
-
-Tám kiểm tra bổ sung gồm nghiệm đầu đúng, $b=0$ với nghiệm đầu 0,
-$K_{\max}=0$, $K_{\max}=1$, hệ 2×2 hội tụ hai vòng, ma trận $-I$ báo
-lỗi mẫu số, một ma trận SPD không bảo đảm Jacobi hội tụ và $b=0$ với
-nghiệm đầu khác 0. Mã tái lập được cung cấp riêng `cg_logic_check.py`;
-nhóm cần chạy/kiểm chứng độc lập. Chưa kiểm tra CUDA, race condition,
-barrier thực, thư viện, profiling, thời gian chạy hay speedup. Không
-sử dụng kết quả mô phỏng như benchmark của nhóm.
+Kho hiện không chứa `cg_logic_check.py` hoặc bản ghi chạy tương ứng.
+Vì vậy, tài liệu không coi các số liệu mô phỏng do AI báo trước đây là
+kết quả đã được nhóm xác nhận. Khi chạy lại, nhóm cần lưu mã, seed,
+lệnh chạy, số tổ hợp đạt, phần dư và sai số nghiệm lớn nhất. Mô phỏng
+tuần tự không thay thế việc kiểm tra CUDA, race condition, đồng bộ,
+thư viện, profiling, thời gian chạy hoặc speedup.
 
 **d. Thiết kế benchmark.** Chốt tối thiểu ba kích thước phù hợp RAM/VRAM,
 trong đó có ít nhất một kích thước lớn; mỗi cấu hình chạy ít nhất 5
 lượt đo, báo median và độ phân tán (min--max, IQR hoặc SD). Ghi CPU,
 GPU, RAM, VRAM, OS, compiler/flags, phiên bản runtime và thư viện,
-kiểu số, layout, seed, $q$, ngưỡng và số vòng. Warm-up không tính vào
+kiểu số, cách lưu, seed, $q$, ngưỡng và số vòng. Warm-up không tính vào
 lượt đo; khôi phục cùng $x^{(0)}$ trước mỗi lượt. Phân biệt chuẩn bị dữ
 liệu, truyền dữ liệu, khởi tạo, giải, kiểm chứng cuối và tổng thời gian.
 Dùng mốc đồng bộ phù hợp hoặc CUDA events để đo pha thực thi thiết bị;
-đo wall-clock nếu đánh giá toàn bộ quá trình có host chờ. Khi cộng thời
+đo wall-clock nếu đánh giá toàn bộ quá trình có CPU chờ. Khi cộng thời
 gian các pha có chồng lấp, không coi tổng đó là wall-clock.
 
 | Nhóm thí nghiệm | Biến thay đổi | Cố định và chỉ số cần đo |
 |---|---|---|
 | Kích thước | $n$ | Cùng họ dữ liệu/độ chính xác; tổng thời gian, số vòng, phần dư |
-| GEMV | A/B và layout, block size | Cùng DOT/điều khiển; thời gian GEMV, solver |
+| GEMV | A/B và cách lưu, block size | Cùng DOT/điều khiển; thời gian GEMV, bộ giải |
 | Reduction | Số thread/block, số partials, cách giảm | Cùng GEMV; thời gian hai DOT, sai số |
-| Điều phối | I/II, gộp kernel hoặc lịch theo lô nếu làm | Cùng thuật toán; số launch, host chờ, solver time |
+| Điều phối | I/II, gộp kernel hoặc lịch theo lô nếu làm | Cùng thuật toán; số lần khởi chạy, CPU chờ, thời gian giải |
 | Điều kiện hệ | Họ SPD, mức chéo trội/phổ được kiểm soát | Ghi số vòng, phần dư và sai số; không lẫn ảnh hưởng $n$ với phổ |
 | Tiêu chuẩn dừng | $q$, ngưỡng, chuẩn nếu nhóm chọn | Dùng cùng tiêu chuẩn cuối; ghi số vòng và chi phí kiểm chứng |
 
@@ -1537,7 +1535,7 @@ báo số vòng và thời gian đến nghiệm; có thể thêm phép đo fixed
 đối chiếu hiệu năng mỗi vòng mà không coi fixed-K là nghiệm hội tụ.
 Efficiency $E_P=S_P/P$ chỉ có nghĩa khi $P$ được định nghĩa nhất quán
 trong một mô hình tài nguyên/strong scaling. Không chia speedup CPU/GPU
-cho tổng thread đã launch. Nhóm cần thống nhất chỉ số thay thế hoặc
+cho tổng thread đã khởi chạy. Nhóm cần thống nhất chỉ số thay thế hoặc
 cách đo efficiency phù hợp với yêu cầu học phần. Có thể báo GFLOP/s
 ước lượng và băng thông hiệu dụng với giả thiết lưu lượng nêu rõ; không
 đồng nhất với occupancy hoặc mức sử dụng bộ xử lý thực đo.
@@ -1564,7 +1562,7 @@ Conjugate Gradient Methods on Large GPU Clusters*. SC '25.
 [DOI](https://doi.org/10.1145/3712285.3759774).
 File nhóm: `Conjugate Gradients 3.pdf`. Mục 2.2, 3.1.1–3.1.2 và Listing 1
 (trang 300, PDF trang 3) là nguồn chính cho phân tích DOT, AXPY,
-đồng bộ và giữ scalar trên device; mục 3.5 cho giới hạn phạm vi của
+đồng bộ và giữ giá trị vô hướng trên GPU; mục 3.5 cho giới hạn phạm vi của
 pipelined CG. Bài báo nghiên cứu ma trận thưa và hệ nhiều GPU; không
 suy diễn kết quả tốc độ sang ma trận đặc của đồ án.
 
@@ -1581,12 +1579,12 @@ quy các phương án CG cụ thể ở mục 3 cho tác giả Foster.
 [Writing SIMT Kernels](https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/writing-cuda-kernels.html),
 [Asynchronous Execution](https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/asynchronous-execution.html),
 [Advanced Kernel Programming](https://docs.nvidia.com/cuda/cuda-programming-guide/03-advanced/advanced-kernel-programming.html?hl=en-US).
-Dùng cho phạm vi barrier, thực thi theo stream, warp và layout.
+Dùng cho phạm vi barrier, thực thi theo stream, warp và cách lưu.
 
 [7] NVIDIA. *cuBLAS Library Documentation*.
 [API Reference](https://docs.nvidia.com/cuda/cublas/index.html).
 Mục 1.1, 2.1.5–2.1.6, 2.2.7 và các routine GEMV/DOT/AXPY dùng cho
-layout, chế độ con trỏ vô hướng và khả năng dùng thư viện đối chứng.
+cách lưu, chế độ con trỏ vô hướng và khả năng dùng thư viện đối chứng.
 
 **Ghi chú sử dụng tài liệu:** Hai cặp PDF lý thuyết trùng nhau theo
 SHA-256, nên chỉ trích dẫn mỗi công trình một lần. Các phân tích PCAM,

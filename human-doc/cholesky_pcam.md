@@ -12,9 +12,9 @@ Gradient (CG). Bộ dữ liệu chính vẫn phải đáp ứng điều kiện h
 Tài liệu tách hai lớp thiết kế, thống nhất với tài liệu Jacobi của nhóm:
 
 1. Mục 3 áp dụng PCAM ở mức thuật toán: phân hoạch, giao tiếp, gộp và
-   ánh xạ tới các đơn vị xử lý trừu tượng, không chốt phần cứng,
-   framework hay cách cấp phát bộ nhớ cụ thể.
-2. Mục 4 trình bày các phương án hiện thực thiết kế đó trên GPU bằng
+   ánh xạ tới các đơn vị xử lý nói chung, không chốt phần cứng,
+   môi trường lập trình hay cách cấp phát bộ nhớ cụ thể.
+2. Mục 4 trình bày các phương án triển khai thiết kế đó trên GPU bằng
    CUDA. Các tham số và phương án tối ưu là đề xuất cần kiểm chứng.
 
 ## 1. Cơ sở lý thuyết
@@ -321,9 +321,9 @@ trúc toán học, không phải kết quả đo hiệu năng [1, mục 3.1; 2, 
 
 ## 3. Thiết kế PCAM độc lập với phần cứng
 
-Mục này chỉ mô tả tác vụ, dữ liệu, quan hệ giao tiếp, độ hạt và nguyên
-tắc phân công cho các đơn vị xử lý trừu tượng. Chưa chọn công nghệ lập
-trình, kích thước nhóm thực thi hoặc cơ chế bộ nhớ vật lý. Cách tổ chức
+Mục này chỉ mô tả tác vụ, dữ liệu, quan hệ giao tiếp, mức chia nhỏ công
+việc và nguyên tắc phân công cho các đơn vị xử lý nói chung. Chưa chọn
+công nghệ lập trình, kích thước nhóm thực thi hoặc cơ chế bộ nhớ vật lý. Cách tổ chức
 bốn bước dựa trên slide môn học [5] và phương pháp luận Foster [6].
 
 ### 3.1. Partitioning — Phân hoạch
@@ -369,13 +369,13 @@ $z_p/l_{pp}$. Sau đó các tác vụ cập nhật độc lập có dạng
 $$
 F_{ip}^{\mathrm{upd}}:\quad
 z_i\leftarrow z_i-l_{ip}z_p,
-\qquad i\gt p\quad\text{(tiến)}.
+\qquad i>p\quad\text{(tiến)}.
 $$
 
 $$
 H_{ip}^{\mathrm{upd}}:\quad
 z_i\leftarrow z_i-l_{pi}z_p,
-\qquad i\lt p\quad\text{(lùi)}.
+\qquad i<p\quad\text{(lùi)}.
 $$
 
 Mỗi phép giải có $n$ tác vụ pivot và $n(n-1)/2$ tác vụ cập nhật.
@@ -414,15 +414,15 @@ nhau không cần trao đổi kết quả mới với nhau.
 5. Khi giải tam giác, vế phải của pivot kế tiếp phải nhận đủ đóng góp
    từ các nghiệm đã giải; chỉ thực hiện pha sau khi có dữ liệu cần thiết.
 
-DAG ở mục 2.1 biểu diễn phụ thuộc ở mức đã gộp theo tile. Có thể dùng
-ranh giới hoàn thành theo từng pha để bảo đảm các phụ thuộc, hoặc lập
+DAG ở mục 2.1 biểu diễn phụ thuộc ở mức đã gộp theo tile. Có thể đặt
+điểm chờ sau từng pha để bảo đảm các phụ thuộc, hoặc lập
 lịch chỉ chờ đúng các tác vụ tiền nhiệm. Ranh giới toàn cục là một lựa
 chọn đơn giản, không phải phụ thuộc tối thiểu của thuật toán.
 
 ### 3.3. Agglomeration — Gộp
 
 **Gộp theo panel.** Nếu xử lý từng pivot riêng biệt, phần chưa phân tích
-phải được cập nhật nhiều lần bằng các tích ngoài (rank-1 update). Gom
+phải được cập nhật nhiều lần bằng các tích ngoài (cập nhật hạng 1). Gom
 $B$ pivot liên tiếp thành một panel và tích lũy đóng góp:
 
 $$
@@ -496,14 +496,15 @@ và bố trí vùng nhớ thuộc mục 4.
 
 ### 3.4. Mapping — Ánh xạ
 
-Gọi $p$ là số đơn vị xử lý trừu tượng. Ánh xạ mô tả cách phân công
-các nhóm công việc ở mục 3.3, không chốt kiểu đơn vị xử lý thực tế.
+Gọi $p$ là số đơn vị xử lý được giả định trong mô hình. Ánh xạ mô tả
+cách phân công các nhóm công việc ở mục 3.3, chưa chốt loại đơn vị xử
+lý sẽ dùng khi triển khai.
 
 | Nhóm công việc | Phương án phân công có thể sử dụng | Đánh đổi |
 |---|---|---|
 | $P_k$ | Một đơn vị xử lý toàn bộ hoặc một nhóm phối hợp theo pivot | Chuỗi pivot vẫn tồn tại; nhiều đơn vị giảm work cục bộ nhưng tăng phối hợp |
 | $T_{ik}$ | Mỗi đơn vị phụ trách một hàng, hoặc một nhóm phụ trách nhiều hàng | Các hàng độc lập; bên trong hàng có phép giải tam giác |
-| $S_{ik},G_{ijk}$ | Một đơn vị/tile, một nhóm/tile hoặc chia theo các phần tử đầu ra | Độ hạt nhỏ tăng mức song song; gộp giúp tái sử dụng dữ liệu |
+| $S_{ik},G_{ijk}$ | Một đơn vị/tile, một nhóm/tile hoặc chia theo các phần tử đầu ra | Chia nhỏ công việc làm tăng mức song song; gộp giúp tái sử dụng dữ liệu |
 | Giải đoạn tam giác | Một đơn vị hoặc nhóm phối hợp giải từng đoạn | Thứ tự pivot không đổi |
 | Cập nhật vector chưa giải | Phân công theo đoạn hoặc theo phần tử | Số tác vụ giảm dần khi gần cuối pha |
 
@@ -524,8 +525,9 @@ Có hai cách lập lịch ở mức thuật toán:
   gian chờ nhưng cần quản lý phụ thuộc, hàng đợi và chi phí lập lịch.
 
 Đề xuất dùng lịch theo pha làm bản cơ sở; lịch DAG là hướng cải tiến.
-Mọi cách ánh xạ phải bảo đảm quyền sở hữu đầu ra rõ ràng, đủ đóng góp
-trước khi sử dụng và không làm thay đổi đẳng thức $A=LL^T$.
+Mọi cách ánh xạ phải bảo đảm mỗi đầu ra chỉ do một tác vụ hoặc một nhóm
+ghi, nhận đủ đóng góp trước khi được sử dụng và không làm thay đổi đẳng
+thức $A=LL^T$.
 
 ### 3.5. Bảng tổng hợp PCAM
 
@@ -533,7 +535,7 @@ trước khi sử dụng và không làm thay đổi đẳng thức $A=LL^T$.
 |---|---|---|
 | P — Partitioning | Phân rã chức năng; các tác vụ pivot, chia cột, nhân, cập nhật và giải tam giác | Số tác vụ chạy thực tế, cách biểu diễn dữ liệu |
 | C — Communication | Dòng dữ liệu pivot/panel; phụ thuộc RAW, WAW, WAR; tổng hợp và điều kiện sẵn sàng | Cơ chế trao đổi và đồng bộ thực tế |
-| A — Agglomeration | Gom pivot thành panel, rank-1 thành rank-k, gộp theo tile và đoạn nghiệm | Kích thước nhóm, cách chia tiếp, lưu kết quả trung gian |
+| A — Agglomeration | Gom pivot thành panel, cập nhật hạng 1 thành cập nhật hạng $k$, gộp theo tile và đoạn nghiệm | Kích thước nhóm, cách chia tiếp, lưu kết quả trung gian |
 | M — Mapping | Phân công theo hàng/tile/phần tử; lịch theo pha hoặc DAG; cân bằng tải | Loại đơn vị xử lý, số đơn vị, cấu hình và cách lập lịch |
 
 ### 3.6. Giả thuật toán song song độc lập với phần cứng
@@ -620,7 +622,7 @@ work. Khi $m=1$ thì không có TRSM và trailing update.
 
 Đường tới hạn (span) phụ thuộc mô hình tính toán:
 
-- Phân hoạch mịn kiểu rank-1 ở mục 3.1: nếu có số đơn vị lý tưởng đủ
+- Phân hoạch mịn theo cập nhật hạng 1 ở mục 3.1: nếu có số đơn vị lý tưởng đủ
   lớn, mỗi phép toán vô hướng có chi phí hằng và bỏ qua chi phí giao
   tiếp, mỗi pivot gồm số tầng hằng; chuỗi $n$ pivot cho
   $T_\infty=\Theta(n)$.
@@ -644,26 +646,26 @@ cụ thể. Không suy ra speedup thực nghiệm chỉ từ số đơn vị log
 
 ## 4. Các phương án triển khai trên GPU bằng CUDA
 
-Mục này mới quyết định cách hiện thực thiết kế PCAM trên một GPU hỗ
-trợ CUDA. Các phép toán trong mục 3 giữ nguyên. Bản cơ sở sử dụng các
+Mục này quy định cách triển khai thiết kế PCAM trên một GPU hỗ trợ
+CUDA. Các phép toán trong mục 3 giữ nguyên. Bản cơ sở sử dụng các
 kernel tự viết, một stream, lịch theo pha; thư viện và tối ưu nâng cao
 chỉ là các phương án đối chứng hoặc mở rộng [1, 4, 7].
 
 ### 4.1. Nguyên tắc chung
 
 - Giữ ma trận làm việc `C` và vector `z` trên GPU trong suốt ba pha
-  phân tích, giải tiến và giải lùi; lưu $A,b$ gốc trên host để kiểm
+  phân tích, giải tiến và giải lùi; lưu $A,b$ gốc trên CPU để kiểm
   chứng và khôi phục đầu vào trước mỗi lượt chạy.
 - Nhân tử $L$ ghi đè lên tam giác dưới của `C`. Tam giác trên có thể
   chứa dữ liệu cũ, tuyệt đối không đọc nó như nhân tử.
-- Dùng $B$ cho kích thước khối thuật toán, $T$ cho cạnh microtile trong
+- Dùng $B$ cho kích thước khối thuật toán, $T$ cho cạnh tile con trong
   phép cập nhật và $H$ cho số thread của các kernel một chiều. Đây là
   ba tham số độc lập; tile toán học không phải CUDA thread block.
 - Các kernel có phụ thuộc được đưa vào cùng CUDA stream. Thứ tự trong
   stream bảo đảm dữ liệu của pha trước sẵn sàng cho pha sau;
   `__syncthreads()` chỉ đồng bộ trong phạm vi một block [4].
 - Kiểm tra lỗi API, lỗi khởi chạy, lỗi thực thi và dữ liệu không hữu
-  hạn. Bản cơ sở kiểm tra trạng thái của POTRF trên host sau mỗi panel.
+  hạn. Bản cơ sở kiểm tra trạng thái của POTRF trên CPU sau mỗi panel.
   Cần phân biệt lỗi phân tích, lỗi số học và lỗi runtime.
 - Không chuyển các panel về CPU để phân tích. CPU vẫn cấp phát,
   điều khiển và kiểm tra trạng thái; GPU-only ở đây nói về nơi thực
@@ -753,8 +755,8 @@ Kernel TRSM(C, s, e, n):
         C[i,j] <- v/C[j,j]
 ~~~
 
-Mỗi hàng có một chủ ghi. $L_{kk}$ được đọc nhưng không sửa. Các hàng
-độc lập, nên không cần đồng bộ giữa các thread cho phép tính này.
+Mỗi hàng chỉ do một thread ghi. $L_{kk}$ được đọc nhưng không sửa. Các
+hàng độc lập, nên không cần đồng bộ giữa các thread cho phép tính này.
 Work mỗi hàng là $\Theta(h^2)$; hàng ở các tile biên vẫn dùng đúng
 $h$ cột của panel, không truy cập dữ liệu ngoài biên.
 
@@ -769,7 +771,7 @@ Một lựa chọn khác là `cublasDtrsm` (FP64) cho cả panel, với side=rig
 uplo=lower, trans=T và diag=non-unit. Chỉ sử dụng nếu nhóm cho phép
 thư viện và ghi rõ phạm vi đối chứng [7].
 
-### 4.4. Cập nhật trailing submatrix — SYRK/GEMM
+### 4.4. Cập nhật phần ma trận còn lại — SYRK/GEMM
 
 Cần tính các phần tử trong tam giác dưới còn lại:
 
@@ -778,7 +780,7 @@ C_{ij}\leftarrow C_{ij}-\sum_{l=s}^{e-1}C_{il}C_{jl},
 \qquad e\le j\le i<n.
 $$
 
-Đây là phép cập nhật rank-$h$ của cả panel. Các tile đường chéo và
+Đây là phép cập nhật hạng $h$ của cả panel. Các tile đường chéo và
 ngoài đường chéo có cùng công thức phần tử; chỉ phạm vi kết quả khác
 nhau. Không cần tách hai kernel riêng nếu dùng kernel tổng quát.
 
@@ -802,8 +804,8 @@ Kernel UpdateSimple(C, s, e, n):
 đọc lặp cùng dữ liệu panel từ global memory (cache có thể giảm bớt
 lưu lượng thực). Không có barrier trong kernel này.
 
-**Phương án C2 — tiled update sử dụng shared memory.** Mỗi CUDA block
-phụ trách một microtile $T\times T$ của kết quả, không bắt buộc bằng
+**Phương án C2 — cập nhật theo tile dùng shared memory.** Mỗi CUDA block
+phụ trách một tile con $T\times T$ của kết quả, không bắt buộc bằng
 tile thuật toán kích thước $B$. Mỗi thread tính một phần tử đầu ra,
 các thread phối hợp nạp hai đoạn panel con kích thước $T\times T$ rồi
 tái sử dụng chúng cho nhiều tích.
@@ -838,20 +840,20 @@ block. Các thread ở phần biên vẫn nạp số 0 và tham gia barrier. Kh�
 thoát riêng lẻ vì $i<j$ trước khi các barrier hoàn thành.
 
 Với mỗi bước nạp, một block đọc tối đa $2T^2$ phần tử panel để thực hiện
-khoảng $T^3$ phép nhân–cộng ở microtile đầy đủ. So với việc mỗi đầu ra
+khoảng $T^3$ phép nhân–cộng ở tile con đầy đủ. So với việc mỗi đầu ra
 tự nạp hai toán hạng, việc chia sẻ có thể giảm lượt đọc dữ liệu lặp.
 Đây là phân tích truy cập ở mức kernel, không phải lượng DRAM đo được.
 Chi phí đổi lại là hai barrier mỗi đoạn và dung lượng shared memory
 khoảng $2T^2s_{\rm bytes}$ (chưa tính padding).
 
 **Phương án C3 — dùng BLAS.** Có thể đối chứng bằng `cublasDsyrk` cho
-phần tam giác dưới của trailing submatrix hoặc dùng `cublasDgemm` cho
+phần tam giác dưới của ma trận còn lại hoặc dùng `cublasDgemm` cho
 các tile ngoài đường chéo. Thiết lập hệ số $\alpha=-1,\beta=1$ và toán
 hạng chuyển vị đúng. Không cần tạo ma trận chuyển vị riêng. Đây là
-phương án thư viện cho cùng phép cập nhật, không phải một solver khác.
+phương án thư viện cho cùng phép cập nhật, không phải một bộ giải khác.
 Nếu tự viết toàn bộ kernel là yêu cầu bắt buộc thì C3 chỉ dùng để kiểm
 chứng/so sánh khi được phép. Không dùng một lời gọi cuSOLVER cho toàn
-bộ solver thay cho phần thiết kế PCAM của nhóm.
+bộ bộ giải thay cho phần thiết kế PCAM của nhóm.
 
 ### 4.5. Giải tiến và giải lùi
 
@@ -906,7 +908,7 @@ Kernel VectorUpdate(C, z, s, e, n, direction):
 ~~~
 
 Số block lần lượt là $\lceil(n-e)/H\rceil$ hoặc $\lceil s/H\rceil$,
-chỉ launch khi số hàng cần cập nhật dương. Các thread đọc đoạn đã giải
+chỉ khởi chạy khi số hàng cần cập nhật dương. Các thread đọc đoạn đã giải
 và ghi những vị trí riêng bên ngoài đoạn; không cần atomic operation.
 Đề xuất tổ chức giải hai hệ tam giác theo khối, không coi việc phân tích
 $A=LL^T$ là đã tìm được nghiệm.
@@ -935,7 +937,7 @@ với packed triangular storage.
 Một cách tối ưu giải lùi là nạp các tile chuyển vị vào bộ nhớ nhanh,
 hoặc khảo sát ánh xạ khác; chưa cần tạo toàn bộ $L^T$ riêng. Không dùng
 đẳng thức $a_{ij}=a_{ji}$ để đổi chỉ số nhân tử vì sau phân tích $L$
-không còn đối xứng. Nếu chuyển đổi layout từ dữ liệu chung của nhóm,
+không còn đối xứng. Nếu chuyển đổi cách lưu từ dữ liệu chung của nhóm,
 phải ghi rõ chi phí và phạm vi đo. Coalescing là điều kiện thuận lợi,
 không tự bảo đảm tốc độ hay occupancy [4].
 
@@ -985,30 +987,30 @@ chọn một CUDA stream S
 
 for s=0,B,2B,... < n:
     e <- min(s+B,n)
-    launch POTRF(C,s,e,info) trên S
-    sao chép info về host, chờ S; kiểm tra lỗi thực thi
+    chạy POTRF(C,s,e,info) trên S
+    sao chép info về CPU, chờ S; kiểm tra lỗi thực thi
     if info != 0: dọn tài nguyên và trả về trạng thái lỗi
     if e<n:
-        launch TRSM(C,s,e,n) trên S
-        launch UpdateTiled(C,s,e,n,T) trên S
+        chạy TRSM(C,s,e,n) trên S
+        chạy UpdateTiled(C,s,e,n,T) trên S
 
 for k=0,...,m-1:
     s <- k*B; e <- min(s+B,n)
-    launch DiagSolve(C,z,s,e,forward) trên S
-    if e<n: launch VectorUpdate(C,z,s,e,n,forward) trên S
+    chạy DiagSolve(C,z,s,e,forward) trên S
+    if e<n: chạy VectorUpdate(C,z,s,e,n,forward) trên S
 
 for k=m-1,...,0:
     s <- k*B; e <- min(s+B,n)
-    launch DiagSolve(C,z,s,e,backward) trên S
-    if s>0: launch VectorUpdate(C,z,s,e,n,backward) trên S
+    chạy DiagSolve(C,z,s,e,backward) trên S
+    if s>0: chạy VectorUpdate(C,z,s,e,n,backward) trên S
 
-sao chép z về host, chờ S và kiểm tra lỗi
+sao chép z về CPU, chờ S và kiểm tra lỗi
 kiểm tra tính hữu hạn của x và các dữ liệu cần thiết
 kiểm chứng nghiệm bằng A,b gốc (ngoài thời gian giải)
 giải phóng tài nguyên và trả về x,status
 ~~~
 
-Kiểm tra trạng thái launch ngay sau mỗi lần gọi. Các lỗi bất đồng bộ
+Kiểm tra trạng thái khởi chạy ngay sau mỗi lần gọi. Các lỗi bất đồng bộ
 phải được kiểm tra tại điểm chờ. Phép kiểm chứng cuối cần phát hiện
 NaN/Inf cả trong phần dư; nếu kiểm tra nhân tử hoặc cờ lỗi bổ sung,
 phải ghi rõ chi phí. Mã giả không thay thế mã CUDA đã biên dịch.
@@ -1016,18 +1018,19 @@ phải ghi rõ chi phí. Mã giả không thay thế mã CUDA đã biên dịch.
 ### 4.9. Chi phí tính toán và đồng bộ
 
 Với $m=\lceil n/B\rceil$, sử dụng một kernel cho mỗi POTRF, TRSM,
-trailing update, giải đoạn và cập nhật vector, số lần launch là:
+cập nhật phần ma trận còn lại, giải đoạn và cập nhật vector, số lần
+khởi chạy là:
 
-| Pha | Số lần launch |
+| Pha | Số lần khởi chạy |
 |---|---:|
 | Factorization | $m+2(m-1)=3m-2$ |
 | Forward solve | $m+(m-1)=2m-1$ |
 | Backward solve | $2m-1$ |
 | Tổng | $7m-4$ |
 
-Chưa tính setup, kiểm tra bổ sung, đo đạc hoặc kernel nội bộ của thư
-viện. Số launch không phải số CUDA block hoặc số tác vụ logic.
-Bản cơ sở có $m$ lần host chờ `info` sau POTRF và một lần chờ nghiệm
+Chưa tính bước chuẩn bị, kiểm tra bổ sung, đo đạc hoặc kernel nội bộ của
+thư viện. Số lần khởi chạy không phải số CUDA block hoặc số tác vụ.
+Bản cơ sở có $m$ lần CPU chờ `info` sau POTRF và một lần chờ nghiệm
 cuối; có thể có thêm đồng bộ phục vụ đo thời gian. POTRF có khoảng ba
 barrier mỗi pivot; tiled update có hai barrier mỗi đoạn nạp; DiagSolve
 có hai barrier mỗi pivot (chưa tính lần nạp đầu).
@@ -1036,18 +1039,19 @@ có hai barrier mỗi pivot (chưa tính lần nạp đầu).
 |---|---|
 | POTRF | $\Theta(h^3)$ work; chuỗi $h$ pivot; chỉ một block |
 | TRSM B1 | $\Theta(h^2)$ work tuần tự mỗi hàng; số hàng giảm dần |
-| Update C1/C2 | $\Theta(h)$ phép tính mỗi phần tử đích; C2 tăng reuse nhưng thêm barrier |
+| Update C1/C2 | $\Theta(h)$ phép tính mỗi phần tử đích; C2 tăng khả năng tái sử dụng nhưng thêm barrier |
 | Giải đoạn | $\Theta(h^2)$ work; chuỗi $h$ pivot |
 | VectorUpdate | $\Theta(h)$ work mỗi phần tử; số phần tử giảm dần |
 
 Không dùng span của mô hình lý tưởng ở mục 3.7 làm thời gian GPU thực.
-Occupancy, bandwidth, số SM, chi phí launch, chi phí đồng bộ và tile
+Occupancy, bandwidth, số SM, chi phí khởi chạy, chi phí đồng bộ và tile
 biên đều có thể ảnh hưởng thời gian.
 
 Bộ nhớ thiết bị cơ sở là khoảng
 $s_{\rm bytes}(ld\,n+n)$ byte, cộng trạng thái, workspace và dữ liệu
 kiểm chứng nếu có. Với FP64, $B=64$ cần 32 KiB cho tile POTRF;
-$T=16$ cần 256 thread/block và khoảng 4 KiB cho hai microtile update.
+$T=16$ cần 256 thread/block và khoảng 4 KiB cho hai tile con của phép
+cập nhật.
 Đây chỉ là ước tính tài nguyên, chưa tính padding/biến phụ; cần kiểm
 tra giới hạn shared memory, thread/block và register của GPU thực.
 
@@ -1082,7 +1086,7 @@ ghi đè thành $L$.
 | A1/A2, C1/C2, CPU/GPU | So sánh nhân tử và nghiệm, không yêu cầu giống từng bit |
 | Compute Sanitizer nếu hỗ trợ | Kiểm tra truy cập ngoài biên, race shared memory và barrier |
 | Quét $B$ với $T,H,H_d$ cố định | Đánh giá đánh đổi số panel, chi phí POTRF và update |
-| Quét $T$ riêng với $B$ cố định | Đánh giá ảnh hưởng microtile và reuse |
+| Quét $T$ riêng với $B$ cố định | Đánh giá ảnh hưởng của tile con và khả năng tái sử dụng dữ liệu |
 | Phân tích thời gian POTRF/TRSM/update và hai phép giải | Xác định pha tới hạn thực tế |
 | Ít nhất 3 kích thước, 5 lượt/cấu hình | Median, độ phân tán, speedup theo kế hoạch |
 
@@ -1137,21 +1141,22 @@ $$
 
 Đây là giá trị tính tay dùng để kiểm thử, không phải số liệu tốc độ.
 
-**Kiểm tra logic trong lần chỉnh sửa tài liệu:** mô phỏng tuần tự bằng
-NumPy FP64 với đúng công thức POTRF, TRSM, UpdateSimple/UpdateTiled và
-DiagSolve/VectorUpdate. Dùng seed 20261206, ma trận $A=RR^T+nI$ với
-$R$ ngẫu nhiên chuẩn, nghiệm tham chiếu ngẫu nhiên và $b=Ax^\star$.
-Thử $n\in\{1,3,4,7,17,33\}$, $B\in\{1,2,4,8,16,64\}$ và ba lựa chọn
-update (C1, C2 với $T=3$, C2 với $T=4$), tổng cộng 108 tổ hợp.
-Tam giác trên của vùng làm việc được đặt NaN để kiểm tra việc đọc chỉ
-số nhân tử. Tất cả 108 tổ hợp đạt ba chuẩn kiểm tra dưới $10^{-12}$:
-phần dư tương đối lớn nhất 4.245e-16, sai số nhân tử tương đối
-lớn nhất 1.679e-16, sai số nghiệm tương đối lớn nhất 5.904e-16
-(chuẩn Euclid cho vector, Frobenius cho ma trận). Ví dụ 4×4 cho nghiệm
-đúng; ca đối xứng không SPD bị từ chối. Ngưỡng và kích thước ở đây chỉ
-phục vụ mô phỏng kiểm tra logic, không phải cấu hình benchmark đã chốt.
-Mô phỏng không kiểm tra thực thi đồng thời, race condition, CUDA
-barrier, truy cập bộ nhớ vật lý hay hiệu năng.
+**Kịch bản kiểm tra logic cần tái lập.** Có thể mô phỏng tuần tự bằng
+FP64 với đúng công thức POTRF, TRSM, UpdateSimple/UpdateTiled và
+DiagSolve/VectorUpdate. Dùng seed cố định, sinh $A=RR^T+nI$, sinh nghiệm
+tham chiếu rồi tính $b=Ax^\star$. Một bộ kiểm tra đề xuất dùng
+$n\in\{1,3,4,7,17,33\}$, $B\in\{1,2,4,8,16,64\}$ và ba cách cập nhật
+(C1, C2 với $T=3$, C2 với $T=4$), tổng cộng 108 tổ hợp. Có thể đặt tam
+giác trên của vùng làm việc thành NaN để phát hiện việc đọc nhầm phần
+không chứa nhân tử.
+
+Kho hiện chưa chứa mã hoặc bản ghi chạy dùng để tái lập bộ kiểm tra
+trên. Vì vậy, tài liệu không coi các số liệu mô phỏng do AI báo trước
+đây là kết quả đã được nhóm xác nhận. Khi nhóm chạy lại, cần lưu mã,
+seed, lệnh chạy và kết quả của phần dư, sai số nhân tử, sai số nghiệm,
+ca đối xứng không SPD và ví dụ $4\times4$. Mô phỏng tuần tự cũng không
+thay thế việc kiểm tra race condition, đồng bộ, truy cập bộ nhớ và hiệu
+năng của mã CUDA.
 
 **Quy tắc thực nghiệm:** dùng cùng ma trận, vế phải, kiểu số, nghiệm
 tham chiếu và phép kiểm chứng với các bộ giải khác. Ghi CPU/GPU, RAM,
@@ -1166,7 +1171,7 @@ Không lấy số thread/block làm $p$ trong $E_p=S_p/p$; cách đánh giá
 hiệu quả theo tài nguyên vẫn cần nhóm chốt. Có thể báo GFLOP/s của
 factorization theo $(n^3/3)/T_{\rm factor}$ với đổi đơn vị thích hợp.
 
-Các quyết định còn mở: dtype, layout chung, $B,T,H,H_d$, chính sách
+Các quyết định còn mở: kiểu số, cách lưu chung, $B,T,H,H_d$, chính sách
 thư viện, cấu hình thiết bị, dung sai, bộ dữ liệu và phạm vi đo.
 
 ## 6. Tài liệu tham khảo

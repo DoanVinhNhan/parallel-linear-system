@@ -103,7 +103,7 @@ Nhật ký ghi nhận các lượt trao đổi về chọn đề tài và lập 
 - **Phần đã sử dụng** — Nội dung phân tích, giả thuật toán và bảng so sánh các phương án triển khai trong `human-doc/jacobi_pcam.md`.
 - **Chỉnh sửa của nhóm** — Yêu cầu PCAM chỉ mô tả cấu trúc thuật toán, không gắn sẵn với thread hoặc CUDA; phần triển khai phần cứng được đặt sau PCAM. Nhóm cũng yêu cầu thay các cách dịch máy và thuật ngữ gượng bằng tiếng Việt tự nhiên hơn. Hoạt ảnh minh họa không được duyệt nên không đưa vào commit.
 - **Kiểm chứng** — Đã đối chiếu các khẳng định với nguồn được liệt kê trong tài liệu, kiểm tra công thức ví dụ Jacobi, rà soát cấu trúc Markdown, số cặp dấu phân cách công thức và khối mã, rồi chạy `git diff --check`. Chưa cài đặt bộ giải, chạy benchmark hoặc tạo số liệu thực nghiệm.
-- **Commit/issue liên quan** — `lastest commit - edit jacobi PCAM`.
+- **Commit/issue liên quan** — `51231e4` (edit jacobi PCAM).
 
 ## 9. Nghiên cứu và thiết kế PCAM cho phương pháp Blocked Cholesky
 
@@ -116,7 +116,7 @@ Nhật ký ghi nhận các lượt trao đổi về chọn đề tài và lập 
 - **Phần đã sử dụng** — Bản dự thảo `human-doc/cholesky_pcam.md`, gồm 6 mục: cơ sở lý thuyết, phân tích khả năng song song hóa, thiết kế PCAM độc lập với phần cứng, các phương án triển khai trên GPU bằng CUDA, kiểm thử và thiết kế thực nghiệm, tài liệu tham khảo.
 - **Chỉnh sửa của nhóm** — Định hướng lựa chọn thuật toán, phạm vi bài toán và yêu cầu tách biệt phương pháp luận PCAM với framework, kiến trúc phần cứng cụ thể. Các lựa chọn kỹ thuật và cấu hình triển khai vẫn cần nhóm rà soát, xác nhận.
 - **Kiểm chứng** — AI đã đối chiếu nội dung với hai bài báo của Haidar et al. (2017), Buttari et al. (2009), slide PCAM của môn học và các tài liệu kỹ thuật bổ sung. Tài liệu ghi nhận kết quả mô phỏng logic bằng NumPy FP64 trên 108 tổ hợp tham số, kiểm tra phần dư, sai số phân tích nhân tử và sai số nghiệm. Nhóm chưa kiểm chứng độc lập các kết quả mô phỏng; chưa biên dịch CUDA, kiểm thử thực thi song song, profiling hoặc benchmark.
-- **Commit/issue liên quan** — `lastest commit - add cholesky pcam design`.
+- **Commit/issue liên quan** — `29de86e` (Update AI usage, add AI history and Cholesky PCAM documentation), `e7ac9b6` (Update CG PCAM documentation) và `ef90b10` (Update Cholesky PCAM documentation).
 
 ## 10. Nghiên cứu và thiết kế PCAM cho phương pháp Conjugate Gradient (CG)
 - **Thời gian** — 06/12-07/12/2026.
@@ -128,7 +128,20 @@ Nhật ký ghi nhận các lượt trao đổi về chọn đề tài và lập 
 - **Phần đã sử dụng** — Bản dự thảo human-doc/cg_pcam.md, gồm 6 mục: cơ sở lý thuyết, phân tích khả năng song song hóa, thiết kế PCAM độc lập với phần cứng, các phương án triển khai trên GPU bằng CUDA, kiểm thử và thiết kế thực nghiệm, tài liệu tham khảo. 
 - **Chỉnh sửa của nhóm** — Định hướng phạm vi ma trận đặc SPD, các lựa chọn kỹ thuật, chuẩn, ngưỡng dừng, kiểu số, chính sách thư viện và kết quả rà soát độc lập.
 - **Kiểm chứng** — AI đã đối chiếu các công thức với Hestenes và Stiefel (1952), Shewchuk (1994), Trotter et al. (2025), slide PCAM và tài liệu CUDA/cuBLAS. AI đã chạy mô phỏng logic tuần tự NumPy FP64 trên 144 tổ hợp tham số, tất cả đạt assertion kiểm tra; thêm 8 assertion trường hợp biên. Phần dư tương đối lớn nhất 8.669277e-11, sai số nghiệm tương đối lớn nhất 9.278952e-11. Các kết quả này chưa được nhóm kiểm chứng độc lập.
-- **Commit/issue liên quan** — `lastest commit - add cholesky pcam design`.
+- **Commit/issue liên quan** — `9921684` (Update AI usage, add AI history and cg PCAM documentation), `e7ac9b6` (Update CG PCAM documentation) và `87a3493` (Update CG PCAM documentation).
+
+## 11. Rà soát và sửa tài liệu Blocked Cholesky và CG
+
+- **Thời gian** — 07/12/2026.
+- **Người sử dụng** — Đoàn Vĩnh Nhân.
+- **Công cụ/mô hình** — Codex.
+- **Mục đích** — Kiểm tra hai tài liệu Cholesky và CG theo cấu trúc đã chốt ở tài liệu Jacobi, sửa lỗi toán học, cách diễn đạt và trạng thái kiểm chứng trước khi đưa vào báo cáo.
+- **Prompt chính hoặc bản tóm tắt** — Kiểm tra toàn bộ nội dung mới từ các commit Cholesky/CG, trình bày lại nội dung, đối chiếu format với tài liệu Jacobi và sửa những điểm không nhất quán. PCAM phải độc lập với phần cứng; các phương án CUDA phải đặt riêng; thuật ngữ tiếng Việt cần tự nhiên; không giữ số liệu chưa có mã hoặc bản ghi tái lập như kết quả đã xác nhận.
+- **Kết quả** — Giữ cấu trúc sáu mục thống nhất cho `human-doc/cholesky_pcam.md` và `human-doc/cg_pcam.md`. Sửa phần tử thứ hai của phần dư CG sau vòng đầu từ giá trị sai thành $66/75$; chuẩn hóa cách diễn đạt trong PCAM và phần CUDA; chuyển các số liệu mô phỏng chưa có script/log thành kịch bản kiểm tra cần tái lập. Bổ sung lịch sử Cholesky ngày 06/12 và cập nhật trạng thái rà soát ngày 07/12.
+- **Phần đã sử dụng** — Hai tài liệu PCAM đã sửa, mục nhật ký này và hai tệp lịch sử `ai/ai-history/history-6-12-2026.md`, `ai/ai-history/history-7-12-2026.md`.
+- **Chỉnh sửa của nhóm** — Yêu cầu dùng bản Jacobi làm chuẩn trình bày, không trộn PCAM với CUDA và không dùng các thuật ngữ dịch máy hoặc kết quả chưa có bằng chứng tái lập.
+- **Kiểm chứng** — Đã chạy `git diff --check`; kiểm tra số cặp dấu phân cách công thức và khối mã; dùng phép tính độc lập để xác nhận ví dụ CG hội tụ đúng về $x^\star=(1,2)^T$ và ví dụ Cholesky tái tạo đúng $A=LL^T$, $Ax^\star=b$. Chưa biên dịch CUDA hoặc chạy benchmark.
+- **Commit/issue liên quan** — `lastest commit - check and fix blocked cholesky and CG`.
 
 ## Mẫu cho phiên tiếp theo
 
