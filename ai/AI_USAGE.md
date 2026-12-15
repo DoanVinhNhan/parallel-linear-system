@@ -182,6 +182,21 @@ Nhật ký ghi nhận các lượt trao đổi về chọn đề tài và lập 
 - **Kiểm chứng** — Đối chiếu kế hoạch với cấu trúc repo hiện có, `human-doc/ke-hoach.tex`, bộ dữ liệu đã chuẩn hóa và quy định trong `AGENTS.md`; kiểm tra cấu trúc tiêu đề, khối mã Markdown, liên kết đường dẫn nội bộ và chạy `git diff --check`. Đây là tài liệu kế hoạch, chưa có CMake, mã CPU/CUDA, kiểm thử thực thi hoặc số liệu benchmark mới.
 - **Commit/issue liên quan** — `lastest commit - prepare enviroment`.
 
+
+## 15. Thiết kế PCAM cho tích vô hướng và tiêu chuẩn kiểm chứng dùng chung
+- **Thời gian** — 15/12/2026.
+- **Người sử dụng** — Đặng Thị Thùy Dương
+- **Công cụ/mô hình** — ChatGPT (GPT-6.2).
+- **Mục đích** — Tham khảo phương pháp thiết kế song song cho bài toán tích vô hướng theo PCAM. Đồng thời tìm hiểu và đề xuất tiêu chuẩn kiểm chứng dùng chung cho ba phương pháp Jacobi, CG và Blocked Cholesky.
+- **Prompt chính hoặc bản tóm tắt** — Tham khảo các bài báo về tích vô hướng song song, phân tích phụ thuộc dữ liệu, phương pháp reduction, cách phân hoạch và tổ chức giao tiếp giữa các tác vụ. Trao đổi về cách xác định tiêu chuẩn dừng, sai số nghiệm và các trường hợp kiểm thử cho ba phương pháp giải hệ phương trình tuyến tính.
+- **Kết quả** — AI đề xuất các phương án song song hóa, hỗ trợ phân tích độ phức tạp, gợi ý cấu trúc trình bày tài liệu và cung cấp bản nháp để tham khảo. Ngoài ra, AI hỗ trợ xây dựng mã mô phỏng nhằm kiểm tra một số nội dung trong thiết kế thuật toán.
+- **Phần đã sử dụng** — Tham khảo các phân tích và đề xuất phù hợp để hoàn thiện tài liệu `human-doc/dot_product_pcam.md` và `human-doc/correctness_spec.md`.
+- **Chỉnh sửa của nhóm** — Chủ động lựa chọn tài liệu tham khảo, xác định phạm vi nghiên cứu, đối chiếu với các tài liệu PCAM đã được nhóm rà soát và chỉnh sửa nội dung trước khi đưa vào repository. Yêu cầu tách biệt phương pháp luận PCAM với triển khai CUDA, thống nhất ký hiệu toán học, cấu trúc tài liệu và cách diễn đạt.
+- **Kiểm chứng** — Tham khảo kết quả kiểm tra 91 trường hợp mô phỏng tuần tự cấu trúc reduction do AI hỗ trợ thực hiện. Các kết quả này phục vụ kiểm tra logic thiết kế, không thay thế việc kiểm thử chương trình song song thực tế. Các ngưỡng sai số và phương án triển khai cần được nhóm tiếp tục kiểm chứng.
+- **Commit/issue liên quan** — `lastest commit - prepare enviroment`.
+
+
+
 ## Mẫu cho phiên tiếp theo
 
 - **Thời gian** — [ĐIỀN].

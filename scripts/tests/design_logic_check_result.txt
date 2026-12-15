@@ -1,0 +1,10 @@
+Date: 2026-12-14
+Scope: serial mathematical simulation, not CUDA or benchmark
+Command: python design_logic_check.py
+Python: 3.13.5
+Script SHA-256: 1300764ccf1516416e2d2f0d43525845698d75cdf27e13dfc4e52fa1fc1e3547
+Seed: 20261214
+Exit code: 0
+
+A1: 91 serial simulations of CUDA-style grouping passed the exact-oracle bound.
+Linear examples: exact arithmetic identities for TC04, TC05, TC06 verified.
