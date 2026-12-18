@@ -1,0 +1,266 @@
+{
+  "campaign_id": "cpu-lightning-main-v1",
+  "cases": [
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "sequential",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "78199ff2523b5f8d",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "ea9a29a50bb313d7",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 4
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "sequential",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "8c4301c5c3080d28",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "b3835ccf42ed5d36",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 4
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "sequential",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "467953902c3c55c5",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "e0d5aa34bfc896f2",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 4
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "sequential",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "d2e67aa97dddea82",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "d1cc51abf82b7a4e",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 2
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "sequential",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "9ed4a1ef9d12a521",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "2f81d672574adc03",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 2
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "sequential",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "2240f6abe7d6b701",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "bf0e8972089a3657",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 2
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "sequential",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "e12e6d6b109f1cc0",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "3c84005170207007",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 4
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "sequential",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "1a79295b9e6d8711",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "504e471d208d0732",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 4
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "sequential",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "e9472bb3c0f69cb6",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "b637f3c106daee5f",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 4
+    }
+  ],
+  "config_path": "/teamspace/studios/this_studio/parallel-linear-system-official-257eb99/configs/benchmark/cpu-lightning-main.json",
+  "config_sha256": "64be111ba98489f8618aaca330599b32fb234e810109f523255d8574a87a9cc6",
+  "created_at_utc": "2026-12-18T09:20:36Z",
+  "repetitions": 5,
+  "result_class": "verified",
+  "schema_version": 1,
+  "source_commit": "257eb9943fa72a9c0273888168215568ce8664ad",
+  "source_dirty": false,
+  "warmups": 1
+}

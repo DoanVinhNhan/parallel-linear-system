@@ -16,7 +16,12 @@ from pathlib import Path
 from typing import Any, Iterable
 
 from aggregate import aggregate_campaign
-from capture_environment import capture_environment, sha256_file, write_environment
+from capture_environment import (
+    capture_environment,
+    git_source_status,
+    sha256_file,
+    write_environment,
+)
 
 
 def utc_now() -> str:
@@ -412,7 +417,13 @@ def main() -> int:
     validate_campaign_config(config)
 
     commit = git_value(repo_root, ["rev-parse", "HEAD"])
-    dirty = bool(git_value(repo_root, ["status", "--porcelain"]))
+    source_status = git_source_status(repo_root)
+    if source_status.get("status") != "available":
+        raise ValueError(
+            "cannot determine source worktree status: "
+            f"{source_status.get('reason') or source_status.get('output')}"
+        )
+    dirty = bool(source_status.get("output", "").strip())
     required_commit = config.get("required_commit")
     if required_commit is not None and required_commit != commit:
         raise ValueError(

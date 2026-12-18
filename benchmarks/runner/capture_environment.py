@@ -67,6 +67,22 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def git_source_status(repo_root: Path) -> dict[str, Any]:
+    """Return Git status for source files, excluding generated benchmark results."""
+    return run_command(
+        [
+            "git",
+            "status",
+            "--porcelain=v1",
+            "--untracked-files=all",
+            "--",
+            ".",
+            ":(exclude)results",
+        ],
+        repo_root,
+    )
+
+
 def capture_environment(
     repo_root: Path,
     provider: str,
@@ -78,7 +94,7 @@ def capture_environment(
     git_branch_result = run_command(
         ["git", "branch", "--show-current"], repo_root
     )
-    git_status_result = run_command(["git", "status", "--porcelain"], repo_root)
+    git_status_result = git_source_status(repo_root)
     dirty = bool(git_status_result.get("output", "").strip())
 
     binary_records: dict[str, Any] = {}

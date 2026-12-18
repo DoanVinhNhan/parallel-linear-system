@@ -2,7 +2,7 @@
   "schema_version": 1,
   "environment_id": "lightning-cpu-implementation-20261218",
   "captured_at_utc": "2026-12-18T08:31:56Z",
-  "updated_at_utc": "2026-12-18T09:15:12Z",
+  "updated_at_utc": "2026-12-18T11:28:33Z",
   "capture_status": "complete",
   "evidence_level": "measured",
   "provider": "lightning-ai",
@@ -125,6 +125,35 @@
       "estimated_main_campaign_minutes": "90-100"
     }
   },
+  "official_cpu_benchmark": {
+    "status": "complete",
+    "campaign_id": "cpu-lightning-main-v1",
+    "source_commit": "257eb9943fa72a9c0273888168215568ce8664ad",
+    "source_worktree_clean_before_campaign": true,
+    "result_path": "results/verified/lightning-cpu/lightning-cpu-free/257eb9943fa72a9c0273888168215568ce8664ad/cpu-lightning-main-v1",
+    "warmup_records": 18,
+    "measurement_records": 90,
+    "passed_measurements": 90,
+    "configuration_count": 18,
+    "measurement_repetitions_per_configuration": 5,
+    "sizes": [
+      1024,
+      4096,
+      9604
+    ],
+    "selected_openmp_threads": {
+      "jacobi": 4,
+      "cg": 2,
+      "cholesky": 4
+    },
+    "selected_cholesky_block_size": 64,
+    "largest_size_solve_speedup": {
+      "jacobi": 2.14598853022382,
+      "cg": 1.9687364996966763,
+      "cholesky": 2.602444992255546
+    },
+    "raw_jsonl_sha256": "635b507a33c9b7a1a8aaf3d05515da9030b6e55bdfe419ff4e49155305846454"
+  },
   "smoke_test": {
     "script": "scripts/tests/cpu_smoke.sh",
     "status": "6/6 passed",
@@ -206,7 +235,7 @@
     "cpu_runner": "verified",
     "cpu_tuning": "scratch_complete",
     "cpu_scaling_pilot": "scratch_complete",
-    "cpu_benchmark": "not_run_from_clean_commit",
+    "cpu_benchmark": "verified_from_clean_commit",
     "cuda_build": "not_applicable_on_active_cpu_machine"
   },
   "privacy": {

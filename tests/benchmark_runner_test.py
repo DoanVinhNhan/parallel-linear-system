@@ -3,7 +3,9 @@
 
 from __future__ import annotations
 
+import csv
 import json
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -15,6 +17,8 @@ def record(
     phase: str,
     status: str,
     solve_ms: float,
+    backend: str = "sequential",
+    threads: int = 1,
 ) -> dict[str, object]:
     return {
         "config_id": config_id,
@@ -24,8 +28,8 @@ def record(
         "case": {
             "dataset_id": "fixture",
             "solver": "cg",
-            "backend": "sequential",
-            "threads": 1,
+            "backend": backend,
+            "threads": threads,
             "block_size": 64,
         },
         "solver_result": {
@@ -46,6 +50,7 @@ def main() -> int:
     sys.path.insert(0, str(runner_dir))
 
     from aggregate import aggregate_campaign
+    from capture_environment import git_source_status
     from run import expand_cases, run_one
 
     config = {
@@ -73,6 +78,33 @@ def main() -> int:
             record("0123456789abcdef", "run-0", "measurement", "passed", 4.0),
             record("0123456789abcdef", "run-1", "measurement", "passed", 2.0),
             record("0123456789abcdef", "run-2", "measurement", "passed", 3.0),
+            record(
+                "1111111111111111",
+                "omp-0",
+                "measurement",
+                "passed",
+                1.0,
+                "openmp",
+                2,
+            ),
+            record(
+                "1111111111111111",
+                "omp-1",
+                "measurement",
+                "passed",
+                1.5,
+                "openmp",
+                2,
+            ),
+            record(
+                "1111111111111111",
+                "omp-2",
+                "measurement",
+                "passed",
+                2.0,
+                "openmp",
+                2,
+            ),
             record("fedcba9876543210", "failed", "measurement", "failed", 1.0),
         ]
         with (campaign_dir / "raw.jsonl").open("w", encoding="utf-8") as stream:
@@ -80,16 +112,24 @@ def main() -> int:
                 stream.write(json.dumps(item) + "\n")
 
         report = aggregate_campaign(campaign_dir)
-        if report["passed_measurements"] != 3:
+        if report["passed_measurements"] != 6:
             raise AssertionError("aggregator should count successful measurements")
-        if report["runner_status_counts"] != {"failed": 1, "passed": 3}:
+        if report["runner_status_counts"] != {"failed": 1, "passed": 6}:
             raise AssertionError("aggregator should preserve failed measurements")
+        if report["speedup_rows"] != 1:
+            raise AssertionError("aggregator should pair one parallel row with its baseline")
 
         summary = (campaign_dir / "summary" / "summary.csv").read_text(
             encoding="utf-8"
         )
         if "3.0" not in summary:
             raise AssertionError("median solve time should be written to summary")
+        with (campaign_dir / "summary" / "speedup.csv").open(
+            encoding="utf-8"
+        ) as stream:
+            speedups = list(csv.DictReader(stream))
+        if len(speedups) != 1 or float(speedups[0]["solve_speedup"]) != 2.0:
+            raise AssertionError("solve speedup should use matching medians")
 
         fake_binary = campaign_dir / "fake-solver.py"
         fake_binary.write_text(
@@ -132,6 +172,44 @@ def main() -> int:
             raise AssertionError("invalid child output must be retained as a failed run")
         if not (campaign_dir / failed["stdout_log"]).is_file():
             raise AssertionError("failed child stdout log must be preserved")
+
+        status_repo = campaign_dir / "status-repo"
+        status_repo.mkdir()
+        subprocess.run(["git", "init", "-q"], cwd=status_repo, check=True)
+        source_file = status_repo / "source.txt"
+        source_file.write_text("base\n", encoding="utf-8")
+        subprocess.run(["git", "add", "source.txt"], cwd=status_repo, check=True)
+        subprocess.run(
+            [
+                "git",
+                "-c",
+                "user.name=Runner Test",
+                "-c",
+                "user.email=runner@example.invalid",
+                "commit",
+                "-q",
+                "-m",
+                "base",
+            ],
+            cwd=status_repo,
+            check=True,
+        )
+        result_file = status_repo / "results" / "verified" / "output.json"
+        result_file.parent.mkdir(parents=True)
+        result_file.write_text("{}\n", encoding="utf-8")
+        source_file.write_text("changed\n", encoding="utf-8")
+        status = git_source_status(status_repo)
+        status_output = status.get("output", "")
+        if status.get("status") != "available" or "source.txt" not in status_output:
+            raise AssertionError("source changes must mark the worktree as dirty")
+        if "results/verified/" in status_output:
+            raise AssertionError("generated results must not mark source as dirty")
+
+    status = git_source_status(repo_root)
+    if status.get("status") != "available":
+        raise AssertionError("source worktree status should be available")
+    if "results/verified/" in status.get("output", ""):
+        raise AssertionError("generated verified results must not mark source as dirty")
 
     print("Benchmark runner tests passed")
     return 0

@@ -103,9 +103,64 @@ def aggregate_campaign(campaign_dir: Path) -> dict[str, Any]:
         rows.append(row)
 
     with (summary_dir / "summary.csv").open("w", newline="", encoding="utf-8") as stream:
-        writer = csv.DictWriter(stream, fieldnames=fieldnames)
+        writer = csv.DictWriter(stream, fieldnames=fieldnames, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
+
+    baselines = {
+        (row["dataset_id"], row["solver"], row["block_size"]): row
+        for row in rows
+        if row["backend"] == "sequential"
+    }
+    speedup_fields = [
+        "dataset_id",
+        "solver",
+        "backend",
+        "threads",
+        "block_size",
+        "valid_runs",
+        "sequential_solve_ms_median",
+        "parallel_solve_ms_median",
+        "solve_speedup",
+        "sequential_total_ms_median",
+        "parallel_total_ms_median",
+        "total_speedup",
+    ]
+    speedup_rows: list[dict[str, Any]] = []
+    for row in rows:
+        if row["backend"] == "sequential":
+            continue
+        key = (row["dataset_id"], row["solver"], row["block_size"])
+        baseline = baselines.get(key)
+        if baseline is None:
+            continue
+        speedup_rows.append(
+            {
+                "dataset_id": row["dataset_id"],
+                "solver": row["solver"],
+                "backend": row["backend"],
+                "threads": row["threads"],
+                "block_size": row["block_size"],
+                "valid_runs": min(row["valid_runs"], baseline["valid_runs"]),
+                "sequential_solve_ms_median": baseline["solve_ms_median"],
+                "parallel_solve_ms_median": row["solve_ms_median"],
+                "solve_speedup": baseline["solve_ms_median"]
+                / row["solve_ms_median"],
+                "sequential_total_ms_median": baseline["total_ms_median"],
+                "parallel_total_ms_median": row["total_ms_median"],
+                "total_speedup": baseline["total_ms_median"]
+                / row["total_ms_median"],
+            }
+        )
+    speedup_rows.sort(
+        key=lambda row: (row["solver"], row["dataset_id"], row["threads"])
+    )
+    with (summary_dir / "speedup.csv").open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.DictWriter(
+            stream, fieldnames=speedup_fields, lineterminator="\n"
+        )
+        writer.writeheader()
+        writer.writerows(speedup_rows)
 
     status_counts: dict[str, int] = defaultdict(int)
     for record in measurements:
@@ -120,6 +175,7 @@ def aggregate_campaign(campaign_dir: Path) -> dict[str, Any]:
         "runner_status_counts": dict(sorted(status_counts.items())),
         "configs_with_valid_measurements": len(grouped),
         "summary_rows": len(rows),
+        "speedup_rows": len(speedup_rows),
     }
     (summary_dir / "validation_report.json").write_text(
         json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8"

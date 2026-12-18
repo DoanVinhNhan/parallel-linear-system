@@ -206,7 +206,19 @@ Nhật ký ghi nhận các lượt trao đổi về chọn đề tài và lập 
 - **Phần đã sử dụng** — Mã trong `include/pls/`, `src/`, `apps/solve/`, `tests/`; `CMakeLists.txt`, `CMakePresets.json`, các module CMake, `scripts/tests/cpu_smoke.sh`; runner và schema trong `benchmarks/`; các cấu hình trong `configs/benchmark/`; README, kế hoạch Markdown/LaTeX/PDF và metadata `lightning-cpu-implementation-20261218.json`.
 - **Chỉnh sửa của nhóm** — Người dùng xác nhận không chạy trên local và yêu cầu thực hiện phần CPU trên Lightning AI trước. Phạm vi backend CPU gồm bản tuần tự và OpenMP; MPI không thực hiện, CUDA để giai đoạn sau.
 - **Kiểm chứng** — Trên Lightning AI: `cpu-sequential-release`, `cpu-openmp-release` và `cpu-openmp-sanitize` đều build thành công và đạt 2/2 CTest; không có phát hiện ASan/UBSan. Smoke test đạt 6/6 ca. Runner validation ghi 6 warm-up và 6 lượt đo, đạt 6/6, resume không ghi trùng; kiểm thử runner giữ log tiến trình lỗi. Tuning `n=1024` đạt 60/60 lượt đo và chọn Jacobi 4 luồng, CG 2 luồng, Cholesky 4 luồng/block 64 cho scaling. Pilot `n=4096,9604` đạt 12/12; hai ca Cholesky `n=9604` tuần tự/OpenMP lần lượt khoảng 592,136 s và 231,074 s. Tuning và pilot là kết quả scratch từ worktree chưa commit, không phải benchmark chính thức. LaTeX biên dịch thành công thành PDF 6 trang. Chạy `git diff --check`, kiểm tra cú pháp Python/JSON; không build hoặc chạy thuật toán trên local.
-- **Commit/issue liên quan** — lastest commit - implement and validate CPU backends
+- **Commit/issue liên quan** — `257eb99` (implement and validate CPU backends).
+
+## 17. Chạy và hoàn tất benchmark CPU chính thức trên Lightning AI
+
+- **Thời gian** — 18/12/2026.
+- **Người sử dụng** — Đoàn Vĩnh Nhân.
+- **Công cụ/mô hình** — Codex.
+- **Mục đích** — Hoàn tất khâu CPU sau khi mã tuần tự và OpenMP đã được commit: chạy benchmark từ nguồn sạch, lưu toàn bộ bằng chứng vào repo, tổng hợp speedup và khắc phục vấn đề phát hiện độ sạch của worktree khi runner tự tạo thư mục kết quả.
+- **Prompt chính hoặc bản tóm tắt** — Người dùng yêu cầu tiếp tục làm toàn bộ phần CPU trên Lightning AI, không chạy thuật toán trên local. Chiến dịch phải dùng ba kích thước, năm lượt đo mỗi cấu hình, cùng dữ liệu và tiêu chuẩn đúng cho bản tuần tự/OpenMP; sau khi chạy cần đưa kết quả về repo, trình bày rõ và commit, push.
+- **Kết quả** — Tạo worktree Lightning riêng ở commit sạch `257eb9943fa72a9c0273888168215568ce8664ad`, build và kiểm thử lại hai preset Release, rồi chạy `cpu-lightning-main-v1`. Chiến dịch hoàn tất 18 cấu hình, 18 lượt làm nóng và 90/90 lượt đo hợp lệ. Đưa toàn bộ `raw.jsonl`, 216 log, metadata và bảng tổng hợp vào `results/verified/lightning-cpu/`. Bổ sung `summary/speedup.csv`, tài liệu `human-doc/cpu_benchmark.md`, liên kết từ README và trạng thái benchmark chính thức vào metadata môi trường. Sửa runner để bỏ riêng `results/` khỏi phép kiểm tra độ sạch nguồn; các thay đổi khác vẫn làm kết quả `verified` bị từ chối.
+- **Phần đã sử dụng** — Kết quả chính thức trong `results/verified/lightning-cpu/lightning-cpu-free/257eb9943fa72a9c0273888168215568ce8664ad/cpu-lightning-main-v1/`; `human-doc/cpu_benchmark.md`; `benchmarks/runner/aggregate.py`, `capture_environment.py`, `run.py`; kiểm thử runner; README; metadata Lightning và lịch sử ngày 18/12/2026.
+- **Chỉnh sửa của nhóm** — Người dùng chốt phạm vi thực thi là tuần tự, OpenMP và CUDA, nhưng yêu cầu hoàn thành CPU trên Lightning AI trước; local không được dùng để build hoặc chạy thuật toán. Kaggle không dùng vì hết quota. CUDA tiếp tục để giai đoạn sau.
+- **Kiểm chứng** — Trên Lightning AI, worktree sạch ở commit `257eb99` build thành công và đạt 2/2 CTest cho `cpu-sequential-release` và `cpu-openmp-release`. Chiến dịch chính đạt 90/90 lượt đo, 108 `run_id` duy nhất, 18 dòng tổng hợp và 9 cặp speedup. Phần dư tương đối lớn nhất khoảng `9,243e-11`, sai số nghiệm tương đối lớn nhất khoảng `1,747e-10`. Studio tự dừng một lần; chạy tiếp bằng `--resume` hoàn tất không ghi trùng. SHA-256 của `raw.jsonl` là `635b507a33c9b7a1a8aaf3d05515da9030b6e55bdfe419ff4e49155305846454`. Trên local chỉ kiểm tra cú pháp Python/JSON, tổng hợp bản ghi đã tải về, biên dịch tài liệu và kiểm tra diff; không build hoặc chạy thuật toán. lastest commit - finalize CPU benchmark
 
 
 ## 15. Thiết kế PCAM cho tích vô hướng và tiêu chuẩn kiểm chứng dùng chung
@@ -219,7 +231,7 @@ Nhật ký ghi nhận các lượt trao đổi về chọn đề tài và lập 
 - **Phần đã sử dụng** — Tham khảo các phân tích và đề xuất phù hợp để hoàn thiện tài liệu `human-doc/dot_product_pcam.md` và `human-doc/correctness_spec.md`.
 - **Chỉnh sửa của nhóm** — Chủ động lựa chọn tài liệu tham khảo, xác định phạm vi nghiên cứu, đối chiếu với các tài liệu PCAM đã được nhóm rà soát và chỉnh sửa nội dung trước khi đưa vào repository. Yêu cầu tách biệt phương pháp luận PCAM với triển khai CUDA, thống nhất ký hiệu toán học, cấu trúc tài liệu và cách diễn đạt.
 - **Kiểm chứng** — Tham khảo kết quả kiểm tra 91 trường hợp mô phỏng tuần tự cấu trúc reduction do AI hỗ trợ thực hiện. Các kết quả này phục vụ kiểm tra logic thiết kế, không thay thế việc kiểm thử chương trình song song thực tế. Các ngưỡng sai số và phương án triển khai cần được nhóm tiếp tục kiểm chứng.
-- **Commit/issue liên quan** — `lastest commit - prepare enviroment`.
+- **Commit/issue liên quan** — `a13864c` (Add correctness specification and dot product PCAM design); nhật ký và kết quả kiểm tra được bổ sung trong `bac0d1d` (Update AI usage and history for A1 design and design_logic_check for 3 algorithm).
 
 
 

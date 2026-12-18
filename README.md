@@ -66,4 +66,11 @@ python3 benchmarks/runner/run.py \
 Kết quả chính thức chỉ được tạo khi worktree sạch. Dùng `--resume` để tiếp tục
 đúng chiến dịch cũ; runner bỏ qua các `run_id` đã có và không ghi đè kết quả.
 Kết quả thử nằm trong `results/scratch/`, còn kết quả từ commit sạch nằm trong
-`results/verified/`.
+`results/verified/`. Hai thư mục kết quả không được tính là thay đổi mã nguồn khi
+runner kiểm tra worktree; các thay đổi ở mọi đường dẫn khác vẫn làm chiến dịch
+`verified` bị từ chối. Sau khi chạy, `summary/summary.csv` chứa thống kê từng cấu
+hình và `summary/speedup.csv` ghép mỗi cấu hình song song với bản tuần tự tương
+ứng để tính speedup từ trung vị.
+
+Kết quả CPU chính thức trên Lightning AI được trình bày trong
+[`human-doc/cpu_benchmark.md`](human-doc/cpu_benchmark.md).

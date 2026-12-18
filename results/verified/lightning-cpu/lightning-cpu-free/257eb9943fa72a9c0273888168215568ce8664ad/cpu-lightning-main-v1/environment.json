@@ -1,0 +1,80 @@
+{
+  "build": {
+    "binaries": {
+      "openmp": {
+        "bytes": 110744,
+        "path": "/teamspace/studios/this_studio/parallel-linear-system-official-257eb99/build/cpu-openmp-release/apps/pls_solve",
+        "sha256": "8efbe8695015de17507876a1a70bfe703e20c20a8725b0635a29571f59a17e1c"
+      },
+      "sequential": {
+        "bytes": 87560,
+        "path": "/teamspace/studios/this_studio/parallel-linear-system-official-257eb99/build/cpu-sequential-release/apps/pls_solve",
+        "sha256": "dac8377eab3d06ec58d06a7f2c8d454ad475ca1f6fd34352bd89f78657d3969f"
+      }
+    },
+    "presets": [
+      "cpu-sequential-release",
+      "cpu-openmp-release"
+    ]
+  },
+  "captured_at_utc": "2026-12-18T09:20:36Z",
+  "environment_id": "lightning-cpu-free",
+  "git": {
+    "branch": "",
+    "commit": "257eb9943fa72a9c0273888168215568ce8664ad",
+    "dirty": true,
+    "status_entry_count": 1
+  },
+  "host": {
+    "logical_cpus": 4,
+    "machine": "x86_64",
+    "python": "3.12.3",
+    "release": "6.8.0-1071-gcp",
+    "system": "Linux"
+  },
+  "privacy": {
+    "environment_allowlist": [
+      "OMP_NUM_THREADS",
+      "OMP_DYNAMIC",
+      "OMP_PROC_BIND",
+      "OMP_PLACES",
+      "OPENBLAS_NUM_THREADS",
+      "MKL_NUM_THREADS",
+      "NUMEXPR_NUM_THREADS"
+    ],
+    "excluded": [
+      "account identifiers",
+      "access tokens",
+      "SSH key material",
+      "unlisted environment variables"
+    ]
+  },
+  "provider": "lightning-cpu",
+  "schema_version": 1,
+  "thread_environment": {
+    "MKL_NUM_THREADS": null,
+    "NUMEXPR_NUM_THREADS": null,
+    "OMP_DYNAMIC": null,
+    "OMP_NUM_THREADS": null,
+    "OMP_PLACES": null,
+    "OMP_PROC_BIND": null,
+    "OPENBLAS_NUM_THREADS": null
+  },
+  "toolchain": {
+    "cmake": {
+      "exit_code": 0,
+      "output": "cmake version 3.28.3",
+      "status": "available"
+    },
+    "cxx": {
+      "exit_code": 0,
+      "output": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+      "status": "available"
+    },
+    "ninja": {
+      "exit_code": 0,
+      "output": "1.11.1",
+      "status": "available"
+    }
+  }
+}
