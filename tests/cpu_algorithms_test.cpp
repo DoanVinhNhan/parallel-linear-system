@@ -178,6 +178,20 @@ void test_solver_edge_cases() {
   expect(zero_cg.status == pls::SolveStatus::success &&
              zero_cg.iterations == 0,
          "CG should accept an exact initial guess without iterations");
+#ifdef PLS_HAS_OPENMP
+  const pls::SolveResult zero_jacobi_openmp =
+      pls::jacobi::solve_openmp(zero_problem, config);
+  expect(zero_jacobi_openmp.status == pls::SolveStatus::success &&
+             zero_jacobi_openmp.residual_l2 == 0.0 &&
+             !zero_jacobi_openmp.relative_residual_l2.has_value(),
+         "OpenMP Jacobi should use the absolute residual for a zero "
+         "right-hand side");
+  const pls::SolveResult zero_cg_openmp =
+      pls::cg::solve_openmp(zero_problem, config);
+  expect(zero_cg_openmp.status == pls::SolveStatus::success &&
+             zero_cg_openmp.iterations == 0,
+         "OpenMP CG should accept an exact initial guess without iterations");
+#endif
 
   pls::DenseMatrix divergent_matrix(
       2, pls::Vector{1.0, 2.0, 2.0, 1.0});
@@ -191,6 +205,13 @@ void test_solver_edge_cases() {
   expect(max_iterations.status == pls::SolveStatus::max_iterations &&
              max_iterations.iterations == config.max_iterations,
          "Jacobi should preserve an expected non-convergence result");
+#ifdef PLS_HAS_OPENMP
+  const pls::SolveResult max_iterations_openmp =
+      pls::jacobi::solve_openmp(divergent, config);
+  expect(max_iterations_openmp.status == pls::SolveStatus::max_iterations &&
+             max_iterations_openmp.iterations == config.max_iterations,
+         "OpenMP Jacobi should preserve an expected non-convergence result");
+#endif
 
   pls::DenseMatrix indefinite_matrix(
       2, pls::Vector{1.0, 0.0, 0.0, -1.0});
@@ -289,14 +310,19 @@ int main() {
 
 #ifdef PLS_HAS_OPENMP
   omp_set_dynamic(0);
-  omp_set_num_threads(2);
-  expect_near(pls::dot_product::openmp(left, right), 12.0, 1.0e-14,
-              "OpenMP dot product");
-  expect_solution(pls::jacobi::solve_openmp(problem, iterative),
-                  "OpenMP Jacobi");
-  expect_solution(pls::cg::solve_openmp(problem, iterative), "OpenMP CG");
-  expect_solution(pls::cholesky::solve_openmp(problem, direct),
-                  "OpenMP blocked Cholesky");
+  for (const int thread_count : {1, 2, 4}) {
+    omp_set_num_threads(thread_count);
+    const std::string suffix =
+        " with " + std::to_string(thread_count) + " thread(s)";
+    expect_near(pls::dot_product::openmp(left, right), 12.0, 1.0e-14,
+                "OpenMP dot product" + suffix);
+    expect_solution(pls::jacobi::solve_openmp(problem, iterative),
+                    "OpenMP Jacobi" + suffix);
+    expect_solution(pls::cg::solve_openmp(problem, iterative),
+                    "OpenMP CG" + suffix);
+    expect_solution(pls::cholesky::solve_openmp(problem, direct),
+                    "OpenMP blocked Cholesky" + suffix);
+  }
 #endif
 
   test_binary_io();

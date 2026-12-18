@@ -48,7 +48,6 @@ SolveResult solve_sequential(const LinearProblem& problem,
     }
   }
 
-  detail::clear_upper_triangle(factor);
   result.x = detail::triangular_solve(factor, problem.b);
   result.solve_ms = detail::milliseconds_since(start);
   result.iterations = 1;

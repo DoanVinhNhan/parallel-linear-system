@@ -11,10 +11,21 @@ option(PLS_ENABLE_OPENMP "Build the OpenMP CPU backend" ON)
 option(PLS_ENABLE_CUDA "Build the CUDA backend" OFF)
 option(PLS_ENABLE_WARNINGS "Enable strict compiler warnings" ON)
 option(PLS_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
+option(PLS_ENABLE_NATIVE_OPTIMIZATIONS
+       "Optimize CPU code for the machine performing the build" OFF)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+
+if(PLS_ENABLE_NATIVE_OPTIMIZATIONS)
+  if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    add_compile_options($<$<COMPILE_LANGUAGE:CXX>:-march=native>)
+  else()
+    message(FATAL_ERROR
+            "PLS_ENABLE_NATIVE_OPTIMIZATIONS currently supports GNU and Clang")
+  endif()
+endif()
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules")
 include(CompilerWarnings)

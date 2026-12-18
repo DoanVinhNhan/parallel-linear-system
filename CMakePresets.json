@@ -31,6 +31,26 @@
       }
     },
     {
+      "name": "cpu-sequential-native-release",
+      "displayName": "CPU sequential native Release",
+      "inherits": "cpu-sequential-release",
+      "binaryDir": "${sourceDir}/build/cpu-sequential-native-release",
+      "cacheVariables": {
+        "CMAKE_INTERPROCEDURAL_OPTIMIZATION": "ON",
+        "PLS_ENABLE_NATIVE_OPTIMIZATIONS": "ON"
+      }
+    },
+    {
+      "name": "cpu-openmp-native-release",
+      "displayName": "CPU OpenMP native Release",
+      "inherits": "cpu-openmp-release",
+      "binaryDir": "${sourceDir}/build/cpu-openmp-native-release",
+      "cacheVariables": {
+        "CMAKE_INTERPROCEDURAL_OPTIMIZATION": "ON",
+        "PLS_ENABLE_NATIVE_OPTIMIZATIONS": "ON"
+      }
+    },
+    {
       "name": "cpu-openmp-debug",
       "displayName": "CPU OpenMP Debug",
       "generator": "Ninja",
@@ -66,6 +86,14 @@
       "configurePreset": "cpu-openmp-release"
     },
     {
+      "name": "cpu-sequential-native-release",
+      "configurePreset": "cpu-sequential-native-release"
+    },
+    {
+      "name": "cpu-openmp-native-release",
+      "configurePreset": "cpu-openmp-native-release"
+    },
+    {
       "name": "cpu-openmp-debug",
       "configurePreset": "cpu-openmp-debug"
     },
@@ -85,6 +113,20 @@
     {
       "name": "cpu-openmp-release",
       "configurePreset": "cpu-openmp-release",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "cpu-sequential-native-release",
+      "configurePreset": "cpu-sequential-native-release",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "cpu-openmp-native-release",
+      "configurePreset": "cpu-openmp-native-release",
       "output": {
         "outputOnFailure": true
       }

@@ -24,7 +24,7 @@ double dot(const Vector& left, const Vector& right) {
   require_same_size(left, right);
   double result = 0.0;
   const std::int64_t count = loop_size(left.size());
-#pragma omp parallel for reduction(+ : result) schedule(static)
+#pragma omp parallel for simd reduction(+ : result) schedule(static)
   for (std::int64_t index = 0; index < count; ++index) {
     const std::size_t position = static_cast<std::size_t>(index);
     result += left[position] * right[position];
@@ -34,24 +34,33 @@ double dot(const Vector& left, const Vector& right) {
 
 double l2_norm(const Vector& vector) { return std::sqrt(dot(vector, vector)); }
 
-Vector matvec(const DenseMatrix& matrix, const Vector& vector) {
-  if (matrix.n() != vector.size()) {
+void matvec_into(const DenseMatrix& matrix, const Vector& vector,
+                 Vector& result) {
+  if (matrix.n() != vector.size() || matrix.n() != result.size()) {
     throw std::invalid_argument("matrix and vector sizes do not match");
   }
   const std::size_t n = matrix.n();
-  Vector result(n, 0.0);
   const Vector& values = matrix.values();
+  const double* const matrix_data = values.data();
+  const double* const vector_data = vector.data();
+  double* const result_data = result.data();
   const std::int64_t rows = loop_size(n);
 #pragma omp parallel for schedule(static)
   for (std::int64_t row_index = 0; row_index < rows; ++row_index) {
     const std::size_t row = static_cast<std::size_t>(row_index);
     const std::size_t offset = row * n;
     double sum = 0.0;
+#pragma omp simd reduction(+ : sum)
     for (std::size_t column = 0; column < n; ++column) {
-      sum += values[offset + column] * vector[column];
+      sum += matrix_data[offset + column] * vector_data[column];
     }
-    result[row] = sum;
+    result_data[row] = sum;
   }
+}
+
+Vector matvec(const DenseMatrix& matrix, const Vector& vector) {
+  Vector result(matrix.n(), 0.0);
+  matvec_into(matrix, vector, result);
   return result;
 }
 
@@ -64,7 +73,7 @@ metrics::ResidualMetrics residual(const DenseMatrix& matrix, const Vector& rhs,
   double residual_squared = 0.0;
   double rhs_squared = 0.0;
   const std::int64_t count = loop_size(rhs.size());
-#pragma omp parallel for reduction(+ : residual_squared, rhs_squared) schedule(static)
+#pragma omp parallel for simd reduction(+ : residual_squared, rhs_squared) schedule(static)
   for (std::int64_t index = 0; index < count; ++index) {
     const std::size_t position = static_cast<std::size_t>(index);
     const double difference = rhs[position] - product[position];

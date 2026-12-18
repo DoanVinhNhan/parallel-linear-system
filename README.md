@@ -26,6 +26,11 @@ cmake --build --preset cpu-openmp-sanitize
 ctest --preset cpu-openmp-sanitize
 ```
 
+Hai preset `cpu-sequential-native-release` và `cpu-openmp-native-release`
+bật tối ưu theo CPU đang build cùng tối ưu liên thủ tục. Chỉ dùng chúng để
+đối chiếu hiệu năng khi cả hai backend được build bằng cặp preset native trên
+cùng máy.
+
 Sau khi hai bản Release đã build, chạy smoke test trên dữ liệu chuẩn hóa:
 
 ```bash
@@ -74,3 +79,13 @@ hình và `summary/speedup.csv` ghép mỗi cấu hình song song với bản tu
 
 Kết quả CPU chính thức trên Lightning AI được trình bày trong
 [`human-doc/cpu_benchmark.md`](human-doc/cpu_benchmark.md).
+
+## Thiết kế và tối ưu OpenMP
+
+Quá trình từ bản OpenMP ban đầu đến cấu trúc hiện tại, điều kiện song song
+đúng và các giới hạn còn lại được ghi riêng cho từng thuật toán:
+
+- [`human-doc/openmp-dot-product.md`](human-doc/openmp-dot-product.md)
+- [`human-doc/openmp-jacobi.md`](human-doc/openmp-jacobi.md)
+- [`human-doc/openmp-cg.md`](human-doc/openmp-cg.md)
+- [`human-doc/openmp-cholesky.md`](human-doc/openmp-cholesky.md)
