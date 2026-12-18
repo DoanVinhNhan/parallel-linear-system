@@ -1,0 +1,6 @@
+add_subdirectory(core)
+add_subdirectory(common)
+add_subdirectory(dot_product)
+add_subdirectory(jacobi)
+add_subdirectory(cg)
+add_subdirectory(cholesky)

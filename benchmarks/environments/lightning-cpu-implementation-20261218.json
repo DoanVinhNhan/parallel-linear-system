@@ -1,0 +1,226 @@
+{
+  "schema_version": 1,
+  "environment_id": "lightning-cpu-implementation-20261218",
+  "captured_at_utc": "2026-12-18T08:31:56Z",
+  "updated_at_utc": "2026-12-18T09:15:12Z",
+  "capture_status": "complete",
+  "evidence_level": "measured",
+  "provider": "lightning-ai",
+  "platform": "Studio",
+  "baseline_environment": "lightning-cpu-free-20261210",
+  "studio": {
+    "name": "parallel-linear-system",
+    "teamspace": "general",
+    "machine_class": "Default CPU",
+    "billing_state": "free",
+    "gpu_enabled": false
+  },
+  "machine": {
+    "architecture": "x86_64",
+    "cpu_model": "AMD EPYC 7B13",
+    "logical_cpus": 4,
+    "memory_total_gib": 15,
+    "gpu": null
+  },
+  "toolchain": {
+    "cxx_compiler": {
+      "name": "G++",
+      "version": "13.3.0"
+    },
+    "cmake": {
+      "version": "3.28.3"
+    },
+    "ninja": {
+      "version": "1.11.1",
+      "installation": "ninja-build 1.11.1-2 installed from the Ubuntu package repository during CPU environment setup"
+    },
+    "openmp": {
+      "version": "4.5",
+      "detection": "CMake find_package(OpenMP REQUIRED COMPONENTS CXX)"
+    },
+    "sanitizers": [
+      "AddressSanitizer",
+      "UndefinedBehaviorSanitizer"
+    ]
+  },
+  "repository": {
+    "path": "/teamspace/studios/this_studio/parallel-linear-system",
+    "base_commit": "262a8ecee5edc9c7cb5b0f71e4111b12345fdea9",
+    "branch": "main",
+    "source_state": "uncommitted CPU implementation synchronized from the shared workspace",
+    "worktree_clean": false,
+    "cuda_enabled": false
+  },
+  "builds": [
+    {
+      "preset": "cpu-sequential-release",
+      "build_type": "Release",
+      "openmp": false,
+      "generator": "Ninja",
+      "configure": "passed",
+      "build": "passed",
+      "ctest": "2/2 passed"
+    },
+    {
+      "preset": "cpu-openmp-release",
+      "build_type": "Release",
+      "openmp": true,
+      "generator": "Ninja",
+      "configure": "passed",
+      "build": "passed",
+      "ctest": "2/2 passed"
+    },
+    {
+      "preset": "cpu-openmp-sanitize",
+      "build_type": "Debug",
+      "openmp": true,
+      "generator": "Ninja",
+      "configure": "passed",
+      "build": "passed",
+      "ctest": "2/2 passed",
+      "sanitizer_findings": 0
+    }
+  ],
+  "unit_test_coverage": [
+    "dot product sequential and OpenMP",
+    "Jacobi sequential and OpenMP",
+    "CG sequential and OpenMP",
+    "Blocked Cholesky sequential and OpenMP",
+    "blocked Cholesky remainder tile",
+    "binary FP64 input and wrong-size rejection",
+    "Jacobi zero-diagonal rejection",
+    "Cholesky non-SPD rejection",
+    "stable validation_failed status serialization"
+  ],
+  "benchmark_runner_validation": {
+    "status": "passed",
+    "campaign": "cpu-lightning-validation-20261218",
+    "result_class": "scratch",
+    "warmup_records": 6,
+    "measurement_records": 6,
+    "passed_measurements": 6,
+    "resume_without_duplicates": "verified",
+    "failure_log_preservation": "covered by CTest benchmark_runner"
+  },
+  "tuning_and_scaling_pilot": {
+    "benchmark": false,
+    "reason": "The source worktree was not committed and each tuning case had only three measurements; scaling cases had one measurement.",
+    "tuning_1024": {
+      "measurement_records": 60,
+      "passed_measurements": 60,
+      "selected_openmp_threads": {
+        "jacobi": 4,
+        "cg": 2,
+        "cholesky": 4
+      },
+      "selected_cholesky_block_size": 64
+    },
+    "scaling_pilot": {
+      "measurement_records": 12,
+      "passed_measurements": 12,
+      "largest_case_solve_ms": {
+        "cholesky_sequential_n9604": 592136.00932,
+        "cholesky_openmp_n9604": 231073.916625
+      },
+      "estimated_main_campaign_minutes": "90-100"
+    }
+  },
+  "smoke_test": {
+    "script": "scripts/tests/cpu_smoke.sh",
+    "status": "6/6 passed",
+    "run_count_per_case": 1,
+    "benchmark": false,
+    "dataset": {
+      "id": "ss-norris-fv1-principal-1024",
+      "n": 1024,
+      "matrix_sha256": "40095f9a9d03362c9081159a7cea807bbaec32db68c381fcb352860f9df180f0",
+      "dtype": "float64",
+      "storage": "dense row-major"
+    },
+    "configuration": {
+      "relative_tolerance": 1e-10,
+      "max_iterations": 10000,
+      "check_every": 10,
+      "block_size": 64,
+      "openmp_threads": 4
+    },
+    "cases": [
+      {
+        "solver": "jacobi",
+        "backend": "sequential",
+        "status": "success",
+        "iterations": 130,
+        "relative_residual_l2": 2.3215407184896525e-11,
+        "relative_solution_error_l2": 4.3770743369317206e-11
+      },
+      {
+        "solver": "jacobi",
+        "backend": "openmp",
+        "threads": 4,
+        "status": "success",
+        "iterations": 130,
+        "relative_residual_l2": 2.3215407184896525e-11,
+        "relative_solution_error_l2": 4.3770743369317206e-11
+      },
+      {
+        "solver": "cg",
+        "backend": "sequential",
+        "status": "success",
+        "iterations": 31,
+        "relative_residual_l2": 5.1295314488921757e-11,
+        "relative_solution_error_l2": 4.2615348507176733e-11
+      },
+      {
+        "solver": "cg",
+        "backend": "openmp",
+        "threads": 4,
+        "status": "success",
+        "iterations": 31,
+        "relative_residual_l2": 5.129532711160497e-11,
+        "relative_solution_error_l2": 4.2615332442002006e-11
+      },
+      {
+        "solver": "cholesky",
+        "backend": "sequential",
+        "status": "success",
+        "iterations": 1,
+        "relative_residual_l2": 1.1089165567515671e-15,
+        "relative_solution_error_l2": 6.3909058767540657e-16
+      },
+      {
+        "solver": "cholesky",
+        "backend": "openmp",
+        "threads": 4,
+        "status": "success",
+        "iterations": 1,
+        "relative_residual_l2": 1.1089165567515671e-15,
+        "relative_solution_error_l2": 6.3909058767540657e-16
+      }
+    ]
+  },
+  "readiness": {
+    "cpu_sequential_build": "verified",
+    "cpu_openmp_build": "verified",
+    "cpu_unit_tests": "verified",
+    "cpu_real_data_smoke_test": "verified",
+    "cpu_runner": "verified",
+    "cpu_tuning": "scratch_complete",
+    "cpu_scaling_pilot": "scratch_complete",
+    "cpu_benchmark": "not_run_from_clean_commit",
+    "cuda_build": "not_applicable_on_active_cpu_machine"
+  },
+  "privacy": {
+    "excluded": [
+      "user email",
+      "account identifiers",
+      "access tokens",
+      "SSH private and public key material",
+      "environment variables not explicitly allowlisted"
+    ]
+  },
+  "notes": [
+    "Smoke-test timing values are intentionally omitted because one untuned run is not a benchmark.",
+    "No CPU speedup claim is made from the smoke test.",
+    "The active Studio remained on the free CPU machine class; no GPU was enabled."
+  ]
+}

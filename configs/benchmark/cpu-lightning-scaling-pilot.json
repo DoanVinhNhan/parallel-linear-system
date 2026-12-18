@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "campaign_id": "cpu-lightning-scaling-pilot-20261218",
+  "provider": "lightning-cpu",
+  "environment_id": "lightning-cpu-free-20261218",
+  "result_class": "scratch",
+  "require_clean_worktree": false,
+  "required_commit": null,
+  "warmups": 0,
+  "repetitions": 1,
+  "dataset_manifest": "data/manifests/benchmark-suites-v1.json",
+  "binaries": {
+    "sequential": "build/cpu-sequential-release/apps/pls_solve",
+    "openmp": "build/cpu-openmp-release/apps/pls_solve"
+  },
+  "build_presets": [
+    "cpu-sequential-release",
+    "cpu-openmp-release"
+  ],
+  "solver_defaults": {
+    "jacobi": {
+      "relative_tolerance": 1e-10,
+      "max_iterations": 10000,
+      "check_every": 10
+    },
+    "cg": {
+      "relative_tolerance": 1e-10,
+      "max_iterations": 10000,
+      "check_every": 1
+    },
+    "cholesky": {
+      "relative_tolerance": 1e-10,
+      "max_iterations": 1,
+      "check_every": 1
+    }
+  },
+  "experiments": [
+    {
+      "dataset_ids": [
+        "ss-norris-fv1-principal-4096",
+        "ss-norris-fv1-original"
+      ],
+      "solvers": [
+        "jacobi"
+      ],
+      "backends": [
+        {
+          "name": "sequential",
+          "threads": [
+            1
+          ]
+        },
+        {
+          "name": "openmp",
+          "threads": [
+            4
+          ]
+        }
+      ],
+      "block_sizes": [
+        64
+      ]
+    },
+    {
+      "dataset_ids": [
+        "ss-norris-fv1-principal-4096",
+        "ss-norris-fv1-original"
+      ],
+      "solvers": [
+        "cg"
+      ],
+      "backends": [
+        {
+          "name": "sequential",
+          "threads": [
+            1
+          ]
+        },
+        {
+          "name": "openmp",
+          "threads": [
+            2
+          ]
+        }
+      ],
+      "block_sizes": [
+        64
+      ]
+    },
+    {
+      "dataset_ids": [
+        "ss-norris-fv1-principal-4096",
+        "ss-norris-fv1-original"
+      ],
+      "solvers": [
+        "cholesky"
+      ],
+      "backends": [
+        {
+          "name": "sequential",
+          "threads": [
+            1
+          ]
+        },
+        {
+          "name": "openmp",
+          "threads": [
+            4
+          ]
+        }
+      ],
+      "block_sizes": [
+        64
+      ]
+    }
+  ]
+}

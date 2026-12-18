@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "environment_id": "lightning-cpu-free-20261210",
+  "captured_at_utc": "2026-12-10T06:05:37Z",
+  "capture_status": "complete",
+  "evidence_level": "measured",
+  "provider": "lightning-ai",
+  "platform": "Studio",
+  "studio": {
+    "name": "parallel-linear-system",
+    "teamspace": "general",
+    "machine_class": "Default CPU",
+    "billing_state_at_capture": "free",
+    "gpu_enabled": false
+  },
+  "machine": {
+    "architecture": "x86_64",
+    "virtualization": "KVM",
+    "cpu_model": "AMD EPYC 7B13",
+    "logical_cpus": 4,
+    "cores_visible": 2,
+    "threads_per_core": 2,
+    "sockets": 1,
+    "memory_total_gib": 15,
+    "memory_available_gib_at_capture": 12,
+    "swap_total_gib": 9,
+    "gpu": null
+  },
+  "operating_system": {
+    "name": "Ubuntu",
+    "version": "24.04.5 LTS",
+    "codename": "noble",
+    "kernel": "6.8.0-1071-gcp"
+  },
+  "storage": {
+    "filesystem": "lightning",
+    "mount": "/teamspace/studios/this_studio",
+    "size_gib": 369,
+    "used_gib": 15,
+    "available_gib": 335,
+    "capacity_percent": 5
+  },
+  "toolchain": {
+    "c_compiler": {
+      "name": "GCC",
+      "version": "13.3.0",
+      "status": "available"
+    },
+    "cxx_compiler": {
+      "name": "G++",
+      "version": "13.3.0",
+      "status": "available"
+    },
+    "clang": {
+      "version": null,
+      "status": "unavailable",
+      "reason": "command not found"
+    },
+    "cmake": {
+      "version": "3.28.3",
+      "status": "available"
+    },
+    "ninja": {
+      "version": null,
+      "status": "unavailable",
+      "reason": "command not found"
+    },
+    "make": {
+      "version": "4.3",
+      "status": "available"
+    },
+    "python": {
+      "version": "3.14.7",
+      "status": "available"
+    },
+    "git": {
+      "version": "2.56.0",
+      "status": "available"
+    },
+    "glibc": {
+      "version": "2.39",
+      "status": "available"
+    },
+    "cuda": {
+      "nvcc": "unavailable",
+      "nvidia_smi": "unavailable",
+      "reason": "The active Studio uses the free CPU machine class and has no NVIDIA GPU attached."
+    }
+  },
+  "thread_limits": {
+    "OMP_NUM_THREADS": null,
+    "OPENBLAS_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null,
+    "NUMEXPR_NUM_THREADS": null,
+    "note": "Set applicable variables to 1 before collecting the single-thread CPU benchmark."
+  },
+  "repository": {
+    "path": "/teamspace/studios/this_studio/parallel-linear-system",
+    "commit": "262a8ecee5edc9c7cb5b0f71e4111b12345fdea9",
+    "branch": "main",
+    "upstream": "origin/main",
+    "worktree_clean_at_capture": true,
+    "root_cmake_status": "empty",
+    "build_attempted": false,
+    "build_not_attempted_reason": "The root CMakeLists.txt is empty and does not define buildable targets."
+  },
+  "verification": {
+    "ssh_connection": "passed",
+    "ssh_host": "ssh.lightning.ai",
+    "ssh_host_key_algorithm": "ED25519",
+    "ssh_host_key_fingerprint": "SHA256:flOIJqqz+z9SKX+iMZDvdZmK2ILZ5/wiCqjy57OZQq4",
+    "cxx17_smoke_compile": "passed",
+    "cxx17_smoke_run": "passed",
+    "temporary_binary_removed": true,
+    "project_configure": "not_attempted",
+    "project_build": "not_attempted"
+  },
+  "readiness": {
+    "cpu_compiler": "verified",
+    "cpu_build": "blocked",
+    "cuda_build": "unavailable_on_active_machine",
+    "benchmark": "blocked",
+    "blockers": [
+      "Ninja is not installed.",
+      "The root CMakeLists.txt does not define a build yet.",
+      "The active Studio is CPU-only, so it cannot verify the A100 CUDA path."
+    ]
+  },
+  "warnings": [
+    "OpenSSH reported that the server gave a bad signature while proving an additional ECDSA host key; the accepted and used first-contact host key was ED25519.",
+    "The Studio list API was temporarily unavailable during setup, but direct SSH by the known Studio name succeeded."
+  ],
+  "privacy": {
+    "excluded": [
+      "user email",
+      "account identifiers",
+      "access tokens",
+      "SSH private and public key material",
+      "environment variables not explicitly allowlisted"
+    ]
+  },
+  "notes": [
+    "This is an environment inventory for the active free CPU Studio, not an A100 inventory and not a benchmark result.",
+    "The Studio machine type was not changed and no Lightning credits were consumed intentionally during capture.",
+    "No project dependency was installed and no persistent Studio configuration was changed."
+  ]
+}

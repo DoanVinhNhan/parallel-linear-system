@@ -4,7 +4,7 @@
 |---|---|---|---|
 | **1. Giới thiệu** | Bài toán tích vô hướng, giải hệ tuyến tính, mục tiêu song song hóa | 1, 3, 4 | Phát biểu bài toán |
 | **2. Cơ sở và thiết kế** | Thuật toán được chọn, PCAM cho A1 và các bộ giải | 3, 5, 6 | Sơ đồ PCAM, giả thuật toán |
-| **3. Cài đặt** | Cấu trúc chương trình, CPU/GPU, phân chia dữ liệu, bộ nhớ, đồng bộ, reduction | 2, 3, 5, 7 | Sơ đồ luồng xử lý, trích đoạn code quan trọng |
+| **3. Cài đặt** | Cấu trúc chương trình, tuần tự/OpenMP/CUDA, phân chia dữ liệu, bộ nhớ, đồng bộ, reduction | 2, 3, 5, 7 | Sơ đồ luồng xử lý, trích đoạn code quan trọng |
 | **4. Thiết kế thực nghiệm** | Môi trường, ma trận, cấu hình, cách đo và chỉ tiêu đánh giá | 4, 8, 9 | Bảng cấu hình |
 | **5. Kết quả và phân tích** | Thời gian, speedup, efficiency, hội tụ, sai số, chi phí đồng bộ và bộ nhớ | 10, 11 | Bảng kết quả và biểu đồ |
 | **6. Kết luận** | Kết quả đạt được, giới hạn, các đánh đổi giữa phương pháp và nền tảng | 11 | Tóm tắt phát hiện |

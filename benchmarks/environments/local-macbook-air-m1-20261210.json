@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "environment_id": "local-macbook-air-m1-20261210",
+  "captured_at_utc": "2026-12-10T06:02:09Z",
+  "capture_status": "complete",
+  "evidence_level": "measured",
+  "provider": "local",
+  "intended_role": [
+    "documentation",
+    "data_preparation",
+    "cpu_development",
+    "cpu_testing"
+  ],
+  "machine": {
+    "model_name": "MacBook Air",
+    "model_identifier": "MacBookAir10,1",
+    "chip": "Apple M1",
+    "architecture": "arm64",
+    "cpu_cores_total": 8,
+    "cpu_cores_performance": 4,
+    "cpu_cores_efficiency": 4,
+    "memory_gib": 16,
+    "gpu": {
+      "model": "Apple M1 integrated GPU",
+      "cores": 7,
+      "metal_supported": true,
+      "cuda_supported": false
+    }
+  },
+  "operating_system": {
+    "name": "macOS",
+    "version": "26.6.2",
+    "build": "25G83",
+    "kernel": "Darwin 25.6.0"
+  },
+  "storage": {
+    "mount": "/System/Volumes/Data",
+    "size_gib": 228,
+    "used_gib": 181,
+    "available_gib": 2.3,
+    "capacity_percent": 99,
+    "status": "critical_low_space"
+  },
+  "toolchain": {
+    "c_compiler": {
+      "name": "Apple clang",
+      "version": "21.0.0",
+      "target": "arm64-apple-darwin25.6.0",
+      "status": "available"
+    },
+    "cxx_compiler": {
+      "name": "Apple clang++",
+      "version": "21.0.0",
+      "target": "arm64-apple-darwin25.6.0",
+      "status": "available"
+    },
+    "cmake": {
+      "version": "4.3.3",
+      "status": "available"
+    },
+    "ninja": {
+      "version": null,
+      "status": "unavailable",
+      "reason": "command not found"
+    },
+    "python": {
+      "version": "3.12.7",
+      "status": "available"
+    },
+    "git": {
+      "version": "2.51.1",
+      "status": "available"
+    },
+    "xcode_command_line_tools": {
+      "path": "/Library/Developer/CommandLineTools",
+      "sdk_version": "26.5",
+      "status": "available"
+    },
+    "cuda": {
+      "nvcc": "unavailable",
+      "nvidia_smi": "unavailable",
+      "reason": "Apple Silicon machine without an NVIDIA CUDA device"
+    }
+  },
+  "thread_limits": {
+    "OMP_NUM_THREADS": null,
+    "OPENBLAS_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null,
+    "VECLIB_MAXIMUM_THREADS": null,
+    "NUMEXPR_NUM_THREADS": null,
+    "note": "Set applicable variables to 1 before collecting the single-thread CPU benchmark."
+  },
+  "repository": {
+    "commit": "262a8ecee5edc9c7cb5b0f71e4111b12345fdea9",
+    "branch": "main",
+    "upstream": "origin/main",
+    "worktree_clean_at_capture": true,
+    "root_cmake_status": "empty",
+    "build_attempted": false,
+    "build_not_attempted_reason": "The root CMakeLists.txt and current source scaffolding do not yet define buildable targets."
+  },
+  "verification": {
+    "cxx17_smoke_compile": "passed",
+    "cxx17_smoke_run": "passed",
+    "temporary_binary_removed": true,
+    "project_configure": "not_attempted",
+    "project_build": "not_attempted"
+  },
+  "readiness": {
+    "cpu_compiler": "verified",
+    "cpu_build": "blocked",
+    "cuda_build": "not_applicable",
+    "benchmark": "blocked",
+    "blockers": [
+      "Ninja is not installed.",
+      "The root CMakeLists.txt does not define a build yet.",
+      "Only about 2.3 GiB is available on the data volume."
+    ]
+  },
+  "privacy": {
+    "excluded": [
+      "serial number",
+      "hardware UUID",
+      "provisioning identifier",
+      "account credentials",
+      "environment variables not explicitly allowlisted"
+    ]
+  },
+  "notes": [
+    "This is an environment inventory, not a benchmark result.",
+    "No dependency was installed and no system configuration was changed during capture."
+  ]
+}

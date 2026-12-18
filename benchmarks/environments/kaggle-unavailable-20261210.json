@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "environment_id": "kaggle-unavailable-20261210",
+  "captured_at_utc": "2026-12-10T06:05:37Z",
+  "capture_status": "not_checked",
+  "evidence_level": "user_reported",
+  "provider": "kaggle",
+  "reason": "quota_exceeded",
+  "hardware": null,
+  "software": null,
+  "repository": null,
+  "verification": {
+    "session_started": false,
+    "commands_run": false,
+    "benchmark_run": false
+  },
+  "next_action": "Repeat environment capture after the Kaggle accelerator quota resets and a new session can be started.",
+  "notes": [
+    "No Kaggle hardware or software property is inferred from previous sessions or generic platform documentation.",
+    "This record preserves why Kaggle was skipped in the current environment-checking phase."
+  ]
+}

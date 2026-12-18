@@ -1,0 +1,16 @@
+function(pls_configure_sanitizers)
+  if(NOT PLS_ENABLE_SANITIZERS)
+    return()
+  endif()
+
+  if(NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
+    message(FATAL_ERROR "PLS_ENABLE_SANITIZERS is only supported for Debug builds")
+  endif()
+
+  if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer)
+    add_link_options(-fsanitize=address,undefined -fno-omit-frame-pointer)
+  else()
+    message(FATAL_ERROR "Sanitizers are not configured for ${CMAKE_CXX_COMPILER_ID}")
+  endif()
+endfunction()

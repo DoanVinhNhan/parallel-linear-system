@@ -2,7 +2,7 @@
 
 ## Phạm vi đã chốt
 
-- Đây là đồ án môn Lập trình tính toán song song về giải hệ \(Ax=b\). Xây dựng Blocked Cholesky, Jacobi và Conjugate Gradient (CG), mỗi thuật toán có bản CPU tuần tự và bản GPU song song.
+- Đây là đồ án môn Lập trình tính toán song song về giải hệ \(Ax=b\). Xây dựng Blocked Cholesky, Jacobi và Conjugate Gradient (CG), mỗi thuật toán có bản CPU tuần tự, bản CPU OpenMP và bản GPU CUDA. MPI chỉ là hướng mở rộng, không thuộc phạm vi hiện tại.
 - Bộ benchmark chính dùng chung ma trận thực, đặc, lưu tường minh, đối xứng xác định dương (SPD). Nguồn dữ liệu có thể là bộ ma trận bên ngoài hoặc bộ tự sinh. Nhóm sẽ chốt nguồn và kiểm tra điều kiện hội tụ của Jacobi. Dùng cùng dữ liệu, kiểu số và phép kiểm nghiệm cuối cho mọi bộ giải.
 - Sparse, matrix-free và preconditioner là các nhánh tùy chọn. Chỉ lập kế hoạch chi tiết hoặc triển khai khi nhóm yêu cầu. Neko là ngữ cảnh để hiểu cách dùng CG và reduction trong thực tế. Phạm vi đồ án là hệ tuyến tính đại số.
 - Dùng [bản kế hoạch](../human-doc/ke-hoach.tex) làm điểm đối chiếu. Nhóm tự điền bốn mục PCAM cho từng thuật toán, chọn số lượng và danh sách chuẩn, rồi xác định tiêu chuẩn dừng. Giữ các quyết định này dưới dạng placeholder cho đến khi nhóm xác nhận.
@@ -21,6 +21,7 @@
 - **Jacobi.** Kiểm tra việc đọc nghiệm cũ, ghi nghiệm mới, đổi vùng nhớ và thứ tự kiểm tra phần dư. Đo ảnh hưởng của tần suất kiểm tra dừng và cách quản lý hai vector bằng các đối chứng riêng.
 - **CG.** Xác nhận SPD, phép nhân ma trận–vector, reduction và thứ tự cập nhật hệ số. Tính lại phần dư cuối từ dữ liệu gốc.
 - **GPU.** Rà soát race condition, deadlock, truy cập ngoài biên, thứ tự stream, lỗi số học và rò rỉ tài nguyên. Ghi công cụ kiểm tra, lệnh chạy và kết quả khi có.
+- **OpenMP.** Rà soát race condition, phạm vi vùng song song, điểm đồng bộ ngầm, lịch chia vòng lặp và số luồng thực tế. So sánh với bản tuần tự bằng cùng compiler, dữ liệu và phạm vi thời gian.
 - **Benchmark.** Giữ tối thiểu 3 kích thước và 5 lượt đo mỗi cấu hình. Dùng cùng dữ liệu, kiểu số, ngưỡng chấp nhận và phạm vi thời gian khi tính speedup. Giữ kết quả lỗi, trạng thái không hội tụ và số lượt hợp lệ. Tách lượt profiling nếu công cụ làm thay đổi thời gian.
 
 ## Nhật ký sử dụng

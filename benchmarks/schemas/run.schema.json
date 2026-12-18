@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/parallel-linear-system/run.schema.json",
+  "title": "Parallel linear-system benchmark run",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "campaign_id",
+    "config_id",
+    "run_id",
+    "phase",
+    "repetition",
+    "started_at_utc",
+    "runner_wall_ms",
+    "runner_status",
+    "exit_code",
+    "case",
+    "data",
+    "command",
+    "stdout_log",
+    "stderr_log",
+    "solver_result"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "campaign_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "config_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "phase": {
+      "enum": [
+        "warmup",
+        "measurement"
+      ]
+    },
+    "repetition": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "started_at_utc": {
+      "type": "string"
+    },
+    "runner_wall_ms": {
+      "type": "number",
+      "minimum": 0
+    },
+    "runner_status": {
+      "enum": [
+        "passed",
+        "failed"
+      ]
+    },
+    "failure_reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "exit_code": {
+      "type": "integer"
+    },
+    "case": {
+      "type": "object"
+    },
+    "data": {
+      "type": "object"
+    },
+    "command": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "stdout_log": {
+      "type": "string"
+    },
+    "stderr_log": {
+      "type": "string"
+    },
+    "solver_result": {
+      "type": [
+        "object",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": true
+}

@@ -1,1 +1,69 @@
-Parallel Computing - Linear System 
+# Parallel Computing - Linear System
+
+Đồ án giải hệ tuyến tính đặc SPD bằng Blocked Cholesky, Jacobi và
+Conjugate Gradient (CG). Hiện repo có backend CPU tuần tự và OpenMP; backend
+CUDA được giữ tắt cho đến giai đoạn triển khai GPU.
+
+## Build và kiểm thử CPU
+
+Yêu cầu: CMake 3.24+, Ninja, compiler C++17 và OpenMP cho preset OpenMP.
+
+```bash
+cmake --preset cpu-sequential-release
+cmake --build --preset cpu-sequential-release
+ctest --preset cpu-sequential-release
+
+cmake --preset cpu-openmp-release
+cmake --build --preset cpu-openmp-release
+ctest --preset cpu-openmp-release
+```
+
+Kiểm tra AddressSanitizer và UndefinedBehaviorSanitizer:
+
+```bash
+cmake --preset cpu-openmp-sanitize
+cmake --build --preset cpu-openmp-sanitize
+ctest --preset cpu-openmp-sanitize
+```
+
+Sau khi hai bản Release đã build, chạy smoke test trên dữ liệu chuẩn hóa:
+
+```bash
+scripts/tests/cpu_smoke.sh
+```
+
+Smoke test chạy ba bộ giải trên cả backend tuần tự và OpenMP, kiểm tra trạng
+thái, phần dư, sai số nghiệm và số vòng lặp. Thời gian in ra chỉ phục vụ chẩn
+đoán; đây không phải quy trình benchmark chính thức.
+
+## Benchmark CPU
+
+Runner dùng Python standard library, tự kiểm tra checksum dữ liệu, materialize
+ma trận, ghi từng lượt vào JSON Lines, giữ stdout/stderr và có thể tiếp tục sau
+khi bị ngắt.
+
+Kiểm tra end-to-end sáu cấu hình trên `n=1024`:
+
+```bash
+python3 benchmarks/runner/run.py \
+  configs/benchmark/cpu-lightning-validation.json
+```
+
+Khảo sát số luồng và block size trên `n=1024`:
+
+```bash
+python3 benchmarks/runner/run.py \
+  configs/benchmark/cpu-lightning-tuning-1024.json
+```
+
+Chiến dịch chính dùng ba kích thước, một warm-up và năm lượt đo:
+
+```bash
+python3 benchmarks/runner/run.py \
+  configs/benchmark/cpu-lightning-main.json
+```
+
+Kết quả chính thức chỉ được tạo khi worktree sạch. Dùng `--resume` để tiếp tục
+đúng chiến dịch cũ; runner bỏ qua các `run_id` đã có và không ghi đè kết quả.
+Kết quả thử nằm trong `results/scratch/`, còn kết quả từ commit sạch nằm trong
+`results/verified/`.

@@ -5,7 +5,17 @@
 Tài liệu này mô tả kế hoạch dựng phần nền tảng cho đồ án giải hệ tuyến
 tính song song. Nền tảng phải phục vụ bài tích vô hướng và ba bộ giải
 Blocked Cholesky, Jacobi, Conjugate Gradient (CG), mỗi bài có bản CPU tuần
-tự và bản CUDA.
+tự, bản CPU OpenMP và bản CUDA.
+
+### Trạng thái cập nhật ngày 18/12/2026
+
+Sau khi kế hoạch ban đầu được viết, nhóm đã chốt thêm OpenMP vào phạm vi
+chính và không thực hiện MPI. Trên Lightning AI CPU, bản tuần tự và OpenMP
+của tích vô hướng cùng ba bộ giải đã build, qua unit test, sanitizer, smoke
+test và chiến dịch tuning `n=1024`. Runner JSON Lines, cơ chế resume, log,
+schema và tổng hợp kết quả đã hoạt động. CUDA và PCAM tích vô hướng vẫn là
+các bước sau; số liệu tuning hiện chỉ là kết quả thử trong worktree chưa
+commit, không phải benchmark chính thức.
 
 Mục tiêu của giai đoạn này không phải là cài đặt thuật toán. Khi giai đoạn
 này kết thúc, kho mã chưa cần có Cholesky, Jacobi hoặc CG hoàn chỉnh nhưng
@@ -44,10 +54,10 @@ vô hướng.
 ### 2.2. Nội dung chưa thực hiện trong giai đoạn này
 
 - PCAM và mã CPU/CUDA của bài tích vô hướng.
-- Mã CPU/CUDA của Blocked Cholesky, Jacobi và CG.
+- Mã CUDA của Blocked Cholesky, Jacobi và CG.
 - Tối ưu kernel hoặc lựa chọn cấu hình tốt nhất.
 - Benchmark chính thức và kết luận hiệu năng.
-- OpenMP, MPI, sparse, matrix-free và tiền điều kiện.
+- MPI, sparse, matrix-free và tiền điều kiện.
 - Triển khai đa GPU. Hai T4 của Kaggle chưa được xem là một thiết bị duy
   nhất và không được dùng đồng thời trong bộ đo một GPU.
 
@@ -60,7 +70,8 @@ vô hướng.
 | Ngôn ngữ | C++17 và CUDA C++17 | Đủ cho cấu trúc dữ liệu, RAII và CUDA hiện dùng |
 | Hệ thống build | CMake và Ninja | Chạy được trên máy cá nhân và các dịch vụ đám mây |
 | Kiểu số chính | FP64 | Phù hợp kiểm tra nghiệm của hệ tuyến tính và dữ liệu hiện có |
-| CPU đối chứng | Một luồng | Giữ đúng phạm vi so sánh đã nêu trong kế hoạch |
+| CPU đối chứng | Bản tuần tự một luồng | Làm mốc cho cả OpenMP và CUDA |
+| CPU song song | OpenMP | Đánh giá song song bộ nhớ chung trước CUDA |
 | GPU chính | Một GPU | Tránh trộn benchmark một GPU và đa GPU |
 | Kiến trúc CUDA | `sm_75` cho T4, `sm_80` cho A100 | Sinh mã đúng cho hai GPU dự kiến sử dụng |
 | Tối ưu số học | Không dùng `--use_fast_math` | Tránh thay đổi ngữ nghĩa số của benchmark FP64 |
@@ -177,9 +188,9 @@ dịch lại chương trình.
 
 ## 6. Bố cục tệp dự kiến
 
-Cấu trúc hiện có được giữ nguyên và điền nội dung dần. Không tạo sẵn
-`openmp/` hoặc `mpi/`; nếu cần, chúng sẽ được thêm như backend ngang hàng
-với `cpu/` và `cuda/`.
+Cấu trúc hiện có được giữ nguyên và điền nội dung dần. Backend `openmp/` đã
+được thêm sau khi nhóm chốt phạm vi; không tạo `mpi/`. Các backend vẫn nằm
+ngang hàng và dùng chung giao diện thuật toán.
 
 ```text
 parallel-linear-system/
@@ -271,6 +282,7 @@ Tên đề xuất:
 
 | Tùy chọn | Mặc định | Ý nghĩa |
 |---|---:|---|
+| `PLS_ENABLE_OPENMP` | `ON` | Bật backend CPU OpenMP |
 | `PLS_ENABLE_CUDA` | `OFF` | Bật backend CUDA |
 | `PLS_BUILD_TESTS` | `ON` | Tạo kiểm thử CTest |
 | `PLS_BUILD_APPS` | `ON` | Tạo chương trình dòng lệnh |
@@ -281,8 +293,9 @@ Tên đề xuất:
 `CMAKE_CUDA_ARCHITECTURES` phải được truyền từ preset hoặc dòng lệnh, không
 được âm thầm dùng kiến trúc của máy build. Preset dự kiến:
 
-- `cpu-debug`;
-- `cpu-release`;
+- `cpu-sequential-release`;
+- `cpu-openmp-release`;
+- `cpu-openmp-debug` và `cpu-openmp-sanitize`;
 - `cuda-t4-debug` và `cuda-t4-release`, kiến trúc 75;
 - `cuda-a100-debug` và `cuda-a100-release`, kiến trúc 80.
 
@@ -302,9 +315,13 @@ nhưng benchmark chính nên build đúng kiến trúc của môi trường đan
 ### 7.4. Lệnh sử dụng dự kiến
 
 ```bash
-cmake --preset cpu-debug
-cmake --build --preset cpu-debug
-ctest --preset cpu-debug --output-on-failure
+cmake --preset cpu-sequential-release
+cmake --build --preset cpu-sequential-release
+ctest --preset cpu-sequential-release --output-on-failure
+
+cmake --preset cpu-openmp-release
+cmake --build --preset cpu-openmp-release
+ctest --preset cpu-openmp-release --output-on-failure
 
 cmake --preset cuda-t4-release
 cmake --build --preset cuda-t4-release

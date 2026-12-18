@@ -19,13 +19,13 @@
     \item[P --- Phân hoạch (Partitioning)] \dien{Điền cách chia công việc và dữ liệu}
     \item[C --- Giao tiếp (Communication)] \dien{Điền dữ liệu trao đổi và điểm đồng bộ}
     \item[A --- Gộp (Agglomeration)] \dien{Điền cách gộp các đơn vị công việc}
-    \item[M --- Ánh xạ (Mapping)] \dien{Điền cách gán công việc lên GPU}
+    \item[M --- Ánh xạ (Mapping)] \dien{Điền cách gán công việc lên các đơn vị xử lý}
   \end{description}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \setlength{\emergencystretch}{2em}
 \raggedbottom
 
-\title{Kế hoạch giải hệ tuyến tính song song trên GPU}
+\title{Kế hoạch giải hệ tuyến tính song song trên CPU và GPU}
 \author{Môn Lập trình tính toán song song \\ Nhóm \dien{Tên nhóm và thành viên}}
 \date{}
 
@@ -36,7 +36,8 @@
 Nhóm sẽ xây dựng ba bộ giải hệ tuyến tính $Ax=b$: Blocked Cholesky
 (phương pháp trực tiếp), Jacobi (phương pháp lặp tĩnh) và Conjugate
 Gradient (CG, phương pháp Krylov). Mỗi thuật toán có bản tuần tự trên
-CPU và bản song song trên GPU được thiết kế theo PCAM. Nhóm sẽ chuẩn bị
+CPU, bản song song OpenMP và bản song song CUDA được thiết kế theo PCAM.
+Nhóm sẽ chuẩn bị
 bộ ma trận đối xứng xác định dương dùng chung, kiểm thử nghiệm và chạy
 benchmark trên ít nhất ba kích thước. Các phép đo dùng để so sánh thời
 gian, speedup, độ chính xác, hội tụ và chi phí đồng bộ. Nhóm cũng sẽ
@@ -51,8 +52,9 @@ xác số trên hai nền tảng. Bài tích vô hướng hai vector được ki
 Mã reduction của bài chung có thể dùng lại trong CG sau khi kiểm chứng.
 
 \begin{itemize}
-  \item Với mỗi thuật toán, GPU giảm thời gian giải bao nhiêu so với CPU
-        một luồng? Kích thước nào bắt đầu bù được chi phí truyền dữ liệu?
+  \item Với mỗi thuật toán, OpenMP và GPU giảm thời gian giải bao nhiêu so
+        với CPU một luồng? Kích thước nào bắt đầu bù được chi phí song song
+        hoặc truyền dữ liệu?
   \item Cholesky nhạy ra sao với kích thước tile? Với Jacobi và CG,
         phép nhân ma trận--vector, reduction và đồng bộ chiếm bao nhiêu?
   \item Thay đổi tần suất kiểm tra dừng của Jacobi ảnh hưởng ra sao đến
@@ -93,9 +95,10 @@ $A,b$ gốc. Dùng công cụ kiểm tra truy cập và đồng bộ nếu backe
   \item Tạo kho Git trong hai tuần đầu. Chốt môi trường, dạng đầu vào,
         lịch và người phụ trách. Làm bài tích vô hướng, chuẩn bị dữ liệu,
         bộ kiểm thử nhỏ và khung ghi kết quả.
-  \item Viết ba bản CPU một luồng. Kiểm tra sai số và trạng thái trả về.
-        Ghi thứ tự lưu dữ liệu, lựa chọn thư viện và cờ biên dịch.
-  \item Viết ba bản GPU. Đối chiếu CPU/GPU trên bộ nhỏ, kiểm tra kích
+  \item Viết ba bản CPU một luồng và ba bản OpenMP. Kiểm tra sai số, trạng
+        thái trả về và đối chiếu hai bản trên cùng đầu vào. Ghi thứ tự lưu
+        dữ liệu, số luồng, lựa chọn thư viện và cờ biên dịch.
+  \item Viết ba bản GPU. Đối chiếu tuần tự/OpenMP/GPU trên bộ nhỏ, kiểm tra kích
         thước dư và đo thử từng pha trước khi chạy benchmark chính.
   \item Chạy bộ đo đã khóa cấu hình, giữ dữ liệu thô và log lỗi. Phân
         tích độ phân tán, thời gian giải, hội tụ và chi phí đồng bộ.
@@ -121,9 +124,9 @@ bộ giải. Mỗi trường hợp giữ nguyên ma trận và vế phải khi �
 \newline \dien{Kích thước và mã các bộ ma trận} \\
 \addlinespace
 Nền tảng &
-CPU một luồng và GPU trên cùng bài toán. Ghi model CPU/GPU, số lõi,
-RAM/VRAM, hệ điều hành, backend, driver, compiler, cờ tối ưu, phiên
-bản thư viện và số luồng thư viện CPU.
+CPU một luồng, OpenMP và GPU trên cùng bài toán. Ghi model CPU/GPU, số
+lõi, RAM/VRAM, hệ điều hành, backend, driver, compiler, cờ tối ưu, phiên
+bản thư viện và số luồng OpenMP hoặc thư viện CPU.
 \newline \dien{Máy chạy, backend và kiểu số} \\
 \addlinespace
 Blocked Cholesky &
@@ -265,6 +268,8 @@ theo công thức thời gian pha ở trên.
 
 So sánh cùng thuật toán, đầu vào, độ chính xác và phạm vi thời gian.
 \[
+  S_{\rm OpenMP,p}=\frac{\widetilde T_{\rm CPU,1}}{\widetilde T_{\rm OpenMP,p}},
+  \qquad
   S_{\rm GPU}=\frac{\widetilde T_{\rm CPU,1}}{\widetilde T_{\rm GPU}},
   \qquad S_p=\frac{\widetilde T_1}{\widetilde T_p},
   \qquad E_p=\frac{S_p}{p}.

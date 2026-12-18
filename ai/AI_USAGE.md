@@ -180,7 +180,33 @@ Nhật ký ghi nhận các lượt trao đổi về chọn đề tài và lập 
 - **Phần đã sử dụng** — Tài liệu kế hoạch nền tảng trong `human-doc/ke-hoach-nen-tang.md` và mục nhật ký này.
 - **Chỉnh sửa của nhóm** — Nhóm chốt hướng thử nhiều dịch vụ từ miễn phí đến trả phí, lưu kết quả riêng từng môi trường và thực hiện PCAM tích vô hướng sau giai đoạn dựng nền tảng.
 - **Kiểm chứng** — Đối chiếu kế hoạch với cấu trúc repo hiện có, `human-doc/ke-hoach.tex`, bộ dữ liệu đã chuẩn hóa và quy định trong `AGENTS.md`; kiểm tra cấu trúc tiêu đề, khối mã Markdown, liên kết đường dẫn nội bộ và chạy `git diff --check`. Đây là tài liệu kế hoạch, chưa có CMake, mã CPU/CUDA, kiểm thử thực thi hoặc số liệu benchmark mới.
-- **Commit/issue liên quan** — `lastest commit - prepare enviroment`.
+- **Commit/issue liên quan** — `262a8ec` (prepare enviroment).
+
+## 15. Kiểm tra môi trường local, Lightning AI và trạng thái Kaggle
+
+- **Thời gian** — 10/12/2026.
+- **Người sử dụng** — Đoàn Vĩnh Nhân.
+- **Công cụ/mô hình** — Codex.
+- **Mục đích** — Kiểm tra trực tiếp môi trường phát triển local và Lightning AI trước khi dựng hệ thống build; lưu metadata có thể đối chiếu; ghi nhận Kaggle chưa thể kiểm tra do hết quota.
+- **Prompt chính hoặc bản tóm tắt** — Hướng dẫn thiết lập Lightning Studio và xác thực CLI/SSH, sau đó thu thập cùng một nhóm thông tin trên máy local và Studio gồm hệ điều hành, CPU, RAM, lưu trữ, compiler, CMake, Ninja, Python, Git, CUDA và trạng thái repo. Không chuyển Studio sang GPU hoặc phát sinh chi phí; Kaggle chỉ ghi trạng thái do người dùng báo.
+- **Kết quả** — Tạo ba bản ghi trong `benchmarks/environments/`: local Apple M1, Lightning Studio CPU miễn phí và Kaggle chưa kiểm tra. Local có Clang/CMake nhưng thiếu Ninja, CUDA và dung lượng trống; Lightning có GCC/CMake/Make nhưng thiếu Ninja và CUDA trên máy CPU hiện tại. Hai môi trường đều ở commit `262a8ec`, có worktree sạch lúc chụp và biên dịch/chạy được chương trình C++17 tối thiểu. Kaggle không có thông số phần cứng hoặc phần mềm vì phiên không khởi động được.
+- **Phần đã sử dụng** — `benchmarks/environments/local-macbook-air-m1-20261210.json`, `benchmarks/environments/lightning-cpu-free-20261210.json`, `benchmarks/environments/kaggle-unavailable-20261210.json` và bản lịch sử ngày 10/12/2026.
+- **Chỉnh sửa của nhóm** — Người dùng yêu cầu kiểm tra local và Lightning AI, lưu metadata từng nền tảng và không tiếp tục Kaggle trong lượt này vì quota đã hết. Người dùng tự đăng nhập Lightning, thêm SSH public key và xác nhận chấp nhận fingerprint ED25519 trước lần kết nối đầu tiên.
+- **Kiểm chứng** — Local: chạy `sw_vers`, `uname`, `system_profiler`, `df`, các lệnh `--version`, kiểm tra Git và smoke test C++17 bằng Clang; binary tạm đã xóa. Lightning: xác thực CLI, lấy teamspace, SSH vào Studio, chạy `uname`, `lscpu`, `free`, `df`, các lệnh `--version`, kiểm tra Git và smoke test C++17 bằng G++; binary tạm đã xóa và phiên SSH đã đóng. Kiểm tra JSON bằng `python3 -m json.tool` và chạy `git diff --check`. Chưa cấu hình/build project do `CMakeLists.txt` gốc còn rỗng; chưa kiểm tra A100, CUDA hoặc benchmark hiệu năng. OpenSSH có cảnh báo khi máy chủ chứng minh thêm khóa ECDSA; kết nối đã dùng khóa ED25519 mà người dùng xác nhận.
+- **Commit/issue liên quan** — Chưa commit.
+
+## 16. Cài đặt và kiểm chứng các backend CPU trên Lightning AI
+
+- **Thời gian** — 18/12/2026.
+- **Người sử dụng** — Đoàn Vĩnh Nhân.
+- **Công cụ/mô hình** — Codex.
+- **Mục đích** — Cài đặt trước phần CPU tuần tự và OpenMP trên Lightning AI cho tích vô hướng, Jacobi, CG và Blocked Cholesky; dựng build, chương trình chạy, kiểm thử và bản ghi môi trường có thể tái lập.
+- **Prompt chính hoặc bản tóm tắt** — Chốt phạm vi thực thi là tuần tự, OpenMP và CUDA; trong lượt này chỉ làm phần CPU trên Lightning AI, không dùng local để build hoặc chạy. Cần giữ CUDA tắt, dùng dữ liệu chuẩn hóa hiện có, kiểm tra kết quả số học và ghi metadata nhưng chưa chạy benchmark chính thức.
+- **Kết quả** — Dựng CMake/Ninja với preset CPU tuần tự, OpenMP và sanitizer; thêm kiểu dữ liệu, I/O nhị phân FP64, phép đo phần dư/sai số và kiểm tra đầu vào; cài đặt tích vô hướng, Jacobi, CG và Blocked Cholesky cho hai backend CPU; thêm CLI xuất JSON, unit test và smoke test 6 ca trên dữ liệu thật. Bổ sung kiểm tra đối xứng, ca không SPD, không hội tụ, vế phải bằng 0, tile dư, block lớn hơn kích thước và lỗi kích thước vector. Dựng runner có checksum, materialize, warm-up, lặp đo, JSONL, log, resume, schema và tổng hợp median/min-max/IQR. Cài `ninja-build` trong Lightning Studio CPU miễn phí và giữ CUDA tắt.
+- **Phần đã sử dụng** — Mã trong `include/pls/`, `src/`, `apps/solve/`, `tests/`; `CMakeLists.txt`, `CMakePresets.json`, các module CMake, `scripts/tests/cpu_smoke.sh`; runner và schema trong `benchmarks/`; các cấu hình trong `configs/benchmark/`; README, kế hoạch Markdown/LaTeX/PDF và metadata `lightning-cpu-implementation-20261218.json`.
+- **Chỉnh sửa của nhóm** — Người dùng xác nhận không chạy trên local và yêu cầu thực hiện phần CPU trên Lightning AI trước. Phạm vi backend CPU gồm bản tuần tự và OpenMP; MPI không thực hiện, CUDA để giai đoạn sau.
+- **Kiểm chứng** — Trên Lightning AI: `cpu-sequential-release`, `cpu-openmp-release` và `cpu-openmp-sanitize` đều build thành công và đạt 2/2 CTest; không có phát hiện ASan/UBSan. Smoke test đạt 6/6 ca. Runner validation ghi 6 warm-up và 6 lượt đo, đạt 6/6, resume không ghi trùng; kiểm thử runner giữ log tiến trình lỗi. Tuning `n=1024` đạt 60/60 lượt đo và chọn Jacobi 4 luồng, CG 2 luồng, Cholesky 4 luồng/block 64 cho scaling. Pilot `n=4096,9604` đạt 12/12; hai ca Cholesky `n=9604` tuần tự/OpenMP lần lượt khoảng 592,136 s và 231,074 s. Tuning và pilot là kết quả scratch từ worktree chưa commit, không phải benchmark chính thức. LaTeX biên dịch thành công thành PDF 6 trang. Chạy `git diff --check`, kiểm tra cú pháp Python/JSON; không build hoặc chạy thuật toán trên local.
+- **Commit/issue liên quan** — lastest commit - implement and validate CPU backends
 
 
 ## 15. Thiết kế PCAM cho tích vô hướng và tiêu chuẩn kiểm chứng dùng chung

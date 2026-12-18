@@ -1,0 +1,107 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 24,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "cpu-sequential-release",
+      "displayName": "CPU sequential Release",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/cpu-sequential-release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "PLS_ENABLE_OPENMP": "OFF",
+        "PLS_ENABLE_CUDA": "OFF",
+        "BUILD_TESTING": "ON"
+      }
+    },
+    {
+      "name": "cpu-openmp-release",
+      "displayName": "CPU OpenMP Release",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/cpu-openmp-release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "PLS_ENABLE_OPENMP": "ON",
+        "PLS_ENABLE_CUDA": "OFF",
+        "BUILD_TESTING": "ON"
+      }
+    },
+    {
+      "name": "cpu-openmp-debug",
+      "displayName": "CPU OpenMP Debug",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/cpu-openmp-debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "PLS_ENABLE_OPENMP": "ON",
+        "PLS_ENABLE_CUDA": "OFF",
+        "BUILD_TESTING": "ON"
+      }
+    },
+    {
+      "name": "cpu-openmp-sanitize",
+      "displayName": "CPU OpenMP Debug with sanitizers",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/cpu-openmp-sanitize",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "PLS_ENABLE_OPENMP": "ON",
+        "PLS_ENABLE_CUDA": "OFF",
+        "PLS_ENABLE_SANITIZERS": "ON",
+        "BUILD_TESTING": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "cpu-sequential-release",
+      "configurePreset": "cpu-sequential-release"
+    },
+    {
+      "name": "cpu-openmp-release",
+      "configurePreset": "cpu-openmp-release"
+    },
+    {
+      "name": "cpu-openmp-debug",
+      "configurePreset": "cpu-openmp-debug"
+    },
+    {
+      "name": "cpu-openmp-sanitize",
+      "configurePreset": "cpu-openmp-sanitize"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "cpu-sequential-release",
+      "configurePreset": "cpu-sequential-release",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "cpu-openmp-release",
+      "configurePreset": "cpu-openmp-release",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "cpu-openmp-debug",
+      "configurePreset": "cpu-openmp-debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "cpu-openmp-sanitize",
+      "configurePreset": "cpu-openmp-sanitize",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}
