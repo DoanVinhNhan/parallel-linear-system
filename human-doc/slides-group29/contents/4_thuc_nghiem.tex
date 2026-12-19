@@ -67,7 +67,7 @@
         \item Năm lượt đo độc lập.
         \item Lấy trung vị làm thời gian đại diện.
         \item Giữ giá trị nhỏ nhất--lớn nhất để nhận biết độ phân tán.
-        \item Tính speedup từ đúng mốc tuần tự của cùng máy.
+        \item Tách rõ speedup ứng dụng và strong scaling.
       \end{enumerate}
     \end{column}
     \begin{column}{0.47\textwidth}
@@ -80,14 +80,27 @@
       \end{itemize}
     \end{column}
   \end{columns}
-  \medskip
-  Gọi $T_p$ là trung vị thời gian khi dùng $p$ đơn vị xử lý. Khi đó
-  $S_p=T_1/T_p$ là speedup và $E_p=S_p/p$ là efficiency.
 
-  \medskip
-  \textbf{Nguyên tắc so sánh.} Mỗi speedup dùng mốc tuần tự trên cùng máy.
-  L4 và A100 chỉ được so bằng thời gian CUDA với cùng cấu hình khởi chạy;
-  không tính speedup giữa hai CPU đi kèm khác nhau.
+\end{frame}
+
+\begin{frame}{Cách tính speedup và efficiency}
+  \hidelogo
+  Gọi $T_{\mathrm{seq}}$ là thời gian bản tuần tự, còn $T_1$ và $T_p$ là
+  thời gian của cùng một mô hình khi dùng 1 và $p$ đơn vị xử lý:
+  \[
+    S_p^{\mathrm{app}}=\frac{T_{\mathrm{seq}}}{T_p},\qquad
+    S_p^{\mathrm{scale}}=\frac{T_1}{T_p},\qquad
+    E_p=\frac{S_p^{\mathrm{scale}}}{p}.
+  \]
+
+  \begin{itemize}
+    \item $S_p^{\mathrm{app}}$ cho biết phiên bản song song nhanh hơn bản tuần
+      tự trên cùng máy bao nhiêu lần.
+    \item $S_p^{\mathrm{scale}}$ và $E_p$ chỉ đánh giá khả năng mở rộng bên
+      trong cùng mô hình, nên dùng mốc 1 thread hoặc 1 rank của mô hình đó.
+    \item L4 và A100 chỉ được so bằng thời gian CUDA với cùng cấu hình khởi
+      chạy; không tính speedup giữa hai CPU đi kèm khác nhau.
+  \end{itemize}
 \end{frame}
 
 \begin{frame}{Kiểm chứng độ đúng}

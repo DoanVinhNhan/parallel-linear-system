@@ -1,3 +1,27 @@
+\begin{frame}{Tích vô hướng: Cấu hình và kết quả}
+  \hidelogo
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \textbf{PLACEHOLDER: Cấu hình đo}
+        \begin{itemize}
+          \item Kích thước vector: \texttt{<bổ sung>}.
+          \item Số thread/rank: \texttt{<bổ sung>}.
+          \item Số thread/block CUDA: \texttt{<bổ sung>}.
+          \item Số lượt làm nóng và số lượt đo: \texttt{<bổ sung>}.
+        \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{PLACEHOLDER: Kết quả}
+        \begin{itemize}
+          \item Bảng kích thước $\times$ thread/rank.
+          \item Thời gian tuần tự, OpenMP, MPI và CUDA.
+          \item Biểu đồ speedup và efficiency.
+          \item Phân tích chi phí reduction và điểm hòa vốn CPU--GPU.
+        \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
 \begin{frame}{OpenMP: Jacobi}
   \hidelogo
   \footnotesize
@@ -173,8 +197,8 @@
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.48\textwidth}
       \textbf{Diễn biến.}
-        $n=4.096$ đạt speedup cao nhất 13,240 lần và efficiency 0,827
-        ở 16 rank.
+        Từ 1 lên 16 rank, $n=4.096$ đạt
+        $S_{16}^{\mathrm{scale}}=13{,}245$ và $E_{16}=0{,}828$.
     \end{column}
     \begin{column}{0.48\textwidth}
       \textbf{Giải thích.}
@@ -215,8 +239,8 @@
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.48\textwidth}
       \textbf{Diễn biến.}
-        Speedup tốt nhất tại 16 rank là 7,029 lần ở $n=4.096$;
-        efficiency tương ứng chỉ 0,439.
+        Từ 1 lên 16 rank, $n=4.096$ đạt
+        $S_{16}^{\mathrm{scale}}=7{,}354$ và $E_{16}=0{,}460$.
     \end{column}
     \begin{column}{0.48\textwidth}
       \textbf{Giải thích.}
@@ -257,12 +281,12 @@
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.48\textwidth}
       \textbf{Diễn biến.}
-        Speedup tăng theo kích thước, đạt 6,040 lần ở $n=9.604$ và
-        16 rank; efficiency đạt 0,377.
+        Strong scaling tăng theo kích thước; tại $n=9.604$, 16 rank đạt
+        $S_{16}^{\mathrm{scale}}=5{,}193$ và $E_{16}=0{,}325$.
     \end{column}
     \begin{column}{0.48\textwidth}
       \textbf{Giải thích.}
-        Mỗi panel cần truyền thông tập thể để hợp nhất block chéo và ghép cột;
+        Mỗi cột block cần truyền thông tập thể để hợp nhất block chéo và ghép cột;
         số block song song còn giảm dần về cuối phân rã.
     \end{column}
   \end{columns}
@@ -273,7 +297,7 @@
   \centering
   \includegraphics[width=.96\textwidth,height=6.45cm,keepaspectratio]{mpi-solve-speedup.pdf}
   \par\footnotesize
-  Jacobi đạt 13,240 lần tại $n=4.096$, 16 rank; CG và Cholesky chịu nhiều
+  Jacobi đạt strong scaling $13{,}245$ lần tại $n=4.096$, 16 rank; CG và Cholesky chịu nhiều
   pha truyền thông nối tiếp hơn.
 \end{frame}
 
@@ -312,20 +336,20 @@
   \textbf{Nhận xét.} Ở $n=1.024$, chi phí tiến trình và truyền thông khiến
   MPI chậm hơn OpenMP 2,1--2,7 lần. Khi $n$ tăng, Jacobi tiến gần ngang bằng
   vì phép nhân ma trận--vector chi phối; Cholesky vẫn chậm hơn 2,3 lần tại
-  $n=9.604$ vì mỗi panel đều cần trao đổi dữ liệu.
+  $n=9.604$ vì mỗi cột block đều cần trao đổi dữ liệu.
 \end{frame}
 
 \begin{frame}{CUDA L4: Thời gian phần giải}
   \hidelogo
   \footnotesize
-  {\centering\textit{$S_{\mathrm{OMP}}$ và $S_{\mathrm{CUDA}}$ dùng bản tuần
+  {\centering\textit{$S_{\mathrm{OMP}}^{\mathrm{app}}$ và $S_{\mathrm{CUDA}}^{\mathrm{app}}$ dùng bản tuần
   tự trên cùng Studio làm mốc.}\par}
   \begin{table}
     \centering
     \renewcommand{\arraystretch}{1.14}
     \begin{tabular}{@{}lrrrrrr@{}}
       \toprule
-      Thuật toán & $n$ & Tuần tự & OpenMP & CUDA & $S_{\mathrm{OMP}}$ & $S_{\mathrm{CUDA}}$ \\
+      Thuật toán & $n$ & Tuần tự & OpenMP & CUDA & $S_{\mathrm{OMP}}^{\mathrm{app}}$ & $S_{\mathrm{CUDA}}^{\mathrm{app}}$ \\
       \midrule
       Jacobi & 1.024 & 213,551 & 231,137 & 2,756 & 0,924 & 77,475 \\
       CG & 1.024 & 47,160 & 6,783 & 2,615 & 6,952 & 18,033 \\
@@ -368,14 +392,14 @@
 \begin{frame}{CUDA A100: Thời gian phần giải}
   \hidelogo
   \footnotesize
-  {\centering\textit{$S_{\mathrm{OMP}}$ và $S_{\mathrm{CUDA}}$ dùng bản tuần
+  {\centering\textit{$S_{\mathrm{OMP}}^{\mathrm{app}}$ và $S_{\mathrm{CUDA}}^{\mathrm{app}}$ dùng bản tuần
   tự trên cùng Studio làm mốc.}\par}
   \begin{table}
     \centering
     \renewcommand{\arraystretch}{1.14}
     \begin{tabular}{@{}lrrrrrr@{}}
       \toprule
-      Thuật toán & $n$ & Tuần tự & OpenMP & CUDA & $S_{\mathrm{OMP}}$ & $S_{\mathrm{CUDA}}$ \\
+      Thuật toán & $n$ & Tuần tự & OpenMP & CUDA & $S_{\mathrm{OMP}}^{\mathrm{app}}$ & $S_{\mathrm{CUDA}}^{\mathrm{app}}$ \\
       \midrule
       Jacobi & 1.024 & 208,820 & 20,324 & 2,017 & 10,275 & 103,529 \\
       CG & 1.024 & 46,803 & 7,064 & 2,451 & 6,626 & 19,095 \\
@@ -441,7 +465,7 @@
   \end{table}
   \centering
   Jacobi và CG hưởng lợi từ băng thông và năng lực tính toán của A100.
-  Cholesky tự viết còn bị giới hạn bởi block nhỏ và đường găng theo panel.
+  Cholesky tự viết còn bị giới hạn bởi block nhỏ và đường găng theo cột block.
 \end{frame}
 
 \begin{frame}{Tổng hợp kết quả}
@@ -483,4 +507,3 @@
     \end{tabularx}
   \end{table}
 \end{frame}
-

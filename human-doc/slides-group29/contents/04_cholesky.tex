@@ -91,9 +91,8 @@
 \begin{frame}{Blocked Cholesky: Thuật toán tuần tự}
   \hidelogo
   \small
-  Sau $k$ cột block đã hoàn tất, gọi $C$ là phần ma trận chưa phân rã và
-  $C_{ij}$ là block tại hàng $i$, cột $j$. Cột block đang xử lý gọi là
-  panel $k$; mỗi vòng gồm ba bước:
+  Tiếp nối phép chia ở trang trước, một vòng xử lý trực tiếp ba block
+  $A_{11}$, $A_{21}$ và $A_{22}$ để tạo các block tương ứng của $L$:
 
   \vspace{0.14cm}
   \renewcommand{\arraystretch}{1.25}
@@ -101,51 +100,53 @@
     \toprule
     \textbf{Bước} & \textbf{Đầu vào và kết quả tạo ra} & \textbf{Quan hệ phải thỏa} \\
     \midrule
-    1. POTRF & Từ block hiện tại $C_{kk}$, phân rã block chéo để tạo block tam giác
-      $L_{kk}$ của nhân tử $L$. & $C_{kk}=L_{kk}L_{kk}^T$ \\
+    1. POTRF & Phân rã block chéo $A_{11}$ để tạo block tam giác
+      $L_{11}$ của nhân tử $L$. & $A_{11}=L_{11}L_{11}^T$ \\
     \midrule
-    2. TRSM & Với mỗi $i>k$, dùng $C_{ik}$ và $L_{kk}$ vừa có để giải cột block
-      ra block $L_{ik}$. & $L_{ik}L_{kk}^T=C_{ik}$ \\
+    2. TRSM & Dùng $A_{21}$ và $L_{11}$ vừa có để giải block dưới đường chéo
+      $L_{21}$. & $L_{21}L_{11}^T=A_{21}$ \\
     \midrule
-    3. GEMM & Với mọi $i,j>k$, cập nhật phần còn lại bằng cách trừ đóng
-      góp của cột block mới. & $C_{ij}\leftarrow C_{ij}-L_{ik}L_{jk}^T$ \\
+    3. GEMM & Trừ đóng góp của cột block mới khỏi $A_{22}$ để tạo phần bù
+      Schur $S$. & $S=A_{22}-L_{21}L_{21}^T$ \\
     \bottomrule
   \end{tabularx}
 
   \vspace{0.22cm}
-  Sau bước 3, các $C_{ij}$ còn lại tạo thành phần bù Schur mới. Đặt
-  $k\leftarrow k+1$ và lặp; khi hết panel, các block $L_{kk},L_{ik}$ đã tạo
-  ghép lại thành ma trận tam giác dưới $L$ với $A=LL^T$.
+  Sau bước 3, $S=L_{22}L_{22}^T$ là bài toán Cholesky nhỏ hơn. Tiếp tục
+  chia $S$ theo cùng cách và lặp ba bước trên; các block $L_{11}$, $L_{21}$
+  tạo ở mỗi vòng được ghép thành ma trận tam giác dưới $L$ thỏa $A=LL^T$.
 \end{frame}
 
-\begin{frame}{Cholesky: Cấu trúc song song}
+\begin{frame}{Blocked Cholesky: Cấu trúc song song}
   \hidelogo
+  \small
+  Các miền $A_{21}$ và $A_{22}$ tiếp tục được lát thành các block $B\times B$;
+  vì vậy một vòng có một POTRF, nhiều TRSM và nhiều GEMM độc lập.
   \begin{center}
   \begin{tikzpicture}[
     node distance=.42cm and .75cm,
     box/.style={draw,rounded corners,minimum width=2.05cm,minimum height=.58cm,align=center,font=\scriptsize},
     every path/.style={-{Latex},thick}]
-    \node[box,fill=softred] (d) {POTRF: block chéo $k$};
-    \node[box,below left=of d] (t0) {TRSM: hàng $k+1$};
-    \node[box,below=of d] (t1) {TRSM: hàng $k+2$};
-    \node[box,below right=of d] (tp) {TRSM: hàng cuối};
-    \node[box,below=.64cm of t0] (u0) {GEMM: block 1};
-    \node[box,below=.64cm of t1] (u1) {GEMM: block 2};
-    \node[box,below=.64cm of tp] (up) {GEMM: block cuối};
-    \node[box,fill=softred,below=.45cm of u1] (next) {POTRF: block chéo $k+1$};
+    \node[box,fill=softred] (d) {POTRF: $A_{11}\to L_{11}$};
+    \node[box,below left=of d] (t0) {TRSM: dải 1 của $A_{21}$};
+    \node[box,below=of d] (t1) {TRSM: dải 2 của $A_{21}$};
+    \node[box,below right=of d] (tp) {TRSM: dải cuối của $A_{21}$};
+    \node[box,below=.64cm of t0] (u0) {GEMM: block 1 của $A_{22}$};
+    \node[box,below=.64cm of t1] (u1) {GEMM: block 2 của $A_{22}$};
+    \node[box,below=.64cm of tp] (up) {GEMM: block cuối của $A_{22}$};
+    \node[box,fill=softred,below=.45cm of u1] (next) {POTRF: block chéo đầu của $S$};
     \draw (d)--(t0); \draw (d)--(t1); \draw (d)--(tp);
     \draw (t0)--(u0); \draw (t1)--(u1); \draw (tp)--(up);
     \draw (u0)--(next); \draw (u1)--(next); \draw (up)--(next);
   \end{tikzpicture}
   \end{center}
   \begin{itemize}
-    \item POTRF của block chéo $k$ tạo dữ liệu cho các TRSM trong panel; các
-      TRSM chạy đồng thời trên những hàng block khác nhau.
-    \item Khi panel đã hoàn tất, các GEMM cập nhật block còn lại đồng thời.
-    \item POTRF của block chéo $k+1$ chỉ chạy sau khi nhận đủ các cập nhật liên quan.
+    \item POTRF tạo $L_{11}$; các TRSM dùng chung $L_{11}$ để đồng thời tạo
+      những dải khác nhau của $L_{21}$.
+    \item Khi $L_{21}$ đã hoàn tất, các GEMM đồng thời cập nhật những block
+      khác nhau của $A_{22}$ để tạo $S$.
+    \item POTRF trên block chéo đầu của $S$ chỉ chạy sau khi block đó nhận đủ cập nhật.
   \end{itemize}
-  Vì vậy phần cập nhật phía sau có mức song song lớn nhất, còn chuỗi block chéo
-  nối tiếp nhau tạo đường găng của thuật toán.
 \end{frame}
 
 \begin{frame}{Blocked Cholesky: PCAM}
@@ -154,25 +155,27 @@
   \renewcommand{\arraystretch}{1.42}
   \begin{tabularx}{\textwidth}{@{}p{0.19\textwidth}>{\raggedright\arraybackslash}X@{}}
     \toprule
-    \textbf{P — Phân hoạch} & Tách POTRF của block chéo, các TRSM trong panel,
+    \textbf{P — Phân hoạch} & Tách POTRF trên $A_{11}$, các TRSM tạo $L_{21}$,
     các GEMM cập nhật phần còn lại và hai phép thế tam giác. \\
     \midrule
-    \textbf{C — Giao tiếp} & Block chéo cung cấp dữ liệu cho panel; panel hoàn
-    chỉnh cung cấp dữ liệu cho cập nhật. Một block phải nhận đủ đóng góp trước khi dùng. \\
+    \textbf{C — Giao tiếp} & $L_{11}$ cung cấp dữ liệu cho các TRSM; $L_{21}$
+    hoàn chỉnh cung cấp dữ liệu cho các GEMM tạo $S$. Một block của $S$ phải
+    nhận đủ đóng góp trước khi dùng. \\
     \midrule
-    \textbf{A — Gộp} & Gom nhiều bước theo phần tử thành panel kích thước $B$ và gom các
+    \textbf{A — Gộp} & Gom nhiều bước theo phần tử thành cột block kích thước $B$ và gom các
     cập nhật hạng 1 thành cập nhật block để dùng lại dữ liệu. \\
     \midrule
     \textbf{M — Ánh xạ} & Phân các block đã sẵn sàng cho đơn vị đang rảnh,
-    ưu tiên tác vụ mở khóa panel kế tiếp; lịch theo pha là phương án cơ sở. \\
+    ưu tiên tác vụ mở khóa cột block kế tiếp; lịch theo pha là phương án cơ sở. \\
     \bottomrule
   \end{tabularx}
 \end{frame}
 
-\begin{frame}{Cholesky: OpenMP, MPI và CUDA}
+\begin{frame}{Blocked Cholesky: OpenMP, MPI và CUDA}
   \hidelogo
   \footnotesize
-  Mỗi cột ghép ba pha POTRF, TRSM và GEMM tại panel $k$ với API tương ứng.
+  Một vòng trên phép chia $A_{11}$--$A_{21}$--$A_{22}$ gồm POTRF, TRSM và
+  GEMM; bảng dưới đây ánh xạ đúng ba bước đó sang từng mô hình.
 
   \vspace{0.15cm}
   \renewcommand{\arraystretch}{1.27}
@@ -180,14 +183,14 @@
     \toprule
     & \textbf{OpenMP} & \textbf{MPI} & \textbf{CUDA} \\
     \midrule
-    \textbf{Phân công} & \api{single} chạy POTRF; \api{omp for} chia TRSM và GEMM. & \api{MPI\_Scatterv} giao dải hàng; rank chạy TRSM và GEMM thuộc dải đó. & Kernel riêng cho POTRF, TRSM và GEMM; grid 2D chia các block cập nhật. \\
-    \textbf{Giữ phụ thuộc} & Barrier đặt giữa ba pha; GEMM dùng lịch động vì số block giảm dần. & Allreduce hợp nhất block POTRF, Allgatherv ghép kết quả TRSM trước khi cập nhật cục bộ. & Thứ tự kernel trong stream giữ đúng ba pha; thread trong cùng block đồng bộ khi dùng chung dữ liệu. \\
-    \textbf{Tận dụng cục bộ} & Block $B=64$ giúp dùng lại cache; thread nhận nhiều block đã sẵn sàng. & Chỉ truyền panel đang hoạt động và tái sử dụng vùng nhớ đệm. & Ma trận con $16\times16$ được đưa vào bộ nhớ chia sẻ trước khi tính. \\
+    \textbf{Phân công} & \api{single} chạy POTRF trên $A_{11}$; \api{omp for} chia TRSM trên $A_{21}$ và GEMM trên $A_{22}$. & \api{MPI\_Scatterv} giao dải block; rank chạy TRSM và GEMM thuộc dải đó. & Kernel riêng cho POTRF, TRSM và GEMM; grid 2D chia các block của $A_{22}$. \\
+    \textbf{Giữ phụ thuộc} & Barrier đặt giữa ba bước; GEMM dùng lịch động vì số block giảm dần. & \api{MPI\_Allreduce} làm $L_{11}$ sẵn sàng; \api{MPI\_Allgatherv} ghép $L_{21}$ trước khi tạo $S$. & Thứ tự kernel trong stream giữ đúng ba bước; thread trong cùng block đồng bộ khi dùng chung dữ liệu. \\
+    \textbf{Tận dụng cục bộ} & Block $B=64$ giúp dùng lại cache; thread nhận nhiều block đã sẵn sàng. & Chỉ truyền cột block đang xử lý và tái sử dụng vùng nhớ đệm. & Ma trận con $16\times16$ được đưa vào bộ nhớ chia sẻ trước khi tính. \\
     \bottomrule
   \end{tabularx}
 
   \smallskip
-  \textbf{Đường găng:} block chéo kế tiếp phải chờ đủ cập nhật; phần cập nhật
+  \textbf{Đường găng:} block chéo đầu của $S$ phải chờ đủ cập nhật; phần cập nhật
   phía sau có nhiều tác vụ song song nhất nhưng số tác vụ giảm dần về cuối.
 \end{frame}
 

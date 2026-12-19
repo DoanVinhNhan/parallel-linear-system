@@ -36,16 +36,18 @@
       \begin{enumerate}
         \item Nhận vế phải $b$ và chọn nghiệm ban đầu $x_0$.
         \item Tính phần còn sai tại $x_0$: $r_0=b-Ax_0$.
-        \item Lấy hướng tìm kiếm đầu tiên $p_0=r_0$.
+        \item Lấy hướng tìm kiếm đầu tiên $p_0=r_0$ và đặt
+          $\rho_0=r_0^Tr_0$.
       \end{enumerate}
     \end{column}
     \begin{column}{0.50\textwidth}
       \textbf{Một vòng tính}
       \begin{enumerate}
         \item Nhân ma trận với hướng hiện tại: $q_k=Ap_k$.
-        \item Tính độ dài bước $\alpha_k$ bằng hai tích vô hướng.
-        \item Tạo nghiệm mới $x_{k+1}$ và phần dư mới $r_{k+1}$.
-        \item Nếu chưa đủ chính xác, tạo hướng $p_{k+1}$ rồi lặp.
+        \item Dùng $\rho_k$ và $p_k^Tq_k$ để tính độ dài bước $\alpha_k$.
+        \item Tạo $x_{k+1}$, $r_{k+1}$ và $\rho_{k+1}=r_{k+1}^Tr_{k+1}$.
+        \item Nếu chưa dừng, tính $\beta_k=\rho_{k+1}/\rho_k$, tạo
+          $p_{k+1}$ rồi lặp.
       \end{enumerate}
       Đầu ra là $x_{k+1}$ đầu tiên làm phần dư nhỏ hơn ngưỡng đã chọn
       \cite{saad2003,shewchuk1994}.
@@ -58,7 +60,7 @@
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.48\textwidth}
       Ở đầu vòng $k$, thuật toán đã có nghiệm hiện tại $x_k$, phần dư
-      $r_k=b-Ax_k$ và hướng tìm kiếm $p_k$.
+      $r_k=b-Ax_k$, hướng tìm kiếm $p_k$ và $\rho_k=r_k^Tr_k$.
 
       \medskip
       \textbf{1. Đưa hướng qua ma trận}
@@ -68,7 +70,7 @@
 
       \textbf{2. Tính độ dài bước}
       \[
-        \alpha_k=\frac{r_k^Tr_k}{p_k^Tq_k}.
+        \alpha_k=\frac{\rho_k}{p_k^Tq_k}.
       \]
     \end{column}
     \begin{column}{0.48\textwidth}
@@ -79,9 +81,12 @@
       \[
         r_{k+1}=r_k-\alpha_kq_k.
       \]
+      \[
+        \rho_{k+1}=r_{k+1}^Tr_{k+1}.
+      \]
       Công thức phần dư dùng lại $q_k=Ap_k$, nên không phải nhân lại
-      $Ax_{k+1}$. Kết quả của bước này là cặp $(x_{k+1},r_{k+1})$; phần dư
-      mới sẽ quyết định dừng hay tạo hướng tiếp theo.
+      $Ax_{k+1}$. Kết quả là $(x_{k+1},r_{k+1},\rho_{k+1})$; $\rho_{k+1}$
+      quyết định dừng hay tạo hướng tiếp theo.
     \end{column}
   \end{columns}
 \end{frame}
@@ -89,7 +94,7 @@
 \begin{frame}{CG: Thuật toán tuần tự}
   \hidelogo
   \small
-  \begin{algorithmblock}{Một vòng lặp Conjugate Gradient}
+  \begin{algorithmblock}{Khởi tạo và lặp Conjugate Gradient}
     \begin{enumerate}
       \item \textbf{Khởi tạo:}
         chọn nghiệm ban đầu $x_0$; sai số còn lại là $r_0=b-Ax_0$.
