@@ -51,6 +51,7 @@ def main() -> int:
 
     from aggregate import aggregate_campaign
     from capture_environment import git_source_status
+    from capture_mpi_environment import parse_lscpu, select_profile
     from run import (
         expand_cases,
         read_json,
@@ -148,6 +149,31 @@ def main() -> int:
     if mpi_command[:5] != ["mpiexec", "--bind-to", "core", "-n", "2"]:
         raise AssertionError("MPI command should prefix the solver with the launcher")
 
+    topology = parse_lscpu(
+        {
+            "status": "available",
+            "output": json.dumps(
+                {
+                    "lscpu": [
+                        {"field": "Architecture:", "data": "x86_64"},
+                        {"field": "CPU(s):", "data": "96"},
+                        {"field": "Thread(s) per core:", "data": "2"},
+                        {"field": "Core(s) per socket:", "data": "24"},
+                        {"field": "Socket(s):", "data": "2"},
+                        {"field": "NUMA node(s):", "data": "2"},
+                    ]
+                }
+            ),
+        }
+    )
+    if topology.get("physical_cores") != 48:
+        raise AssertionError("MPI topology parser should derive physical cores")
+    if select_profile(topology) != "physical-48-smt-96":
+        raise AssertionError("MPI topology should select the 48-core SMT profile")
+    physical_96 = {**topology, "physical_cores": 96, "threads_per_core": 1}
+    if select_profile(physical_96) != "physical-96":
+        raise AssertionError("MPI topology should select the 96-core profile")
+
     a100_campaigns = {
         "gpu-lightning-a100-validation.json": 3,
         "gpu-lightning-a100-tuning.json": 40,
@@ -155,6 +181,24 @@ def main() -> int:
         "gpu-lightning-a100-tuned.json": 9,
     }
     for filename, expected_cases in a100_campaigns.items():
+        campaign = read_json(repo_root / "configs" / "benchmark" / filename)
+        validate_campaign_config(campaign)
+        actual_cases = expand_cases(campaign)
+        if len(actual_cases) != expected_cases:
+            raise AssertionError(
+                f"{filename} should expand to {expected_cases} cases, "
+                f"got {len(actual_cases)}"
+            )
+
+    mpi_96_campaigns = {
+        "mpi-lightning-96-validation.json": 15,
+        "mpi-lightning-96-pilot-48core.json": 30,
+        "mpi-lightning-96-pilot-96core.json": 36,
+        "mpi-lightning-96-main-48core.json": 90,
+        "mpi-lightning-96-main-96core.json": 108,
+        "mpi-lightning-96-smt-48core.json": 24,
+    }
+    for filename, expected_cases in mpi_96_campaigns.items():
         campaign = read_json(repo_root / "configs" / "benchmark" / filename)
         validate_campaign_config(campaign)
         actual_cases = expand_cases(campaign)

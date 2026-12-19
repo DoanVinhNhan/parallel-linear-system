@@ -297,7 +297,20 @@ Nhật ký ghi nhận các lượt trao đổi về chọn đề tài và lập 
 - **Phần đã sử dụng** — Lớp hỗ trợ MPI trong `include/pls/common/mpi_support.hpp` và `src/common/backends/mpi/mpi_support.cpp`; bốn backend trong `src/*/mpi/`; `tests/mpi_algorithms_test.cpp`, `tests/CMakeLists.txt`; README; metadata môi trường và bốn tài liệu `human-doc/mpi-dot-product.md`, `mpi-jacobi.md`, `mpi-cg.md`, `mpi-cholesky.md`.
 - **Chỉnh sửa của nhóm** — Người dùng yêu cầu không chỉ tối ưu mã mà còn phải ghi cả các tối ưu đã có, giải thích song song MPI đúng, điểm chưa tối ưu, cách cải thiện và trạng thái tối ưu cuối cho từng thuật toán. MPI CPU vẫn là một backend riêng; MPI + CUDA và benchmark scaling trên máy nhiều core chưa thuộc lượt này.
 - **Kiểm chứng** — Local chỉ chạy `git diff --check`, kiểm tra cú pháp JSON/Python và rà soát tĩnh; không build hoặc chạy thuật toán. Trong thư mục tạm tách biệt trên Lightning AI, preset `cpu-mpi-debug` và `cpu-mpi-native-release` đều build đủ 30/30 target, không có cảnh báo compiler và đạt 6/6 CTest. MPI test đạt 1, 2, 4 và 8 rank; ca 8 rank với `n=7` kiểm tra rank rỗng và chỉ có giá trị đúng đắn. Smoke 2 rank trên dữ liệu chuẩn `n=1024` đạt 3/3, giữ nguyên 130 vòng Jacobi, 31 vòng CG và phần dư tương đối lần lượt khoảng `2,322e-11`, `5,130e-11`, `5,953e-16`. Thời gian smoke một lượt được lưu trong metadata nhưng không dùng làm bằng chứng speedup hay benchmark.
-- **Commit/issue liên quan** — lastest commit - optimize MPI CPU backends
+- **Commit/issue liên quan** — `b6f358c` (optimize MPI CPU backends).
+
+## 23. Chuẩn bị benchmark MPI trên Lightning AI 96 CPU
+
+- **Thời gian** — 19/12/2026.
+- **Người sử dụng** — Đoàn Vĩnh Nhân.
+- **Công cụ/mô hình** — Codex.
+- **Mục đích** — Hoàn tất toàn bộ cấu hình, preflight, cổng topology, ngân sách và runbook trước khi bật Lightning AI Data prep 96 CPU, để thời gian có tính phí chỉ dùng cho build, kiểm thử và đo thực tế.
+- **Prompt chính hoặc bản tóm tắt** — Xác định trạng thái sẵn sàng của backend MPI sau tối ưu, không giả định 96 CPU logic là 96 core vật lý. Chuẩn bị hai profile 48 core/96 luồng và 96 core/96 luồng, tách phép thử SMT khỏi scaling theo core, khóa validation/pilot/main, tối thiểu ba kích thước và năm lượt đo cho main, cùng điều kiện dừng và quy trình lưu metadata/kết quả.
+- **Kết quả** — Thêm `capture_mpi_environment.py` để đo `lscpu`, NUMA, RAM, toolchain, Git, thử binding và capacity trước khi chạy. Thêm sáu campaign: validation chung; pilot/main cho 48 core; pilot/main cho 96 core; SMT tùy chọn 48→96 rank. Main dùng `n=1024/4096/9604`, một warm-up, năm lượt đo và block size 64 khóa trước khi bật máy. Viết `human-doc/ke-hoach-mpi-lightning-96.md`, cập nhật README, metadata kế hoạch và test runner với số cấu hình chính xác.
+- **Phần đã sử dụng** — `benchmarks/runner/capture_mpi_environment.py`, `tests/benchmark_runner_test.py`, sáu tệp `configs/benchmark/mpi-lightning-96-*.json`, `configs/environments/lightning-mpi-cpu.json`, `human-doc/ke-hoach-mpi-lightning-96.md` và README.
+- **Chỉnh sửa của nhóm** — Người dùng yêu cầu chuẩn bị trước khi bật máy 96 CPU. Giá 4,79 credit/giờ được giữ là quan sát từ giao diện, không coi là billing. Scaling chính dừng ở số core vật lý; nếu máy chỉ có 48 core với SMT thì 96 rank là campaign scratch riêng và không được gọi là 96-core scaling.
+- **Kiểm chứng** — Local chạy `git diff --check`, `py_compile`, kiểm tra cú pháp toàn bộ JSON mới, `capture_mpi_environment.py --help` và `tests/benchmark_runner_test.py`; tất cả đạt. Test xác nhận parser chọn đúng profile 48×2 hoặc 96×1 và runner mở đúng 15/30/36/90/108/24 cấu hình. Không build hoặc chạy thuật toán trên local; chưa bật Studio 96 CPU và chưa tạo số liệu benchmark.
+- **Commit/issue liên quan** — lastest commit - prepare MPI 96 CPU benchmark
 
 
 

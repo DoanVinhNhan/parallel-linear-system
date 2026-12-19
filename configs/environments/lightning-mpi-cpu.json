@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "status": "implementation_verified_on_free_studio_scaling_pending",
+  "status": "prepared_for_96cpu_activation",
   "evidence_level": "runtime_measured_on_free_studio_and_user_observed_selector",
   "planned_at": "2026-12-19",
   "provider": "lightning-ai",
@@ -30,17 +30,95 @@
     }
   ],
   "activation_gate": {
-    "selected_machine": null,
+    "selected_machine": "Data prep 96 CPU",
     "build_verified": true,
     "runtime_tests_verified": true,
-    "benchmark_configuration_locked": false,
+    "benchmark_configuration_locked": true,
     "next_actions": [
-      "select and start one CPU Studio",
-      "capture exact physical cores, logical CPUs, NUMA layout and MPI version",
-      "build cpu-mpi-debug and cpu-mpi-native-release",
-      "run CTest with 1, 2, 4 and 8 ranks",
-      "run the scratch validation campaign before choosing the main rank set"
+      "start the Data prep 96 CPU Studio and confirm SSH access",
+      "run capture_mpi_environment.py and select the measured 48-core or 96-core profile",
+      "build cpu-sequential-native-release, cpu-mpi-debug and cpu-mpi-native-release",
+      "run CTest and the 15-case validation campaign",
+      "run only the pilot and main campaign matching the measured physical-core profile",
+      "download metadata and results before stopping the Studio"
     ]
+  },
+  "topology_profiles": {
+    "physical-48-smt-96": {
+      "main_rank_counts": [
+        1,
+        2,
+        4,
+        8,
+        12,
+        16,
+        24,
+        32,
+        48
+      ],
+      "optional_smt_rank_count": 96,
+      "pilot_config": "configs/benchmark/mpi-lightning-96-pilot-48core.json",
+      "main_config": "configs/benchmark/mpi-lightning-96-main-48core.json",
+      "smt_config": "configs/benchmark/mpi-lightning-96-smt-48core.json"
+    },
+    "physical-96": {
+      "main_rank_counts": [
+        1,
+        2,
+        4,
+        8,
+        12,
+        16,
+        24,
+        32,
+        48,
+        64,
+        96
+      ],
+      "pilot_config": "configs/benchmark/mpi-lightning-96-pilot-96core.json",
+      "main_config": "configs/benchmark/mpi-lightning-96-main-96core.json"
+    }
+  },
+  "prepared_campaigns": {
+    "validation": {
+      "path": "configs/benchmark/mpi-lightning-96-validation.json",
+      "configurations": 15,
+      "warmups": 15,
+      "measurements": 15
+    },
+    "pilot_48core": {
+      "configurations": 30,
+      "warmups": 30,
+      "measurements": 90
+    },
+    "pilot_96core": {
+      "configurations": 36,
+      "warmups": 36,
+      "measurements": 108
+    },
+    "main_48core": {
+      "configurations": 90,
+      "warmups": 90,
+      "measurements": 450
+    },
+    "main_96core": {
+      "configurations": 108,
+      "warmups": 108,
+      "measurements": 540
+    },
+    "optional_smt": {
+      "configurations": 24,
+      "warmups": 24,
+      "measurements": 72
+    }
+  },
+  "budget_gate": {
+    "listed_credits_per_hour_user_observed": 4.79,
+    "target_minutes": 90,
+    "hard_stop_minutes": 120,
+    "hard_stop_balance_credits": 5.0,
+    "target_nominal_credits": 7.19,
+    "hard_stop_nominal_credits": 9.58
   },
   "validation_environment": {
     "path": "benchmarks/environments/lightning-mpi-cpu-free-20261219.json",
@@ -49,7 +127,9 @@
   },
   "notes": [
     "The selector values and prices were read from the user's Lightning AI screenshot; they are not runtime measurements.",
-    "The main scaling rank set remains pending until physical topology and rank binding are verified.",
+    "The preflight selects one of two locked profiles; logical CPUs are never reported as physical cores.",
+    "The 96-rank SMT campaign is optional, scratch-only, and is never merged into physical-core scaling efficiency.",
+    "Cholesky block size 64 is frozen before activation so the main campaign changes only matrix size and rank count.",
     "MPI plus CUDA is a separate backend and is not included in this CPU implementation."
   ]
 }
