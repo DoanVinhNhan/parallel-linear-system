@@ -1,0 +1,138 @@
+\section{Jacobi}
+
+\begin{frame}{Jacobi: Tổng quan}
+  \begin{problemblock}{Công thức cập nhật Jacobi}
+    \begin{columns}[c,onlytextwidth]
+      \begin{column}{0.58\linewidth}
+        \[
+          x_i^{(k+1)}=\frac{1}{a_{ii}}
+          \left(b_i-\sum_{j\ne i}a_{ij}x_j^{(k)}\right).
+        \]
+      \end{column}
+      \begin{column}{0.38\linewidth}
+        Ở hàng $i$, $a_{ii}$ là hệ số đường chéo, $a_{ij}$ là hệ số tại cột
+        $j$ và $b_i$ là phần tử tương ứng của vế phải.
+      \end{column}
+    \end{columns}
+  \end{problemblock}
+
+  \vspace{0.28cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \textbf{Điểm cốt lõi}
+
+      Mọi hàng cùng đọc xấp xỉ cũ $x^{(k)}$ để tạo các phần tử khác nhau của
+      xấp xỉ mới $x^{(k+1)}$. Hai vector phải được giữ riêng cho đến khi vòng
+      $k$ kết thúc.
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Điều kiện hội tụ.}
+      Nếu $A$ chéo trội nghiêm ngặt,
+      $|a_{ii}|>\sum_{j\ne i}|a_{ij}|$ với mọi hàng $i$, thì Jacobi hội tụ.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Jacobi: Thuật toán tuần tự}
+  \hidelogo
+  \begin{algorithmblock}{Lặp Jacobi với hai vector nghiệm}
+    \begin{enumerate}
+      \item Nhận xấp xỉ hiện tại $x^{(k)}$. Với mỗi hàng $i$, cộng các đóng góp
+        ngoài đường chéo thành
+        $S_i^{(k)}=\sum_{j\ne i}a_{ij}x_j^{(k)}$.
+      \item Dùng tổng hàng vừa tạo để ghi phần tử mới
+        $x_i^{(k+1)}=(b_i-S_i^{(k)})/a_{ii}$ vào một vector khác.
+      \item Sau khi tạo đủ $n$ phần tử, khi cần kiểm tra thì tính
+        $r^{(k+1)}=b-Ax^{(k+1)}$. Dừng nếu
+        $\lVert r^{(k+1)}\rVert_2/\lVert b\rVert_2\le\varepsilon$; nếu chưa đạt,
+        đổi vai trò hai vector rồi lặp.
+    \end{enumerate}
+  \end{algorithmblock}
+  \vspace{0.24cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \textbf{Chi phí}
+
+      Sau $K$ vòng lặp, ma trận đặc cần $O(Kn^2)$ phép toán và hai vector
+      nghiệm $O(n)$; $K$ là số vòng thực tế trước khi đạt ngưỡng dừng.
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \textbf{Quy tắc cập nhật}
+
+      Không ghi đè $x^{(k)}$ khi còn hàng đang đọc nó; nếu không, thuật toán
+      đã biến thành một phương pháp lặp khác.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Jacobi: Cấu trúc song song}
+  \hidelogo
+  \begin{center}
+  \begin{tikzpicture}[
+    node distance=0.54cm and 0.72cm,
+    box/.style={draw,rounded corners,minimum width=2.35cm,minimum height=.62cm,align=center,font=\scriptsize},
+    every path/.style={-{Latex},thick}]
+    \node[box,fill=softblue] (old) {$x^{(k)}$ dùng chung};
+    \node[box,below left=of old] (r0) {Nhóm hàng 0};
+    \node[box,below=of old] (r1) {Nhóm hàng 1};
+    \node[box,below right=of old] (rp) {Nhóm hàng cuối};
+    \node[box,fill=softred,below=.78cm of r1] (bar) {Chờ hoàn thành vòng $k$};
+    \node[box,fill=softblue,below=.38cm of bar] (new) {$x^{(k+1)}$ dùng chung};
+    \draw (old)--(r0); \draw (old)--(r1); \draw (old)--(rp);
+    \draw (r0)--(bar); \draw (r1)--(bar); \draw (rp)--(bar); \draw (bar)--(new);
+  \end{tikzpicture}
+  \end{center}
+  \begin{itemize}
+    \item Trong vòng $k$, các nhóm hàng cùng đọc $x^{(k)}$ và đồng thời tính
+      các phần tử khác nhau của $x^{(k+1)}$.
+    \item Khi kiểm tra hội tụ, các hàng đồng thời tạo phần dư; các tổng cục bộ
+      được hợp nhất thành chuẩn phần dư.
+    \item Vòng $k+1$ chỉ bắt đầu sau khi toàn bộ $x^{(k+1)}$ và quyết định
+      dừng đã hoàn tất.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Jacobi: PCAM}
+  \hidelogo
+  \small
+  \renewcommand{\arraystretch}{1.42}
+  \begin{tabularx}{\textwidth}{@{}p{0.19\textwidth}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{P — Phân hoạch} & Với mỗi hàng, tách các tích $a_{ij}x_j^{(k)}$,
+    tổng hàng và tác vụ tạo $x_i^{(k+1)}$. Kiểm tra dừng là một reduction riêng. \\
+    \midrule
+    \textbf{C — Giao tiếp} & Mọi hàng cùng đọc $x^{(k)}$. Tổng hàng phải xong
+    trước khi ghi $x_i^{(k+1)}$; toàn bộ vector mới phải xong trước vòng sau. \\
+    \midrule
+    \textbf{A — Gộp} & Gộp nhân, cộng và cập nhật theo từng hàng; có thể gom
+    nhiều hàng liên tiếp. Không tạo mảng chứa $n(n-1)$ tích trung gian. \\
+    \midrule
+    \textbf{M — Ánh xạ} & Phân dải hàng gần bằng nhau. Một đơn vị xử lý cả
+    hàng, hoặc một nhóm chia các cột rồi reduction trong hàng. \\
+    \bottomrule
+  \end{tabularx}
+\end{frame}
+
+\begin{frame}{Jacobi: OpenMP, MPI và CUDA}
+  \hidelogo
+  \footnotesize
+  Bảng ghép luồng của một vòng Jacobi với API dùng để chia hàng, tạo
+  $x^{(k+1)}$ và chốt vòng. Cả ba cách đều duy trì hai vùng nhớ nghiệm riêng.
+
+  \vspace{0.15cm}
+  \renewcommand{\arraystretch}{1.30}
+  \begin{tabularx}{\textwidth}{@{}c>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    & \textbf{OpenMP} & \textbf{MPI} & \textbf{CUDA} \\
+    \midrule
+    \textbf{Chia hàng} & \api{omp for schedule(static)} giao dải hàng liên tiếp cho thread; \api{omp simd} hỗ trợ phép cộng trong hàng. & \api{MPI\_Scatterv} giao dải hàng của $A$ và $b$ cho từng rank. & Mỗi CUDA block phụ trách một hàng; các thread trong block chia các cột. \\
+    \textbf{Tạo phần tử mới} & Thread ghi trực tiếp đoạn $x^{(k+1)}$ của mình trong vùng nhớ chung. & Rank tạo đoạn nghiệm cục bộ rồi \api{MPI\_Allgatherv} ghép thành vector đầy đủ. & Các thread giảm tổng hàng trong block; một thread ghi $x_i^{(k+1)}$. \\
+    \textbf{Chốt vòng} & Barrier bảo đảm mọi hàng đã xong; \api{single} đổi vai trò hai vector. & Mọi rank nhận vector mới; \api{MPI\_Allreduce} cho cùng quyết định dừng. & Thứ tự các kernel trong cùng stream bảo đảm vòng sau chỉ đọc vector đã hoàn tất. \\
+    \bottomrule
+  \end{tabularx}
+
+  \smallskip
+  \textbf{Bất biến:} vòng $k$ chỉ đọc $x^{(k)}$ và chỉ ghi $x^{(k+1)}$;
+  sau ranh giới đồng bộ, hai vùng nhớ mới đổi vai trò.
+\end{frame}
+

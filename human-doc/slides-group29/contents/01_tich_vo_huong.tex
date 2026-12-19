@@ -1,0 +1,162 @@
+\section{Tích vô hướng}
+
+\begin{frame}{Tích vô hướng: Tổng quan}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{problemblock}{Tổng các tích tương ứng}
+        \[
+          s=a^Tb=\sum_{i=0}^{n-1}a_i b_i
+        \]
+        $a,b\in\mathbb{R}^n$ là hai vector đầu vào; $s$ là một giá trị
+        vô hướng đầu ra.
+        Mỗi phần tử đầu vào đóng góp đúng một tích vào kết quả cuối.
+      \end{problemblock}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Vai trò trong đồ án}
+
+      Tích vô hướng là bài toán độc lập và cũng là phép reduction xuất
+      hiện hai lần trong mỗi vòng CG.
+      \begin{itemize}
+        \item Khối lượng tính: $O(n)$.
+        \item Bộ nhớ phụ tuần tự: $O(1)$.
+        \item Nút thắt song song: hợp nhất các tổng cục bộ.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Tích vô hướng: Thuật toán tuần tự}
+  \hidelogo
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.45\textwidth}
+      \begin{algorithmblock}{Cộng dồn tuần tự}
+        \begin{enumerate}
+          \item Khởi tạo tổng đang có $s^{(0)}=0$.
+          \item Với $i=0,1,\ldots,n-1$, tính tích $a_i b_i$ rồi cập nhật
+            \[
+              s^{(i+1)}=s^{(i)}+a_i b_i.
+            \]
+          \item Sau khi dùng hết $n$ cặp phần tử, trả về
+            $\boxed{s=s^{(n)}}$.
+        \end{enumerate}
+        Ở đây $s^{(i)}$ là tổng của $i$ tích đầu tiên, không phải một đầu vào mới.
+      \end{algorithmblock}
+    \end{column}
+    \begin{column}{0.51\textwidth}
+      \textbf{Phụ thuộc trong vòng lặp}
+      \begin{center}
+      \begin{tikzpicture}[
+    node distance=.34cm,
+        box/.style={draw,rounded corners,minimum width=2.3cm,minimum height=.62cm,align=center,font=\scriptsize},
+        every path/.style={-{Latex},thick}]
+        \node[box] (s0) {$s^{(0)}=0$};
+        \node[box,below=of s0] (s1) {$s^{(1)}=s^{(0)}+a_0b_0$};
+        \node[box,below=of s1] (s2) {$s^{(2)}=s^{(1)}+a_1b_1$};
+        \node[below=.14cm of s2] (dots) {$\vdots$};
+        \node[box,below=.14cm of dots,fill=softblue] (sn) {$s^{(n)}=s^{(n-1)}+a_{n-1}b_{n-1}$};
+        \draw (s0)--(s1); \draw (s1)--(s2); \draw (s2)--(dots); \draw (dots)--(sn);
+      \end{tikzpicture}
+      \end{center}
+      Mỗi phép nhân độc lập, nhưng phép cộng tuần tự phải chờ tổng của bước trước;
+      đây là chỗ cần tổ chức lại khi song song hóa.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Tích vô hướng: Cấu trúc song song}
+  \hidelogo
+  \begin{center}
+  \begin{tikzpicture}[
+    node distance=.68cm and .75cm,
+    value/.style={draw,rounded corners,fill=softblue,minimum width=1.35cm,minimum height=.62cm,font=\small},
+    sum/.style={draw,rounded corners,minimum width=2.45cm,minimum height=.68cm,font=\small},
+    result/.style={draw,rounded corners,fill=softred,minimum width=2.8cm,minimum height=.72cm,font=\small\bfseries},
+    every path/.style={-{Latex},thick}]
+    \node[value] (v0) {$a_0b_0$};
+    \node[value,right=of v0] (v1) {$a_1b_1$};
+    \node[value,right=1.45cm of v1] (v2) {$a_2b_2$};
+    \node[value,right=of v2] (v3) {$a_3b_3$};
+    \node[sum,below=.75cm of v0,xshift=.72cm] (l0) {Tổng cục bộ 0};
+    \node[sum,below=.75cm of v2,xshift=.72cm] (l1) {Tổng cục bộ 1};
+    \node[result,below=.8cm of l0,xshift=2.2cm] (s) {$s=a^Tb$};
+    \draw (v0)--(l0); \draw (v1)--(l0);
+    \draw (v2)--(l1); \draw (v3)--(l1);
+    \draw (l0)--(s); \draw (l1)--(s);
+  \end{tikzpicture}
+  \end{center}
+
+  \begin{enumerate}
+    \item Các tích $a_i b_i$ độc lập nên được tính đồng thời.
+    \item Mỗi nhóm cộng các tích thuộc dải của mình thành một tổng cục bộ.
+    \item Các tổng cục bộ được hợp nhất theo cây để thu được $s=a^Tb$.
+  \end{enumerate}
+
+  Thứ tự cộng thay đổi có thể làm kết quả số chấm động khác vài bit nhưng
+  vẫn phải nằm trong ngưỡng sai số cho phép.
+\end{frame}
+
+\begin{frame}{Tích vô hướng: PCAM}
+  \hidelogo
+  \small
+  \renewcommand{\arraystretch}{1.42}
+  \begin{tabularx}{\textwidth}{@{}p{0.19\textwidth}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{P — Phân hoạch} & Tạo $n$ tác vụ; tác vụ thứ $i$ tính $a_ib_i$. Các kết quả
+    đi vào cây cộng; mỗi nút cha chỉ phụ thuộc hai nút con tương ứng. \\
+    \midrule
+    \textbf{C — Giao tiếp} & Hai tác vụ tích không trao đổi với nhau. Nút cha
+    chỉ chạy khi kết quả con đã sẵn sàng; mỗi giá trị trung gian có một nơi ghi. \\
+    \midrule
+    \textbf{A — Gộp} & Gom một dải liên tiếp thành một tổng cục bộ. Chỉ các
+    tổng cục bộ đi vào reduction, không cần lưu vector gồm toàn bộ $n$ tích. \\
+    \midrule
+    \textbf{M — Ánh xạ} & Chia dải gần bằng nhau và giữ chỉ số liên tiếp. Số
+    tác vụ giảm dần ở các tầng trên của cây nên mức song song cũng giảm. \\
+    \bottomrule
+  \end{tabularx}
+\end{frame}
+
+\begin{frame}{Tích vô hướng: OpenMP, MPI và CUDA}
+  \hidelogo
+  Cả ba mô hình đều chia dải dữ liệu, tạo tổng cục bộ rồi hợp nhất thành $s$;
+  bảng dưới đây ghép từng bước của luồng đó với API tương ứng.
+
+  \vspace{0.15cm}
+  \small
+  \renewcommand{\arraystretch}{1.35}
+  \begin{tabularx}{\textwidth}{@{}c>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    & \textbf{OpenMP} & \textbf{MPI} & \textbf{CUDA} \\
+    \midrule
+    \textbf{Chia việc} & \api{omp for simd} chia dải liên tiếp cho các thread. & \api{MPI\_Scatterv} giao hai dải vector gần bằng nhau cho mỗi rank. & Vòng lặp grid-stride giao nhiều chỉ số cho mỗi thread. \\
+    \textbf{Tính cục bộ} & Mỗi thread cộng dồn trên dải của mình; \api{schedule(static)} giữ tải cân bằng. & Mỗi rank chỉ đọc dải mình sở hữu và tạo đúng một tổng cục bộ. & Thread cộng riêng, rồi hợp nhất trong warp và block bằng bộ nhớ chia sẻ. \\
+    \textbf{Hợp nhất} & \api{reduction(+:s)} tạo giá trị $s$ dùng chung. & \api{MPI\_Allreduce} cộng các tổng và trả cùng $s$ cho mọi rank. & Mỗi block xuất một tổng; kernel kế tiếp tiếp tục giảm cho tới một giá trị. \\
+    \bottomrule
+  \end{tabularx}
+
+\end{frame}
+
+\begin{frame}{Tích vô hướng: Cấu hình và kết quả}
+  \hidelogo
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \textbf{PLACEHOLDER: Cấu hình đo}
+        \begin{itemize}
+          \item Kích thước vector: \texttt{<bổ sung>}.
+          \item Số thread/rank: \texttt{<bổ sung>}.
+          \item Số thread/block CUDA: \texttt{<bổ sung>}.
+          \item Số lượt làm nóng và số lượt đo: \texttt{<bổ sung>}.
+        \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{PLACEHOLDER: Kết quả}
+        \begin{itemize}
+          \item Bảng kích thước $\times$ thread/rank.
+          \item Thời gian tuần tự, OpenMP, MPI và CUDA.
+          \item Biểu đồ speedup và efficiency.
+          \item Phân tích chi phí reduction và điểm hòa vốn CPU--GPU.
+        \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}

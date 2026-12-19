@@ -375,7 +375,20 @@ Nhật ký ghi nhận các lượt trao đổi về chọn đề tài và lập 
 - **Phần đã sử dụng** — Kết quả verified `results/verified/lightning-openmp-cpu/`, `benchmarks/environments/lightning-openmp-cpu-16-20261219.json`, cập nhật metadata cấu hình, `human-doc/openmp_benchmark.md`, ba tài liệu tối ưu OpenMP, ba hình `human-doc/figures/openmp-*.svg`, `plot_openmp_results.py`, phép tổng hợp `scaling.csv`, README và dấu trạng thái tài liệu CPU cũ.
 - **Chỉnh sửa của nhóm** — Main chỉ dùng 16 core vật lý, không dùng 32 hardware thread. Efficiency được tính từ OpenMP 1 luồng, không lấy backend tuần tự riêng, vì Jacobi/CG OpenMP 1 luồng nhanh hơn do đường mã và SIMD khác. Báo cáo vẫn giữ speedup ứng dụng so với backend tuần tự như một chỉ số riêng. Không suy đoán credit do không có số dư đầu/cuối.
 - **Kiểm chứng** — Trên Lightning: ba preset build thành công và mỗi preset đạt 2/2 CTest; validation/pilot/main không có measurement lỗi. Local: archive nguồn và bản tải cùng SHA-256 `5d475986...49b7ea`; `raw.jsonl` main khớp SHA-256 `9d503b8c...465e`; 486 `run_id` duy nhất, 81 cấu hình có đúng năm measurement, mọi stderr rỗng, mọi record ghi `OMP_PLACES=cores`; phần dư lớn nhất `9,243e-11`, sai số nghiệm lớn nhất `1,747e-10`, số vòng không đổi. Kiểm tra JSON/Python, runner test và `git diff --check` đạt; ba SVG tạo lại có checksum không đổi. SDK xác nhận Studio `Stopped` sau khi đồng bộ.
-- **Commit/issue liên quan** — lastest commit - complete OpenMP CPU benchmark
+- **Commit/issue liên quan** — `0349e9d` (complete OpenMP CPU benchmark).
+
+## 29. Hoàn thiện project slide Nhóm 29
+
+- **Thời gian** — 20/12/2026.
+- **Người sử dụng** — Đoàn Vĩnh Nhân.
+- **Công cụ/mô hình** — Codex.
+- **Mục đích** — Đóng gói bài trình bày thành một project LaTeX độc lập trong repository, lưu cùng nguồn, tài nguyên và PDF cuối để nhóm có thể biên dịch lại hoặc sử dụng trực tiếp.
+- **Prompt chính hoặc bản tóm tắt** — Tạo một thư mục riêng cho project slide, lưu cả tệp `.tex` và PDF, sau đó commit và push lên repository. Project phải giữ cấu trúc nội dung đã hoàn thiện, tài nguyên hình ảnh, tài liệu tham khảo và không đưa các tệp phụ do LaTeX sinh ra vào Git.
+- **Kết quả** — Hoàn thiện `human-doc/slides-group29/` với `main.tex`, các tệp nội dung theo phần, biểu đồ, logo, BibTeX, hướng dẫn biên dịch, tệp bỏ qua sản phẩm trung gian và hai bản PDF giống nhau gồm đầu ra trực tiếp cùng bản đặt tên để nộp. Bài trình bày gồm 61 trang, bao quát tích vô hướng, Jacobi, Blocked Cholesky, CG, cấu hình và kết quả OpenMP/MPI/CUDA. Các khối bài toán, thuật toán, tính chất và kết luận dùng màu riêng; tiêu đề mỗi khối mô tả trực tiếp nội dung thay vì dùng nhãn chung chung.
+- **Phần đã sử dụng** — Toàn bộ project trong `human-doc/slides-group29/`, gồm nguồn LaTeX, `contents/`, `images/`, `ref.bib`, logo, `README.md`, `.gitignore`, `main.pdf` và `nhom-29-giai-he-tuyen-tinh-song-song.pdf`.
+- **Chỉnh sửa của nhóm** — Bài trình bày giữ trang bìa của template, tổ chức từng bài toán theo thứ tự tuần tự, cấu trúc song song, PCAM và ánh xạ OpenMP/MPI/CUDA; phần benchmark được đặt riêng ở phần cấu hình và kết quả. Các góp ý về cỡ chữ, khoảng cách, khối nội dung, màu và tiêu đề khối, chú thích ký hiệu, mục lục theo phần, bảng thuật toán Cholesky và tránh logo che nội dung đã được phản ánh trong nguồn cuối.
+- **Kiểm chứng** — Biên dịch lại bằng `latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex`; kiểm tra PDF có 61 trang bằng `pdfinfo`; xác nhận `main.pdf` và bản PDF đặt tên có cùng SHA-256; chạy `git diff --check` và kiểm tra danh sách tệp staged để bảo đảm không có sản phẩm trung gian LaTeX.
+- **Commit/issue liên quan** — lastest commit - add slide project
 
 
 

@@ -1,0 +1,15 @@
+# LaTeX build artifacts. Keep source files, figures and final PDFs in Git.
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.nav
+*.out
+*.run.xml
+*.snm
+*.synctex.gz
+*.toc
+*.vrb
+

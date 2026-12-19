@@ -1,0 +1,31 @@
+\begin{frame}{Bài toán và phạm vi đồ án}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{problemblock}{Hệ tuyến tính cần giải}
+        \[
+          Ax=b,\qquad A\in\mathbb{R}^{n\times n},\quad x,b\in\mathbb{R}^{n}
+        \]
+        $A$ là ma trận hệ số, $b$ là vế phải đã biết và $x$ là nghiệm cần
+        tìm. Mục tiêu là tìm $x$ thỏa mãn đồng thời toàn bộ $n$ phương trình.
+      \end{problemblock}
+
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \textbf{Mục tiêu}
+        \begin{enumerate}
+          \item Thiết kế song song bằng PCAM.
+          \item Cài đặt tuần tự, OpenMP, MPI và CUDA.
+          \item Đo thời gian, speedup và efficiency.
+          \item Kiểm chứng nghiệm trên cùng dữ liệu.
+        \end{enumerate}
+
+      \medskip
+      \textbf{Phạm vi}
+      \begin{itemize}
+        \item Tích vô hướng là phép toán cơ sở dùng trong chuẩn, phần dư và CG.
+        \item Ba bộ giải: Jacobi, Blocked Cholesky và CG.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+

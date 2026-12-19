@@ -1,0 +1,178 @@
+\documentclass[aspectratio=169,notheorems]{beamer}
+\usepackage[utf8]{vietnam}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{multicol}
+\usepackage{natbib}
+\usepackage{bibentry}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage{hyperref}
+\usepackage{tabularx}
+\usepackage{adjustbox}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins}
+
+\hypersetup{bookmarks=true,colorlinks=false}
+\renewcommand{\newblock}{\hspace{.11em}}
+
+\usetheme{Madrid}
+\usefonttheme{default}
+\definecolor{UBCblue}{RGB}{0,60,153}
+\definecolor{lightgreen}{RGB}{0,153,76}
+\definecolor{softblue}{RGB}{232,240,252}
+\definecolor{softred}{RGB}{252,234,234}
+\definecolor{softgreen}{RGB}{235,248,241}
+\definecolor{softgold}{RGB}{255,247,225}
+\definecolor{deepred}{RGB}{178,34,34}
+\definecolor{deepgold}{RGB}{184,117,0}
+\definecolor{codegray}{RGB}{247,247,247}
+\usecolortheme[named=UBCblue]{structure}
+\usefonttheme[onlylarge]{structurebold}
+\usefonttheme{professionalfonts}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamerfont{small}{size=\small}
+\setbeamerfont{script}{size=\scriptsize}
+\setbeamerfont{tiny}{size=\tiny}
+\setbeamersize{text margin left=0.55cm,text margin right=0.55cm}
+
+\makeatletter
+\setbeamertemplate{footline}{
+  \leavevmode
+  \hbox{
+    \begin{beamercolorbox}[wd=.4\paperwidth,ht=2.25ex,dp=1ex,center]{author in head/foot}
+      \usebeamerfont{author in head/foot}\insertshortauthor
+    \end{beamercolorbox}
+    \begin{beamercolorbox}[wd=.2\paperwidth,ht=2.25ex,dp=1ex,center]{title in head/foot}
+      \usebeamerfont{title in head/foot}\insertshorttitle
+    \end{beamercolorbox}
+    \begin{beamercolorbox}[wd=.4\paperwidth,ht=2.25ex,dp=1ex,right,rightskip=0.3cm]{date in head/foot}
+      \usebeamerfont{date in head/foot}\insertshortdate{}\hspace*{2em}
+      \insertframenumber{} / \inserttotalframenumber
+    \end{beamercolorbox}
+  }
+  \vskip0pt
+}
+\makeatother
+
+\lstset{
+  basicstyle=\ttfamily\fontsize{7.45}{8.55}\selectfont,
+  backgroundcolor=\color{codegray},
+  frame=single,
+  rulecolor=\color{gray!35},
+  numbers=none,
+  showstringspaces=false,
+  columns=fullflexible,
+  breaklines=true,
+  keepspaces=true,
+  tabsize=2
+}
+
+\newcommand{\best}[1]{\textbf{\color{UBCblue}#1}}
+\newcommand{\api}[1]{\texttt{#1}}
+\newcommand{\hidelogo}{\setbeamertemplate{logo}{}}
+\tcbset{
+  semanticblock/.style={
+    enhanced,
+    coltitle=white,
+    fonttitle=\bfseries,
+    boxrule=0.8pt,
+    arc=2.2mm,
+    outer arc=2.2mm,
+    boxsep=0pt,
+    left=2.8mm,
+    right=2.8mm,
+    top=1.8mm,
+    bottom=1.8mm,
+    toptitle=1.1mm,
+    bottomtitle=1.1mm,
+    before skip=0pt,
+    after skip=0pt
+  }
+}
+\newtcolorbox{problemblock}[1]{semanticblock,title={#1},colframe=UBCblue,colback=softblue,colbacktitle=UBCblue}
+\newtcolorbox{algorithmblock}[1]{semanticblock,title={#1},colframe=lightgreen!75!black,colback=softgreen,colbacktitle=lightgreen!75!black}
+\newtcolorbox{propertyblock}[1]{semanticblock,title={#1},colframe=deepgold,colback=softgold,colbacktitle=deepgold}
+\newtcolorbox{conclusionblock}[1]{semanticblock,title={#1},colframe=deepred,colback=softred,colbacktitle=deepred}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newenvironment{splitresulttable}
+  {\begin{table}\centering\begin{minipage}{11.45cm}%
+   \setlength{\tabcolsep}{4.5pt}\raggedright}
+  {\end{minipage}\end{table}}
+\newcommand{\pcamtable}[1]{
+  \vspace{0.05cm}
+  \begingroup
+  \setlength{\tabcolsep}{3.2pt}
+  \renewcommand{\arraystretch}{1.30}
+  \footnotesize
+  #1
+  \endgroup
+}
+
+\title[Hệ tuyến tính song song]{GIẢI HỆ TUYẾN TÍNH SONG SONG TRÊN CPU VÀ GPU}
+\subtitle{Tích vô hướng, Jacobi, Conjugate Gradient và Blocked Cholesky}
+\author[Nhóm 29]{NHÓM 29}
+\date{Hà Nội, 2026}
+\institute[]{
+  \begin{tabular}{l l}
+    Học phần: & Tính toán song song \\
+    Nội dung: & Thiết kế PCAM và thực nghiệm OpenMP, MPI, CUDA
+  \end{tabular}
+}
+
+\logo{\includegraphics[scale=0.16]{fami-logo.png}}
+\graphicspath{{images/}}
+
+\AtBeginSection[]{
+  \begin{frame}{Nội dung}
+    \tableofcontents[
+      currentsection,
+      sectionstyle=show/shaded,
+      subsectionstyle=hide
+    ]
+  \end{frame}
+}
+
+\begin{document}
+\nobibliography*
+
+\begin{frame}[plain,t]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Nội dung}
+  \tableofcontents
+\end{frame}
+
+% Các frame nội dung dùng gần hết chiều cao; bỏ logo để không che chữ, bảng và hình.
+\logo{}
+
+\input{contents/00_tong_quan}
+\input{contents/01_tich_vo_huong}
+\input{contents/02_jacobi}
+\input{contents/04_cholesky}
+\input{contents/03_cg}
+\input{contents/05_cau_hinh_ket_qua}
+
+\begin{frame}{Tài liệu tham khảo}
+  \bibliographystyle{plain}
+  \bibliography{ref}
+\end{frame}
+
+\begin{frame}
+  \centering
+  \vfill
+  {\LARGE\bfseries\color{UBCblue} Xin trân trọng cảm ơn!}
+
+  \vspace{0.35cm}
+  {\large Nhóm 29}
+  \vfill
+\end{frame}
+
+\end{document}

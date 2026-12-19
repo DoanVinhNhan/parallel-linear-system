@@ -1,0 +1,130 @@
+\begin{frame}{Dữ liệu}
+  \hidelogo
+  \small
+  Với ma trận vuông cấp $n$, chọn nghiệm tham chiếu $x^*$ rồi tạo vế phải
+  $b=Ax^*$. Mọi bộ giải bắt đầu từ cùng vector ban đầu $x_0=0$.
+  \begin{table}
+    \centering
+    \begin{tabular}{@{}rrr@{}}
+      \toprule
+      $n$ & Số phần tử $A$ & Dung lượng $A$ FP64 \\
+      \midrule
+      1.024 & 1.048.576 & 8 MiB \\
+      4.096 & 16.777.216 & 128 MiB \\
+      9.604 & 92.236.816 & 703,7 MiB \\
+      \bottomrule
+    \end{tabular}
+  \end{table}
+
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \textbf{Đầu vào dùng chung}
+      \begin{itemize}
+        \item Ma trận đặc lưu theo hàng, kiểu FP64.
+        \item Mọi phiên bản dùng cùng ma trận $A$, vế phải $b$, nghiệm đầu
+          $x_0$ và nghiệm tham chiếu $x^*$.
+        \item Ba kích thước phủ từ kiểm thử nhỏ đến tải lớn.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Điều kiện bài toán}
+      \begin{itemize}
+        \item $A$ đối xứng xác định dương, phù hợp với CG và Cholesky.
+        \item $A$ chéo trội nghiêm ngặt, bảo đảm Jacobi hội tụ.
+        \item $x^*$ dùng để kiểm tra sai số nghiệm.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Môi trường đo}
+  \hidelogo
+  \small
+  \begin{table}
+    \centering
+    \renewcommand{\arraystretch}{1.22}
+    \begin{tabularx}{\textwidth}{@{}lXXX@{}}
+      \toprule
+      & \textbf{CPU OpenMP/MPI} & \textbf{GPU L4} & \textbf{GPU A100} \\
+      \midrule
+      CPU & AMD EPYC 7B13, 16 core & Intel Xeon, 4 core & Intel Xeon, 6 core \\
+      Bộ nhớ & 125 GiB RAM & L4 23 GiB, 31,3 GiB RAM & A100 80 GiB, 167 GiB RAM \\
+      Cấu hình chính & 1--16 thread/rank & 128 thread/block & 128 thread/block \\
+      Công cụ & G++ 13.3, Open MPI 4.1.6 & CUDA, Release, FP64 & CUDA 13.0, Release, FP64 \\
+      \bottomrule
+    \end{tabularx}
+  \end{table}
+
+\end{frame}
+
+\begin{frame}{Quy trình đo}
+  \hidelogo
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \textbf{Quy trình đo}
+      \begin{enumerate}
+        \item Một lượt làm nóng.
+        \item Năm lượt đo độc lập.
+        \item Lấy trung vị làm thời gian đại diện.
+        \item Giữ giá trị nhỏ nhất--lớn nhất để nhận biết độ phân tán.
+        \item Tính speedup từ đúng mốc tuần tự của cùng máy.
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \textbf{Điều kiện chấp nhận kết quả}
+      \begin{itemize}
+        \item Nghiệm cuối được kiểm tra lại bằng $b-Ax$.
+        \item Số vòng Jacobi và CG phải nhất quán giữa các phiên bản.
+        \item Bản CUDA qua memcheck, initcheck, synccheck và racecheck.
+        \item Đợt khảo sát tham số tách khỏi đợt đo chính.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \medskip
+  Gọi $T_p$ là trung vị thời gian khi dùng $p$ đơn vị xử lý. Khi đó
+  $S_p=T_1/T_p$ là speedup và $E_p=S_p/p$ là efficiency.
+
+  \medskip
+  \textbf{Nguyên tắc so sánh.} Mỗi speedup dùng mốc tuần tự trên cùng máy.
+  L4 và A100 chỉ được so bằng thời gian CUDA với cùng cấu hình khởi chạy;
+  không tính speedup giữa hai CPU đi kèm khác nhau.
+\end{frame}
+
+\begin{frame}{Kiểm chứng độ đúng}
+  \hidelogo
+  \small
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \textbf{Kết quả kiểm chứng}
+      \begin{itemize}
+        \item OpenMP và MPI: 405/405 lượt hợp lệ ở mỗi phiên bản; L4 và A100:
+          135/135 lượt hợp lệ trên mỗi GPU.
+        \item Phần dư tương đối lớn nhất: $9{,}243\times10^{-11}$.
+        \item Sai số nghiệm tương đối lớn nhất: $1{,}747\times10^{-10}$.
+      \end{itemize}
+      \begin{center}
+      \begin{tabular}{@{}rrr@{}}
+        \toprule
+        $n$ & Jacobi & CG \\
+        \midrule
+        1.024 & 130 vòng & 31 vòng \\
+        4.096 & 140 vòng & 33 vòng \\
+        9.604 & 150 vòng & 33 vòng \\
+        \bottomrule
+      \end{tabular}
+      \end{center}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \textbf{Ý nghĩa}
+      \begin{itemize}
+        \item Speedup không đổi lấy việc nới ngưỡng sai số.
+        \item Thứ tự reduction FP64 khác nhau chỉ tạo sai khác làm tròn nhỏ.
+        \item Số vòng Jacobi và CG không đổi giữa các phiên bản.
+        \item Cholesky được kiểm tra bằng nghiệm cuối, không chỉ bằng trạng
+          thái phân rã.
+      \end{itemize}
+      \textbf{Phạm vi.} Kết quả áp dụng cho ma trận đặc SPD, ba kích thước,
+      một máy CPU và một GPU; chưa có phép đo nhiều máy hoặc nhiều GPU.
+    \end{column}
+  \end{columns}
+\end{frame}

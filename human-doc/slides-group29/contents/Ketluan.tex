@@ -1,0 +1,72 @@
+\begin{frame}{Đánh giá ba bộ giải}
+  \hidelogo
+  \small
+  \begin{table}
+    \centering
+    \begin{tabularx}{\textwidth}{@{}lXXX@{}}
+      \toprule
+      & \textbf{Jacobi} & \textbf{CG} & \textbf{Blocked Cholesky} \\
+      \midrule
+      Thời gian tuyệt đối & Trung bình, nhiều vòng & \best{Nhanh nhất trên bộ dữ liệu đã đo} & Chậm nhất cho một vế phải \\
+      Khả năng song song & Đều theo hàng & Đều ở nhân ma trận--vector, bị reduction khóa & Tốt ở cập nhật ma trận còn lại \\
+      Khả năng mở rộng trên CPU & Bị băng thông giới hạn & Bị băng thông và reduction & \best{Tốt nhất với OpenMP} \\
+      Lợi ích GPU & Cao khi bài đủ lớn & Cao ở phần giải; tổng thời gian chịu chi phí đồng bộ & \best{Speedup phần giải L4 lớn nhất} \\
+      Khi nên dùng & Cần thuật toán đơn giản, dễ phân phối & Hệ SPD, cần nghiệm nhanh & Nhiều vế phải hoặc cần phân rã trực tiếp \\
+      \bottomrule
+    \end{tabularx}
+  \end{table}
+\end{frame}
+
+\begin{frame}{Nguyên nhân giới hạn speedup}
+  \hidelogo
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.32\textwidth}
+      \textbf{Jacobi}
+        \begin{itemize}
+          \item Nhân ma trận--vector đọc nhiều dữ liệu.
+          \item Barrier mỗi vòng.
+          \item MPI ghép vector mỗi vòng.
+        \end{itemize}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \textbf{CG}
+        \begin{itemize}
+          \item Hai reduction nối tiếp.
+          \item Giá trị vô hướng nằm trên đường găng.
+          \item Ít vòng nên chi phí phụ chiếm tỷ lệ lớn.
+        \end{itemize}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \textbf{Cholesky}
+        \begin{itemize}
+          \item Phân rã block chéo có phần tuần tự.
+          \item Mức song song giảm về cuối.
+          \item Kernel tự viết chưa bằng thư viện tối ưu.
+        \end{itemize}
+    \end{column}
+  \end{columns}
+
+  \textbf{Mẫu số chung.} Phần tuần tự theo Amdahl, băng thông bộ nhớ, truyền
+  thông tập thể, khởi tạo GPU và truyền dữ liệu đặt trần cho speedup. Thuật
+  toán khác nhau ở giới hạn xuất hiện trước.
+\end{frame}
+
+\begin{frame}{Kết luận và hướng phát triển}
+  \hidelogo
+  \begin{conclusionblock}{Kết luận về thiết kế và hiệu năng}
+    \begin{enumerate}
+      \item PCAM giúp giữ thiết kế thuật toán độc lập phần cứng, sau đó mới ánh
+      xạ sang thread OpenMP, rank MPI và block/thread CUDA.
+      \item Trên một máy CPU, OpenMP là lựa chọn thực dụng hơn MPI về thời gian
+      tuyệt đối. MPI vẫn có giá trị cho thiết kế phân tán và bước tiến tới nhiều máy.
+      \item CUDA đem lại lợi ích rõ khi bài toán đủ lớn. A100 vượt L4 mạnh ở
+      Jacobi và CG, còn Cholesky cần tiếp tục tối ưu các kernel.
+      \item CG nhanh nhất trên ba bộ dữ liệu hiện tại. Cholesky có khả năng mở
+      rộng trên CPU tốt nhất ở bài lớn. Jacobi minh họa rõ nhất cách song song theo hàng.
+    \end{enumerate}
+  \end{conclusionblock}
+
+  \textbf{Hướng tiếp theo.} Đo độc lập tích vô hướng, MPI trên nhiều máy,
+  nhiều GPU, CUDA Graph, pipelined CG và đối chứng cuBLAS/cuSOLVER. Mỗi mở
+  rộng phải giữ nguyên dữ liệu, ngưỡng đúng và phạm vi đo.
+\end{frame}
