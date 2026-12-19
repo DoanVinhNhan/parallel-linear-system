@@ -1,0 +1,1149 @@
+{
+  "campaign_id": "openmp-lightning-16core-main-block64-v1",
+  "cases": [
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "sequential",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "78199ff2523b5f8d",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "c4476703ada4538e",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "094629d0e0614438",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 2
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "ea9a29a50bb313d7",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 4
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "7d368c60315d15f3",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 6
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "15e146657347560b",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 8
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "3dde318a286115d4",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 10
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "5a4282d5c8aef8fa",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 12
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "eb261e8dc10fa697",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 16
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "sequential",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "d2e67aa97dddea82",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "69175d42037f4fba",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "d1cc51abf82b7a4e",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 2
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "d5932079f1e36bdc",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 4
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "96c99ac73f86a498",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 6
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "f6098a6d681796a0",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 8
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "4cccbf638bb57795",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 10
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "757c7f215c13933d",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 12
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "aac0f9e9a3d19ec6",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 16
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "sequential",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "e12e6d6b109f1cc0",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "ca7bdb6870544cf2",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "e78228d1e8d432dc",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 2
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "3c84005170207007",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 4
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "2bc6b49c4c43165d",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 6
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "b5eb9666a47cbfb9",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 8
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "063be893778f425f",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 10
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "7028b7d1c726597b",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 12
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "044757b9dbcc1471",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 16
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "sequential",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "8c4301c5c3080d28",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "97a6dab48c3cef07",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "bfb74b8bc1ff857c",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 2
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "b3835ccf42ed5d36",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 4
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "b2e0ad2c0a4a5ca8",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 6
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "2214fc1fc3277ae7",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 8
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "dbfb52ac6eea0ccd",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 10
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "cb475b18a0fbc7c6",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 12
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "bd8950a5deb18480",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 16
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "sequential",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "9ed4a1ef9d12a521",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "de02fe2c07e4921d",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "2f81d672574adc03",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 2
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "cb3d769266bc32d6",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 4
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "4ec5ade0f5a3b751",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 6
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "60e13c83f5638fad",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 8
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "10f48811a23e6634",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 10
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "dded34df768b2eba",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 12
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "8afdc84d28e4be94",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 16
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "sequential",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "1a79295b9e6d8711",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "d4d74f92130e5b1f",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "b91834ec4d6d59e0",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 2
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "504e471d208d0732",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 4
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "52c546e206ae02ee",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 6
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "cc8f10b6a50f2f6c",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 8
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "52adb80628a309a9",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 10
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "bc9cdd7f377a058d",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 12
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "2701c9d37c45f641",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 16
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "sequential",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "467953902c3c55c5",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "94b4aa0da50512e0",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "2671bd20016c4954",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 2
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "e0d5aa34bfc896f2",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 4
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "99977b9b057edea9",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 6
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "bba86e319986851b",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 8
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "ec62e9fb49c68693",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 10
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "d663d3d84df60cbc",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 12
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "81161cf026098b02",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 16
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "sequential",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "2240f6abe7d6b701",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "319b06e946662279",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "bf0e8972089a3657",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 2
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "2b793303a5c5e4a7",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 4
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "1db691c01996f13a",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 6
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "e491133562b76dd0",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 8
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "0ccdcac35d09dfe2",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 10
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "6fdbc3f7adea4480",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 12
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "d8a8b89224af0ecf",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 16
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "sequential",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "e9472bb3c0f69cb6",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "c6c1aeba441eb909",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "0c0ab0cbcd639530",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 2
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "b637f3c106daee5f",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 4
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "e74af1cbc705a4a8",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 6
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "b84764f21931d7d5",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 8
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "698fa103610d183d",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 10
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "4099d54dcf47c905",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 12
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "7d6ac482b280bc4d",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 16
+    }
+  ],
+  "config_path": "/teamspace/studios/this_studio/parallel-linear-system-openmp16-f611bf6/configs/benchmark/cpu-lightning-16core-main-block64.json",
+  "config_sha256": "eb4f77ae2ec569ad2210ce59aaeb34beae19dba6c1bfc6812c6a6cabc5e2e662",
+  "created_at_utc": "2026-12-19T16:19:27Z",
+  "mpi_launcher": null,
+  "repetitions": 5,
+  "result_class": "verified",
+  "schema_version": 1,
+  "source_commit": "f611bf68f5e939fc2c3a8b352f799d7e6031f8eb",
+  "source_dirty": false,
+  "warmups": 1
+}

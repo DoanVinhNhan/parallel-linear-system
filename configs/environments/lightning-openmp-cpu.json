@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "status": "ready_to_run",
-  "evidence_level": "planned_from_measured_mpi_host",
+  "status": "benchmark_completed",
+  "evidence_level": "runtime_measured",
   "planned_at": "2026-12-19",
   "provider": "lightning-ai",
   "platform": "Studio",
@@ -49,5 +49,17 @@
     "select exactly one Cholesky block size from the pilot",
     "run exactly one verified main campaign",
     "download and verify results before stopping the Studio"
-  ]
+  ],
+  "execution": {
+    "source_commit": "f611bf68f5e939fc2c3a8b352f799d7e6031f8eb",
+    "debug_ctest": "2/2 passed",
+    "sequential_native_release_ctest": "2/2 passed",
+    "openmp_native_release_ctest": "2/2 passed",
+    "validation": "15/15 measurements passed",
+    "pilot": "108/108 measurements passed; Cholesky block 64 selected",
+    "main": "405/405 measurements passed",
+    "metadata": "benchmarks/environments/lightning-openmp-cpu-16-20261219.json",
+    "report": "human-doc/openmp_benchmark.md",
+    "studio_stopped_after_sync": true
+  }
 }

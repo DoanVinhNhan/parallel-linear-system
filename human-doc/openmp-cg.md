@@ -112,4 +112,6 @@ Khi đo trước/sau tối ưu, phải giữ nguyên số vòng và điều ki�
 
 ## 8. Trạng thái kiểm chứng hiện tại
 
-Trên Lightning AI, Release, sanitizer và native Release đều đạt toàn bộ CTest. Tuning scratch `n=1024` giữ nguyên 31 vòng CG và phần dư thật khoảng `5,13e-11`. Median `solve_ms` là 31,017 ms cho tuần tự; 20,433 ms với OpenMP 1 luồng; 17,961 ms với 2 luồng; 10,228 ms với 4 luồng. Mức 4 luồng có một lượt nhiễu 37,987 ms, nên kết quả ba lượt chỉ dùng xác nhận hướng tối ưu, chưa dùng thay bảng benchmark chính thức.
+Trên Lightning AI, Release, sanitizer và native Release đều đạt toàn bộ CTest. Tuning scratch `n=1024` giữ nguyên 31 vòng CG và phần dư thật khoảng `5,13e-11`. Median `solve_ms` là 31,017 ms cho tuần tự; 20,433 ms với OpenMP 1 luồng; 17,961 ms với 2 luồng; 10,228 ms với 4 luồng. Mức 4 luồng có một lượt nhiễu 37,987 ms, nên kết quả ba lượt này chỉ được giữ làm lịch sử kiểm tra định hướng.
+
+Chiến dịch sạch sau tối ưu trên Lightning 16 core vật lý đã đạt 405/405 measurement cho cả ba bộ giải. Với CG `n=9604`, OpenMP giảm từ 1923,350 ms ở 1 luồng xuống 379,547 ms ở 16 luồng, tương ứng strong scaling 5,067 lần và efficiency 0,317; số vòng giữ nguyên 33. Bảng đầy đủ và phân tích chi phí reduction nằm trong [`openmp_benchmark.md`](openmp_benchmark.md).

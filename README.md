@@ -122,8 +122,11 @@ runner kiểm tra worktree; các thay đổi ở mọi đường dẫn khác v�
 hình và `summary/speedup.csv` ghép mỗi cấu hình song song với bản tuần tự tương
 ứng để tính speedup từ trung vị.
 
-Kết quả CPU chính thức trên Lightning AI được trình bày trong
-[`human-doc/cpu_benchmark.md`](human-doc/cpu_benchmark.md).
+Kết quả CPU cũ trên Studio miễn phí được giữ tại
+[`human-doc/cpu_benchmark.md`](human-doc/cpu_benchmark.md). Benchmark OpenMP đã
+tối ưu trên 16 core vật lý, gồm bảng size × thread, hai loại speedup,
+efficiency, biểu đồ và so sánh trực tiếp với MPI, nằm tại
+[`human-doc/openmp_benchmark.md`](human-doc/openmp_benchmark.md).
 
 ## Build và kiểm thử CUDA trên Lightning AI
 

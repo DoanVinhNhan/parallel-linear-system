@@ -1,5 +1,10 @@
 # Kết quả benchmark CPU trên Lightning AI
 
+> Tài liệu này là kết quả cũ trên Studio miễn phí 4 CPU logic tại commit
+> `257eb99`. Kết quả OpenMP đã tối ưu trên 16 core vật lý nằm tại
+> [`openmp_benchmark.md`](openmp_benchmark.md) và được dùng cho kết luận scaling
+> hiện tại.
+
 ## Phạm vi
 
 Chiến dịch `cpu-lightning-main-v1` so sánh bản tuần tự và OpenMP của Jacobi,

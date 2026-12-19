@@ -230,6 +230,15 @@ def main() -> int:
             record("0123456789abcdef", "run-1", "measurement", "passed", 2.0),
             record("0123456789abcdef", "run-2", "measurement", "passed", 3.0),
             record(
+                "3333333333333333",
+                "omp-one",
+                "measurement",
+                "passed",
+                2.5,
+                "openmp",
+                1,
+            ),
+            record(
                 "1111111111111111",
                 "omp-0",
                 "measurement",
@@ -282,12 +291,14 @@ def main() -> int:
                 stream.write(json.dumps(item) + "\n")
 
         report = aggregate_campaign(campaign_dir)
-        if report["passed_measurements"] != 7:
+        if report["passed_measurements"] != 8:
             raise AssertionError("aggregator should count successful measurements")
-        if report["runner_status_counts"] != {"failed": 1, "passed": 7}:
+        if report["runner_status_counts"] != {"failed": 1, "passed": 8}:
             raise AssertionError("aggregator should preserve failed measurements")
-        if report["speedup_rows"] != 2:
+        if report["speedup_rows"] != 3:
             raise AssertionError("aggregator should pair parallel rows with their baseline")
+        if report["scaling_rows"] != 2:
+            raise AssertionError("aggregator should scale OpenMP from its one-thread row")
 
         summary = (campaign_dir / "summary" / "summary.csv").read_text(
             encoding="utf-8"
@@ -298,16 +309,32 @@ def main() -> int:
             encoding="utf-8"
         ) as stream:
             speedups = list(csv.DictReader(stream))
-        if len(speedups) != 2:
+        if len(speedups) != 3:
             raise AssertionError("speedup output should contain OpenMP and MPI rows")
-        by_backend = {row["backend"]: row for row in speedups}
-        if float(by_backend["openmp"]["solve_speedup"]) != 2.0:
+        by_backend_units = {
+            (row["backend"], row["parallel_units"]): row for row in speedups
+        }
+        if float(by_backend_units[("openmp", "2")]["solve_speedup"]) != 2.0:
             raise AssertionError("solve speedup should use matching medians")
         if (
-            by_backend["mpi"]["ranks"] != "2"
-            or float(by_backend["mpi"]["solve_efficiency"]) != 1.0
+            by_backend_units[("mpi", "2")]["ranks"] != "2"
+            or float(
+                by_backend_units[("mpi", "2")]["solve_efficiency"]
+            )
+            != 1.0
         ):
             raise AssertionError("MPI efficiency should divide speedup by rank count")
+        with (campaign_dir / "summary" / "scaling.csv").open(
+            encoding="utf-8"
+        ) as stream:
+            scaling = list(csv.DictReader(stream))
+        scaling_by_units = {row["parallel_units"]: row for row in scaling}
+        expected_scaling = 2.5 / 1.5
+        if abs(
+            float(scaling_by_units["2"]["solve_scaling_speedup"])
+            - expected_scaling
+        ) > 1.0e-12:
+            raise AssertionError("OpenMP scaling must use its own one-thread row")
 
         fake_binary = campaign_dir / "fake-solver.py"
         fake_binary.write_text(
@@ -348,6 +375,8 @@ def main() -> int:
         )
         if failed["runner_status"] != "failed":
             raise AssertionError("invalid child output must be retained as a failed run")
+        if failed["thread_environment"]["OMP_PLACES"] != "cores":
+            raise AssertionError("benchmark runs should bind OpenMP places to cores")
         if not (campaign_dir / failed["stdout_log"]).is_file():
             raise AssertionError("failed child stdout log must be preserved")
 

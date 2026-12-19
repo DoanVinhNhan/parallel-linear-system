@@ -99,4 +99,6 @@ Benchmark cần tuning lại block size thay vì giữ lựa chọn cũ một c�
 
 Release, sanitizer và native Release đều build và đạt CTest trên Lightning AI. Các ca block size 1, 3, 16 cùng số luồng 1, 2, 4 đều cho nghiệm đúng trong unit test. Smoke test dữ liệu thật `n=1024`, block 64 có phần dư tương đối khoảng `5,29e-16` cho OpenMP.
 
-Tuning scratch cho thấy block 32 là lựa chọn tốt nhất trong lượt đo này: median `solve_ms` 121,946 ms cho tuần tự, 122,154 ms cho OpenMP 1 luồng, 77,063 ms với 2 luồng và 42,443 ms với 4 luồng. Mức 4 luồng có một lượt nhiễu 120,551 ms. Vì kernel dùng chung đã thay đổi, mức giảm lớn so với bảng cũ không thể quy hoàn toàn cho OpenMP; cần chiến dịch sạch và nhiều lượt hơn để tách tác động của truy cập bộ nhớ, SIMD, block size và số luồng.
+Tuning scratch trên máy nhỏ từng cho block 32 là lựa chọn tốt nhất: median `solve_ms` 121,946 ms cho tuần tự, 122,154 ms cho OpenMP 1 luồng, 77,063 ms với 2 luồng và 42,443 ms với 4 luồng. Mức 4 luồng có một lượt nhiễu 120,551 ms. Các số này chỉ được giữ làm lịch sử, không dùng để khóa cấu hình máy 16 core.
+
+Pilot sạch trên Lightning 16 core vật lý đo lại block 32/64 ở `n=4096`, 16 luồng và chọn block 64: 561,951 ms so với 581,306 ms. Trong main, Cholesky `n=9604` giảm từ 95520,655 ms ở OpenMP 1 luồng xuống 6894,431 ms ở 16 luồng, tương ứng strong scaling 13,855 lần và efficiency 0,866. Bảng đầy đủ nằm trong [`openmp_benchmark.md`](openmp_benchmark.md).

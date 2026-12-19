@@ -209,6 +209,103 @@ def aggregate_campaign(campaign_dir: Path) -> dict[str, Any]:
         writer.writeheader()
         writer.writerows(speedup_rows)
 
+    scaling_fields = [
+        "dataset_id",
+        "solver",
+        "backend",
+        "threads",
+        "ranks",
+        "threads_per_block",
+        "block_size",
+        "valid_runs",
+        "baseline_solve_ms_median",
+        "parallel_solve_ms_median",
+        "solve_scaling_speedup",
+        "baseline_total_ms_median",
+        "parallel_total_ms_median",
+        "total_scaling_speedup",
+        "parallel_units",
+        "solve_scaling_efficiency",
+    ]
+
+    def row_parallel_units(row: dict[str, Any]) -> int | None:
+        if row["backend"] == "openmp":
+            return int(row["threads"])
+        if row["backend"] == "mpi" and row["ranks"] != "":
+            return int(row["ranks"])
+        return None
+
+    scaling_baselines: dict[tuple[Any, ...], dict[str, Any]] = {}
+    for row in rows:
+        units = row_parallel_units(row)
+        if units != 1:
+            continue
+        key = (
+            row["dataset_id"],
+            row["solver"],
+            row["backend"],
+            row["block_size"],
+            row["threads_per_block"],
+        )
+        scaling_baselines[key] = row
+
+    scaling_rows: list[dict[str, Any]] = []
+    for row in rows:
+        units = row_parallel_units(row)
+        if units is None:
+            continue
+        key = (
+            row["dataset_id"],
+            row["solver"],
+            row["backend"],
+            row["block_size"],
+            row["threads_per_block"],
+        )
+        baseline = scaling_baselines.get(key)
+        if baseline is None:
+            continue
+        solve_scaling_speedup = (
+            baseline["solve_ms_median"] / row["solve_ms_median"]
+        )
+        scaling_rows.append(
+            {
+                "dataset_id": row["dataset_id"],
+                "solver": row["solver"],
+                "backend": row["backend"],
+                "threads": row["threads"],
+                "ranks": row["ranks"],
+                "threads_per_block": row["threads_per_block"],
+                "block_size": row["block_size"],
+                "valid_runs": min(row["valid_runs"], baseline["valid_runs"]),
+                "baseline_solve_ms_median": baseline["solve_ms_median"],
+                "parallel_solve_ms_median": row["solve_ms_median"],
+                "solve_scaling_speedup": solve_scaling_speedup,
+                "baseline_total_ms_median": baseline["total_ms_median"],
+                "parallel_total_ms_median": row["total_ms_median"],
+                "total_scaling_speedup": baseline["total_ms_median"]
+                / row["total_ms_median"],
+                "parallel_units": units,
+                "solve_scaling_efficiency": solve_scaling_speedup / units,
+            }
+        )
+    scaling_rows.sort(
+        key=lambda row: (
+            row["backend"],
+            row["solver"],
+            row["dataset_id"],
+            row["block_size"],
+            row["parallel_units"],
+        )
+    )
+    with (summary_dir / "scaling.csv").open(
+        "w", newline="", encoding="utf-8"
+    ) as stream:
+        writer = csv.DictWriter(
+            stream, fieldnames=scaling_fields, lineterminator="\n"
+        )
+        writer.writeheader()
+        writer.writerows(scaling_rows)
+
     status_counts: dict[str, int] = defaultdict(int)
     for record in measurements:
         status_counts[record.get("runner_status", "unknown")] += 1
@@ -223,6 +320,7 @@ def aggregate_campaign(campaign_dir: Path) -> dict[str, Any]:
         "configs_with_valid_measurements": len(grouped),
         "summary_rows": len(rows),
         "speedup_rows": len(speedup_rows),
+        "scaling_rows": len(scaling_rows),
     }
     (summary_dir / "validation_report.json").write_text(
         json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8"

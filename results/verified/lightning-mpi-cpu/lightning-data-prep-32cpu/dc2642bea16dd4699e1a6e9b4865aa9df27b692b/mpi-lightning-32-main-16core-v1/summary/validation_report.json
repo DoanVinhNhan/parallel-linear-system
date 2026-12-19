@@ -5,6 +5,7 @@
   "runner_status_counts": {
     "passed": 405
   },
+  "scaling_rows": 72,
   "schema_version": 1,
   "speedup_rows": 72,
   "summary_rows": 81,

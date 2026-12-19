@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "capture_status": "passed",
+  "captured_at_utc": "2026-12-19T16:19:27Z",
+  "provider": "lightning-ai",
+  "platform": "Studio",
+  "environment_id": "lightning-data-prep-32cpu-openmp-20261219",
+  "evidence_level": "runtime_measured",
+  "host": {
+    "instance_type": "n2d-standard-32",
+    "cpu_model": "AMD EPYC 7B13",
+    "physical_cores": 16,
+    "logical_cpus": 32,
+    "threads_per_core": 2,
+    "sockets": 1,
+    "numa_nodes": 1,
+    "memory_gib_observed": 125,
+    "virtualization": "KVM"
+  },
+  "toolchain": {
+    "operating_system": "Ubuntu 24.04",
+    "kernel": "6.8.0-1071-gcp",
+    "cxx": "g++ 13.3.0",
+    "cmake": "3.28.3",
+    "ninja": "1.11.1",
+    "openmp": "4.5"
+  },
+  "git": {
+    "branch": "main",
+    "commit": "f611bf68f5e939fc2c3a8b352f799d7e6031f8eb",
+    "dirty": false
+  },
+  "thread_policy": {
+    "counts": [
+      1,
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      16
+    ],
+    "OMP_DYNAMIC": "FALSE",
+    "OMP_PROC_BIND": "close",
+    "OMP_PLACES": "cores",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1",
+    "smt_in_main": false
+  },
+  "build": {
+    "presets": [
+      "cpu-openmp-debug",
+      "cpu-sequential-native-release",
+      "cpu-openmp-native-release"
+    ],
+    "openmp_debug_ctest": "2/2 passed",
+    "sequential_native_release_ctest": "2/2 passed",
+    "openmp_native_release_ctest": "2/2 passed"
+  },
+  "execution": {
+    "validation": {
+      "configurations": 15,
+      "warmups_passed": 15,
+      "measurements_passed": 15,
+      "measurements_failed": 0,
+      "raw_jsonl_sha256": "3920429d31de704d4ad991a6a78655d38773911fa7243c1e3f99e7a99bbae48b"
+    },
+    "pilot": {
+      "configurations": 36,
+      "warmups_passed": 36,
+      "measurements_passed": 108,
+      "measurements_failed": 0,
+      "raw_jsonl_sha256": "3cb3a45ffc05609962cca40a5ef4b1de785cd40c74a17de823b0fda46f1578e2",
+      "cholesky_block_selection": {
+        "selected": 64,
+        "n": 4096,
+        "threads": 16,
+        "block_32_solve_ms_median": 581.305518,
+        "block_64_solve_ms_median": 561.95099
+      }
+    },
+    "main": {
+      "campaign_id": "openmp-lightning-16core-main-block64-v1",
+      "configurations": 81,
+      "warmups_passed": 81,
+      "measurements_passed": 405,
+      "measurements_failed": 0,
+      "unique_run_ids": 486,
+      "duration_seconds": 2817.690761,
+      "raw_jsonl_sha256": "9d503b8c76c808e197bbda69b03d6da17ee843253defa37d1e409c144aaf465e"
+    },
+    "correctness": {
+      "max_relative_residual_l2": 9.242675317529121e-11,
+      "max_relative_solution_error_l2": 1.7468614421538774e-10,
+      "iteration_counts_constant_across_threads": true
+    },
+    "download": {
+      "archive_sha256_source_and_local": "5d4759865355da0daba6c363a04ee030f0a10b3c66622023800647c1ae49b7ea",
+      "checksum_verified": true
+    },
+    "studio_stopped_after_sync": true
+  },
+  "billing": {
+    "listed_credits_per_hour_user_observed": 2.22,
+    "starting_credits_user_observed": null,
+    "ending_credits_user_observed": null,
+    "note": "No credit balance was provided, so actual billing was not inferred."
+  },
+  "evidence": {
+    "environment": "results/verified/lightning-openmp-cpu/lightning-data-prep-32cpu/f611bf68f5e939fc2c3a8b352f799d7e6031f8eb/openmp-lightning-16core-main-block64-v1/environment.json",
+    "report": "human-doc/openmp_benchmark.md"
+  }
+}

@@ -362,7 +362,20 @@ Nhật ký ghi nhận các lượt trao đổi về chọn đề tài và lập 
 - **Phần đã sử dụng** — `benchmarks/runner/run.py`, bốn cấu hình `configs/benchmark/cpu-lightning-16core-*.json`, `configs/environments/lightning-openmp-cpu.json`, `human-doc/ke-hoach-openmp-lightning-16core.md` và liên kết README.
 - **Chỉnh sửa của nhóm** — Benchmark chạy trên cùng máy Data prep đã đo là 16 core vật lý/32 hardware thread. Main dùng đúng tập core vật lý trùng với MPI; hai hardware thread mỗi core không được gọi là 32 core. Cấu hình block Cholesky phải được chọn từ pilot trước main.
 - **Kiểm chứng** — Local kiểm tra cú pháp bốn JSON và metadata bằng `json.tool`, biên dịch cú pháp runner bằng `py_compile`, xác nhận parser mở đúng 15/36/81/81 cấu hình và chạy `git diff --check`. Đây là chuẩn bị campaign; chưa bật lại Studio, chưa build hoặc chạy thuật toán và chưa có số liệu OpenMP mới.
-- **Commit/issue liên quan** — lastest commit - prepare OpenMP 16 core benchmark
+- **Commit/issue liên quan** — `f611bf6` (prepare OpenMP 16 core benchmark).
+
+## 28. Chạy và báo cáo benchmark OpenMP trên Lightning AI 16 core vật lý
+
+- **Thời gian** — 19/12/2026.
+- **Người sử dụng** — Đoàn Vĩnh Nhân.
+- **Công cụ/mô hình** — Codex.
+- **Mục đích** — Build, kiểm thử và chạy chiến dịch OpenMP đã khóa trên cùng máy Lightning Data prep dùng cho MPI; lưu dữ liệu thô, phân tích speedup/efficiency đúng baseline và so sánh OpenMP với MPI.
+- **Prompt chính hoặc bản tóm tắt** — Người dùng yêu cầu tiếp tục dùng máy Lightning có 16 core vật lý cho OpenMP. Cần xác nhận đúng topology, không đụng clone bẩn trên Studio, chạy validation/pilot/main, chọn block Cholesky từ pilot, tải và kiểm tra kết quả trước khi tắt máy, rồi báo cáo bảng size × thread, speedup, efficiency, phân tích theo kích thước và nguyên nhân giới hạn.
+- **Kết quả** — SDK khởi động đúng Data prep `n2d-standard-32`; topology là AMD EPYC 7B13, 16 core/32 hardware thread, một NUMA node. Tạo clone sạch tại commit `f611bf6`; OpenMP Debug, tuần tự native và OpenMP native đều đạt 2/2 CTest. Validation đạt 15/15; pilot đạt 108/108 và chọn Cholesky block 64; main đạt 405/405 measurement trong 81 cấu hình, 486 bản ghi, khoảng 46 phút 58 giây. OpenMP 16 core nhanh hơn MPI 16 rank ở tám ca và gần bằng ở Jacobi `n=9604`; Cholesky `n=9604` đạt strong-scaling 13,855×, efficiency 0,866. Tạo bảng, ba SVG, metadata và báo cáo đầy đủ; archive tải về khớp checksum và Studio được dừng.
+- **Phần đã sử dụng** — Kết quả verified `results/verified/lightning-openmp-cpu/`, `benchmarks/environments/lightning-openmp-cpu-16-20261219.json`, cập nhật metadata cấu hình, `human-doc/openmp_benchmark.md`, ba tài liệu tối ưu OpenMP, ba hình `human-doc/figures/openmp-*.svg`, `plot_openmp_results.py`, phép tổng hợp `scaling.csv`, README và dấu trạng thái tài liệu CPU cũ.
+- **Chỉnh sửa của nhóm** — Main chỉ dùng 16 core vật lý, không dùng 32 hardware thread. Efficiency được tính từ OpenMP 1 luồng, không lấy backend tuần tự riêng, vì Jacobi/CG OpenMP 1 luồng nhanh hơn do đường mã và SIMD khác. Báo cáo vẫn giữ speedup ứng dụng so với backend tuần tự như một chỉ số riêng. Không suy đoán credit do không có số dư đầu/cuối.
+- **Kiểm chứng** — Trên Lightning: ba preset build thành công và mỗi preset đạt 2/2 CTest; validation/pilot/main không có measurement lỗi. Local: archive nguồn và bản tải cùng SHA-256 `5d475986...49b7ea`; `raw.jsonl` main khớp SHA-256 `9d503b8c...465e`; 486 `run_id` duy nhất, 81 cấu hình có đúng năm measurement, mọi stderr rỗng, mọi record ghi `OMP_PLACES=cores`; phần dư lớn nhất `9,243e-11`, sai số nghiệm lớn nhất `1,747e-10`, số vòng không đổi. Kiểm tra JSON/Python, runner test và `git diff --check` đạt; ba SVG tạo lại có checksum không đổi. SDK xác nhận Studio `Stopped` sau khi đồng bộ.
+- **Commit/issue liên quan** — lastest commit - complete OpenMP CPU benchmark
 
 
 

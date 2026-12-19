@@ -98,4 +98,6 @@ Benchmark sau tối ưu phải giữ nguyên ma trận, `x0`, dung sai, `check_e
 
 Trên Lightning AI CPU 4 luồng, bản Release, sanitizer và native Release đều đạt 2/2 CTest. Smoke test và tuning scratch trên `n=1024` đều hội tụ sau 130 vòng, 13 lần kiểm tra và có phần dư tương đối khoảng `2,32e-11`.
 
-Tuning scratch gồm một lượt làm nóng và ba lượt đo cho mỗi cấu hình. Median `solve_ms` là 153,235 ms cho tuần tự; 121,338 ms với OpenMP 1 luồng; 78,823 ms với 2 luồng; 63,382 ms với 4 luồng. Điểm 4 luồng dao động từ 41,516 đến 179,494 ms vì Studio là máy chia sẻ. Các số này cho thấy thay đổi không còn bị chậm như lượt smoke đầu tiên, nhưng mới là kiểm tra định hướng từ worktree chưa commit. Benchmark chính thức trước tối ưu vẫn nằm trong `cpu_benchmark.md`; cần chạy lại chiến dịch sạch trước khi công bố so sánh trước/sau.
+Tuning scratch gồm một lượt làm nóng và ba lượt đo cho mỗi cấu hình. Median `solve_ms` là 153,235 ms cho tuần tự; 121,338 ms với OpenMP 1 luồng; 78,823 ms với 2 luồng; 63,382 ms với 4 luồng. Điểm 4 luồng dao động từ 41,516 đến 179,494 ms vì Studio là máy chia sẻ. Các số này chỉ là lịch sử kiểm tra định hướng trước chiến dịch chính.
+
+Chiến dịch sạch sau tối ưu trên Lightning 16 core vật lý đã đạt 405/405 measurement cho cả ba bộ giải. Với Jacobi `n=9604`, OpenMP giảm từ 9342,556 ms ở 1 luồng xuống 1699,845 ms ở 16 luồng, tương ứng strong scaling 5,496 lần và efficiency 0,344; số vòng giữ nguyên 150. Bảng đầy đủ và phân tích giới hạn băng thông nằm trong [`openmp_benchmark.md`](openmp_benchmark.md).
