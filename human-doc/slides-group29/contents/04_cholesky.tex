@@ -48,10 +48,14 @@
         \node at (1.65,1.95) {$A_{21}^{T}$};
         \node at (.45,.75) {$A_{21}$};
         \node at (1.65,.75) {$A_{22}$};
+        \draw[thin] (0,2.4)--(0,2.58);
+        \draw[thin] (.9,2.4)--(.9,2.58);
         \draw[<->] (0,2.58)--(.9,2.58)
           node[midway,above=1pt,font=\scriptsize] {$B$ cột};
-        \draw[<->] (-.58,2.4)--(-.58,1.5)
-          node[midway,left=2pt,rotate=90,font=\scriptsize] {$B$ hàng};
+        \draw[thin] (0,2.4)--(-.20,2.4);
+        \draw[thin] (0,1.5)--(-.20,1.5);
+        \draw[<->] (-.20,2.4)--(-.20,1.5);
+        \node[rotate=90,font=\scriptsize] at (-.52,1.95) {$B$ hàng};
         \node[font=\small\bfseries] at (4.15,2.75) {$L$};
         \fill[red!14] (2.95,1.5) rectangle (3.85,2.4);
         \fill[white] (3.85,1.5) rectangle (5.35,2.4);

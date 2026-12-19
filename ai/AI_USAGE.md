@@ -388,7 +388,7 @@ Nhật ký ghi nhận các lượt trao đổi về chọn đề tài và lập 
 - **Phần đã sử dụng** — Toàn bộ project trong `human-doc/slides-group29/`, gồm nguồn LaTeX, `contents/`, `images/`, `ref.bib`, logo, `README.md`, `.gitignore`, `main.pdf` và `nhom-29-giai-he-tuyen-tinh-song-song.pdf`.
 - **Chỉnh sửa của nhóm** — Bài trình bày giữ trang bìa của template, tổ chức từng bài toán theo thứ tự tuần tự, cấu trúc song song, PCAM và ánh xạ OpenMP/MPI/CUDA; phần benchmark được đặt riêng ở phần cấu hình và kết quả. Các góp ý về cỡ chữ, khoảng cách, khối nội dung, màu và tiêu đề khối, chú thích ký hiệu, mục lục theo phần, bảng thuật toán Cholesky và tránh logo che nội dung đã được phản ánh trong nguồn cuối.
 - **Kiểm chứng** — Biên dịch lại bằng `latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex`; kiểm tra PDF có 61 trang bằng `pdfinfo`; xác nhận `main.pdf` và bản PDF đặt tên có cùng SHA-256; chạy `git diff --check` và kiểm tra danh sách tệp staged để bảo đảm không có sản phẩm trung gian LaTeX.
-- **Commit/issue liên quan** — `732dc95` (add slide project); `b9a17dc` (fix Cholesky block slide); lastest commit - fix Cholesky block dimensions
+- **Commit/issue liên quan** — `732dc95` (add slide project); `b9a17dc` (fix Cholesky block slide); `0e60927` (fix Cholesky block dimensions); lastest commit - polish Cholesky dimension labels
 
 
 
