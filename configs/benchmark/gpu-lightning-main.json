@@ -5,8 +5,8 @@
   "environment_id": "lightning-l4",
   "result_class": "verified",
   "require_clean_worktree": true,
-  "required_commit": "SET_AFTER_CUDA_VALIDATION",
-  "planning_note": "Replace required_commit, OpenMP threads, CUDA threads_per_block, and Cholesky block size with the validated tuning choices before the verified run.",
+  "required_commit": null,
+  "planning_note": "Locked after L4 validation and tuning on 2026-12-19. The runner requires a clean worktree and records the exact source commit in campaign.json and every run.",
   "warmups": 1,
   "repetitions": 5,
   "dataset_manifest": "data/manifests/benchmark-suites-v1.json",
@@ -56,7 +56,7 @@
         {
           "name": "openmp",
           "threads": [
-            4
+            8
           ]
         },
         {
@@ -65,7 +65,7 @@
             1
           ],
           "threads_per_block": [
-            256
+            128
           ]
         }
       ],
@@ -92,7 +92,7 @@
         {
           "name": "openmp",
           "threads": [
-            4
+            8
           ]
         },
         {
@@ -101,12 +101,12 @@
             1
           ],
           "threads_per_block": [
-            256
+            128
           ]
         }
       ],
       "block_sizes": [
-        64
+        32
       ]
     }
   ]

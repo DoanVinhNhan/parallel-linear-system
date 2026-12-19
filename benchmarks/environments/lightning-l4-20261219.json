@@ -1,0 +1,155 @@
+{
+  "accelerator": {
+    "cmake_cuda_architectures": 89,
+    "expected_compute_capability": "8.9",
+    "expected_gpu_count": 1,
+    "expected_gpu_model": "NVIDIA L4",
+    "gpus": [
+      {
+        "compute_cap": "8.9",
+        "driver_version": "595.91.07",
+        "memory.total": "23034",
+        "name": "NVIDIA L4"
+      }
+    ],
+    "query": {
+      "exit_code": 0,
+      "output": "NVIDIA L4, 23034, 595.91.07, 8.9",
+      "status": "available"
+    }
+  },
+  "billing": {
+    "hard_stop_balance_credits": 5.0,
+    "listed_credits_per_hour_user_observed": 0.79,
+    "starting_credits_user_observed": 25.0
+  },
+  "build": {
+    "presets": [
+      "cuda-debug",
+      "cuda-release"
+    ],
+    "status": "passed",
+    "binary_origin": "built with nvcc 12.0.140 and g++-12 on the Lightning CPU Studio from commit 94f07d6, then reconfigured without source changes on the L4 Studio",
+    "cuda_architectures": 89,
+    "debug_ctest": "3/3 passed",
+    "release_ctest": "3/3 passed"
+  },
+  "capture_status": "passed",
+  "captured_at_utc": "2026-12-19T08:40:55Z",
+  "environment_id": "lightning-l4-20261219",
+  "evidence_level": "measured",
+  "git": {
+    "branch": "main",
+    "commit": "94f07d64524fd73bfe29149a70cb4ef1a2ec59e9",
+    "dirty": false,
+    "status_entry_count": 0
+  },
+  "host": {
+    "logical_cpus": 8,
+    "lscpu": {
+      "exit_code": 0,
+      "output": "{\n   \"lscpu\": [\n      {\n         \"field\": \"Architecture:\",\n         \"data\": \"x86_64\"\n      },{\n         \"field\": \"CPU op-mode(s):\",\n         \"data\": \"32-bit, 64-bit\"\n      },{\n         \"field\": \"Address sizes:\",\n         \"data\": \"46 bits physical, 48 bits virtual\"\n      },{\n         \"field\": \"Byte Order:\",\n         \"data\": \"Little Endian\"\n      },{\n         \"field\": \"CPU(s):\",\n         \"data\": \"8\"\n      },{\n         \"field\": \"On-line CPU(s) list:\",\n         \"data\": \"0-7\"\n      },{\n         \"field\": \"Vendor ID:\",\n         \"data\": \"GenuineIntel\"\n      },{\n         \"field\": \"Model name:\",\n         \"data\": \"Intel(R) Xeon(R) CPU @ 2.20GHz\"\n      },{\n         \"field\": \"CPU family:\",\n         \"data\": \"6\"\n      },{\n         \"field\": \"Model:\",\n         \"data\": \"85\"\n      },{\n         \"field\": \"Thread(s) per core:\",\n         \"data\": \"2\"\n      },{\n         \"field\": \"Core(s) per socket:\",\n         \"data\": \"4\"\n      },{\n         \"field\": \"Socket(s):\",\n         \"data\": \"1\"\n      },{\n         \"field\": \"Stepping:\",\n         \"data\": \"7\"\n      },{\n         \"field\": \"BogoMIPS:\",\n         \"data\": \"4400.43\"\n      },{\n         \"field\": \"Flags:\",\n         \"data\": \"fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology nonstop_tsc cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch ssbd ibrs ibpb stibp ibrs_enhanced fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm mpx avx512f avx512dq rdseed adx smap clflushopt clwb avx512cd avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves arat avx512_vnni md_clear arch_capabilities\"\n      },{\n         \"field\": \"Hypervisor vendor:\",\n         \"data\": \"KVM\"\n      },{\n         \"field\": \"Virtualization type:\",\n         \"data\": \"full\"\n      },{\n         \"field\": \"L1d cache:\",\n         \"data\": \"128 KiB (4 instances)\"\n      },{\n         \"field\": \"L1i cache:\",\n         \"data\": \"128 KiB (4 instances)\"\n      },{\n         \"field\": \"L2 cache:\",\n         \"data\": \"4 MiB (4 instances)\"\n      },{\n         \"field\": \"L3 cache:\",\n         \"data\": \"38.5 MiB (1 instance)\"\n      },{\n         \"field\": \"NUMA node(s):\",\n         \"data\": \"1\"\n      },{\n         \"field\": \"NUMA node0 CPU(s):\",\n         \"data\": \"0-7\"\n      },{\n         \"field\": \"Vulnerability Gather data sampling:\",\n         \"data\": \"Not affected\"\n      },{\n         \"field\": \"Vulnerability Indirect target selection:\",\n         \"data\": \"Mitigation; Aligned branch/return thunks\"\n      },{\n         \"field\": \"Vulnerability Itlb multihit:\",\n         \"data\": \"Not affected\"\n      },{\n         \"field\": \"Vulnerability L1tf:\",\n         \"data\": \"Not affected\"\n      },{\n         \"field\": \"Vulnerability Mds:\",\n         \"data\": \"Not affected\"\n      },{\n         \"field\": \"Vulnerability Meltdown:\",\n         \"data\": \"Not affected\"\n      },{\n         \"field\": \"Vulnerability Mmio stale data:\",\n         \"data\": \"Vulnerable: Clear CPU buffers attempted, no microcode; SMT Host state unknown\"\n      },{\n         \"field\": \"Vulnerability Reg file data sampling:\",\n         \"data\": \"Not affected\"\n      },{\n         \"field\": \"Vulnerability Retbleed:\",\n         \"data\": \"Mitigation; Enhanced IBRS\"\n      },{\n         \"field\": \"Vulnerability Spec rstack overflow:\",\n         \"data\": \"Not affected\"\n      },{\n         \"field\": \"Vulnerability Spec store bypass:\",\n         \"data\": \"Mitigation; Speculative Store Bypass disabled via prctl\"\n      },{\n         \"field\": \"Vulnerability Spectre v1:\",\n         \"data\": \"Mitigation; usercopy/swapgs barriers and __user pointer sanitization\"\n      },{\n         \"field\": \"Vulnerability Spectre v2:\",\n         \"data\": \"Mitigation; Enhanced / Automatic IBRS; IBPB conditional; PBRSB-eIBRS SW sequence; BHI SW loop, KVM SW loop\"\n      },{\n         \"field\": \"Vulnerability Srbds:\",\n         \"data\": \"Not affected\"\n      },{\n         \"field\": \"Vulnerability Tsa:\",\n         \"data\": \"Not affected\"\n      },{\n         \"field\": \"Vulnerability Tsx async abort:\",\n         \"data\": \"Vulnerable: Clear CPU buffers attempted, no microcode; SMT Host state unknown\"\n      },{\n         \"field\": \"Vulnerability Vmscape:\",\n         \"data\": \"Not affected\"\n      }\n   ]\n}",
+      "status": "available"
+    },
+    "machine": "x86_64",
+    "memory": {
+      "exit_code": 0,
+      "output": "total        used        free      shared  buff/cache   available\nMem:     33651933184  3877892096  7119130624     2658304 23060996096 29774041088\nSwap:    17179865088           0 17179865088",
+      "status": "available"
+    },
+    "python": "3.12.3",
+    "release": "6.8.0-1073-gcp",
+    "system": "Linux"
+  },
+  "platform": "Studio",
+  "preflight": {
+    "failures": [],
+    "status": "passed"
+  },
+  "runtime_validation": {
+    "cuda_unit_test": "passed in Debug and Release",
+    "compute_sanitizer": {
+      "version": "2025.3.1.0",
+      "memcheck": "0 errors",
+      "racecheck": "0 hazards, 0 errors, 0 warnings",
+      "initcheck": "0 errors",
+      "synccheck": "0 errors"
+    },
+    "validation_campaign": {
+      "campaign_id": "gpu-lightning-l4-validation-v1",
+      "warmups": "3/3 passed",
+      "measurements": "3/3 passed",
+      "dataset": "ss-norris-fv1-principal-1024"
+    },
+    "tuning_campaign": {
+      "campaign_id": "gpu-lightning-l4-tuning-v1",
+      "configurations": 40,
+      "warmups": "40/40 passed",
+      "measurements": "120/120 passed",
+      "selected": {
+        "jacobi_threads_per_block": 128,
+        "cg_threads_per_block": 128,
+        "cholesky_threads_per_block": 128,
+        "cholesky_block_size": 32
+      }
+    }
+  },
+  "privacy": {
+    "environment_allowlist": [
+      "OMP_NUM_THREADS",
+      "OMP_DYNAMIC",
+      "OMP_PROC_BIND",
+      "OMP_PLACES",
+      "OPENBLAS_NUM_THREADS",
+      "MKL_NUM_THREADS",
+      "NUMEXPR_NUM_THREADS",
+      "CUDA_VISIBLE_DEVICES"
+    ],
+    "excluded": [
+      "account identifiers",
+      "access tokens",
+      "SSH key material",
+      "GPU UUID",
+      "unlisted environment variables"
+    ]
+  },
+  "provider": "lightning-ai",
+  "schema_version": 1,
+  "thread_environment": {
+    "CUDA_VISIBLE_DEVICES": null,
+    "MKL_NUM_THREADS": null,
+    "NUMEXPR_NUM_THREADS": null,
+    "OMP_DYNAMIC": null,
+    "OMP_NUM_THREADS": null,
+    "OMP_PLACES": null,
+    "OMP_PROC_BIND": null,
+    "OPENBLAS_NUM_THREADS": null
+  },
+  "toolchain": {
+    "cmake": {
+      "exit_code": 0,
+      "output": "cmake version 3.28.3",
+      "status": "available"
+    },
+    "compute_sanitizer": {
+      "exit_code": 0,
+      "output": "NVIDIA (R) Compute Sanitizer",
+      "status": "available"
+    },
+    "cxx": {
+      "exit_code": 0,
+      "output": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+      "status": "available"
+    },
+    "ninja": {
+      "exit_code": 0,
+      "output": "1.11.1",
+      "status": "available"
+    },
+    "nvcc": {
+      "exit_code": 0,
+      "output": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2025 NVIDIA Corporation\nBuilt on Wed_Aug_20_01:58:59_PM_PDT_2025\nCuda compilation tools, release 13.0, V13.0.88\nBuild cuda_13.0.r13.0/compiler.36424714_0",
+      "status": "available"
+    }
+  }
+}

@@ -91,9 +91,11 @@ Cấu hình và bằng chứng build compile-only lần lượt nằm tại
 [`configs/environments/lightning-l4.json`](configs/environments/lightning-l4.json)
 và
 [`benchmarks/environments/lightning-cpu-cuda-build-20261219.json`](benchmarks/environments/lightning-cpu-cuda-build-20261219.json).
-Tệp cấu hình L4 mang trạng thái `ready_for_activation`; đây vẫn chưa phải
-metadata phần cứng L4 đã đo. Khi bật GPU, bước đầu tiên là thu metadata trực
-tiếp rồi mới chạy kiểm thử.
+Tệp cấu hình L4 mang trạng thái `validated_and_tuned`. Metadata phần cứng đo
+trực tiếp nằm tại
+[`benchmarks/environments/lightning-l4-20261219.json`](benchmarks/environments/lightning-l4-20261219.json).
+Runtime test, bốn Compute Sanitizer và validation đều đã đạt; cấu hình chiến
+dịch chính được khóa từ kết quả tuning trên chính L4.
 
 Sau khi preflight L4 đạt, build Debug, chạy CTest và Compute Sanitizer:
 
@@ -114,9 +116,9 @@ python3 benchmarks/runner/run.py \
   configs/benchmark/gpu-lightning-validation.json
 ```
 
-`gpu-lightning-main.json` cố ý khóa `required_commit` bằng giá trị tạm. Không
-được chạy chiến dịch chính trước khi thay mã commit và các tham số bằng kết quả
-tuning trên chính L4.
+`gpu-lightning-main.json` yêu cầu worktree sạch và runner ghi commit chính xác
+vào chiến dịch cùng từng lượt chạy. Cấu hình đã khóa 128 thread/block cho ba
+bộ giải, block 32 cho Cholesky và 8 luồng OpenMP trên CPU của Studio L4.
 
 ## Thiết kế và tối ưu OpenMP
 

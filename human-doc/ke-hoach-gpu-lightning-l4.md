@@ -31,10 +31,24 @@ Release chứa ba symbol `solve_cuda` và fatbin có `.target sm_89`. Bằng ch�
 được lưu trong
 `benchmarks/environments/lightning-cpu-cuda-build-20261219.json`.
 
-Máy build không có GPU, nên chưa chạy kernel, truyền dữ liệu, CUDA event, test
-đúng số học GPU hoặc Compute Sanitizer. Bằng chứng build được tạo từ đúng
-snapshot source chuẩn bị cho commit này. Vì vậy trạng thái chính xác là **đã
-build CUDA, chưa kiểm chứng runtime GPU**.
+Ở giai đoạn build-only, máy CPU Studio không có GPU nên chưa thể chạy kernel,
+truyền dữ liệu, CUDA event, test số học GPU hoặc Compute Sanitizer. Bằng chứng
+build được tạo từ đúng snapshot source chuẩn bị cho commit CUDA. Trạng thái
+khi đó là **đã build CUDA, chưa kiểm chứng runtime GPU**; kết quả kích hoạt bên
+dưới thay thế trạng thái tạm này.
+
+### Kết quả kích hoạt L4 ngày 19/12/2026
+
+L4 thực tế có 23.034 MiB VRAM, compute capability 8.9 và driver 595.91.07;
+Studio cấp 8 CPU logic và khoảng 31,3 GiB RAM. Preflight đạt ở commit
+`94f07d6`. Debug và Release đều đạt 3/3 CTest. Compute Sanitizer 2025.3.1.0
+không phát hiện lỗi ở `memcheck`, `racecheck`, `initcheck` hoặc `synccheck`.
+
+Validation đạt 3/3 warm-up và 3/3 lượt đo. Tuning đạt 40/40 warm-up và 120/120
+lượt đo. Theo trung vị `solve_ms` ở `n=4096`, cấu hình được khóa là 128
+thread/block cho Jacobi, CG và Cholesky, cùng block thuật toán 32 cho Cholesky.
+OpenMP dùng 8 luồng đúng với số CPU logic của Studio. Chiến dịch chính chưa
+chạy ở thời điểm cập nhật mục này.
 
 ### Cổng sẵn sàng trước khi bật L4
 
@@ -55,7 +69,8 @@ Chỉ chuyển Studio sang L4 khi tất cả ô sau đã đạt:
 - [x] Source CUDA đã chuẩn bị thành một commit để push trước khi chuyển máy;
   validation và tuning dùng đúng snapshot này. Mã commit của chiến dịch chính
   chỉ được khóa sau khi tuning chọn xong cấu hình.
-- [ ] Đã ghi số dư, giá L4, giờ bắt đầu và đặt ngưỡng dừng ở 5 credit.
+- [x] Đã ghi số dư 25 credit, giá 0,79 credit/giờ, thời điểm preflight và đặt
+  ngưỡng dừng ở 5 credit trong metadata ngày 19/12/2026.
 
 ## 3. Phạm vi kỹ thuật đã khóa
 

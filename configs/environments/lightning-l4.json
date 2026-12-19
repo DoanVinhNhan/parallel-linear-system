@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "status": "ready_for_activation",
-  "evidence_level": "provider_documentation_and_user_account_state",
+  "status": "validated_and_tuned",
+  "evidence_level": "measured_and_provider_documentation",
   "planned_at": "2026-12-19",
   "provider": "lightning-ai",
   "platform": "Studio",
@@ -11,7 +11,8 @@
     "expected_vram_gib": 24,
     "expected_compute_capability": "8.9",
     "cmake_cuda_architectures": 89,
-    "measured": false
+    "measured": true,
+    "measured_environment": "benchmarks/environments/lightning-l4-20261219.json"
   },
   "billing": {
     "available_credits_at_planning": 25.0,
@@ -43,11 +44,16 @@
     "build_ready": true,
     "compile_validation": "cuda-debug and cuda-release built the complete 40-target graph; 12 affected CUDA targets were rebuilt after optimization on Lightning CPU Studio with nvcc 12.0.140 for sm_89",
     "blockers": [],
-    "deferred_until_after_tuning": [
-      "replace the verified main campaign required_commit placeholder",
-      "lock the winning CUDA threads_per_block and Cholesky block size"
-    ],
+    "deferred_until_after_tuning": [],
     "plan": "human-doc/ke-hoach-gpu-lightning-l4.md"
+  },
+  "validated_configuration": {
+    "openmp_threads": 8,
+    "jacobi_threads_per_block": 128,
+    "cg_threads_per_block": 128,
+    "cholesky_threads_per_block": 128,
+    "cholesky_block_size": 32,
+    "selection_rule": "lowest median solve_ms at n=4096, checked for consistency at n=1024"
   },
   "metadata_after_activation": {
     "target_path_pattern": "benchmarks/environments/lightning-l4-<YYYYMMDD>.json",
