@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
-  "campaign_id": "mpi-lightning-96-main-96core-v1",
+  "campaign_id": "mpi-lightning-16-validation-v1",
   "provider": "lightning-mpi-cpu",
-  "environment_id": "lightning-data-prep-96cpu",
-  "result_class": "verified",
+  "environment_id": "lightning-default-16cpu",
+  "result_class": "scratch",
   "require_clean_worktree": true,
   "required_commit": null,
-  "planning_note": "Run only after the physical-96 preflight, validation and 96-core pilot pass. Every rank is bound to one physical core; block size 64 is frozen before activation.",
+  "planning_note": "Run only after the 16-CPU MPI preflight passes. This checks correctness and core binding before scaling.",
   "warmups": 1,
-  "repetitions": 5,
+  "repetitions": 1,
   "dataset_manifest": "data/manifests/benchmark-suites-v1.json",
   "binaries": {
     "sequential": "build/cpu-sequential-native-release/apps/pls_solve",
@@ -48,9 +48,7 @@
   "experiments": [
     {
       "dataset_ids": [
-        "ss-norris-fv1-principal-1024",
-        "ss-norris-fv1-principal-4096",
-        "ss-norris-fv1-original"
+        "ss-norris-fv1-principal-1024"
       ],
       "solvers": [
         "jacobi",
@@ -73,14 +71,7 @@
             1,
             2,
             4,
-            8,
-            12,
-            16,
-            24,
-            32,
-            48,
-            64,
-            96
+            8
           ]
         }
       ],

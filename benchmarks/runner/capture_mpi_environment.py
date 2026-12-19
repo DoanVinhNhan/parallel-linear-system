@@ -72,6 +72,10 @@ def select_profile(topology: dict[str, Any]) -> str | None:
     physical_cores = topology.get("physical_cores")
     logical_cpus = topology.get("logical_cpus")
     threads_per_core = topology.get("threads_per_core")
+    if physical_cores == 8 and logical_cpus == 16 and threads_per_core == 2:
+        return "physical-8-smt-16"
+    if physical_cores == 16 and logical_cpus == 16 and threads_per_core == 1:
+        return "physical-16"
     if physical_cores == 48 and logical_cpus == 96 and threads_per_core == 2:
         return "physical-48-smt-96"
     if physical_cores == 96 and logical_cpus == 96 and threads_per_core == 1:
@@ -115,8 +119,8 @@ def capture(
         )
     if profile is None:
         failures.append(
-            "unsupported topology: expected 48 physical cores with SMT or "
-            "96 physical cores without SMT"
+            "unsupported topology: expected 8 or 48 physical cores with SMT, "
+            "or 16 or 96 physical cores without SMT"
         )
     if numa.get("status") != "available":
         failures.append("numactl topology is unavailable")
@@ -174,7 +178,8 @@ def capture(
         if capacity_probe.get("status") != "available":
             failures.append("MPI physical-core capacity probe failed")
 
-        if profile == "physical-48-smt-96":
+        if topology.get("threads_per_core") == 2:
+            logical_cpus = topology["logical_cpus"]
             smt_probe = run_command(
                 [
                     "mpiexec",
@@ -184,7 +189,7 @@ def capture(
                     "--map-by",
                     "hwthread",
                     "-n",
-                    "96",
+                    str(logical_cpus),
                     "/bin/true",
                 ],
                 repo_root,
@@ -280,7 +285,7 @@ def parse_arguments() -> argparse.Namespace:
     parser.add_argument("--starting-credits", type=float, required=True)
     parser.add_argument("--hourly-rate", type=float, required=True)
     parser.add_argument("--hard-stop-balance", type=float, default=5.0)
-    parser.add_argument("--expected-logical-cpus", type=int, default=96)
+    parser.add_argument("--expected-logical-cpus", type=int, default=16)
     return parser.parse_args()
 
 

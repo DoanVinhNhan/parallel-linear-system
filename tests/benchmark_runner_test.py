@@ -156,23 +156,23 @@ def main() -> int:
                 {
                     "lscpu": [
                         {"field": "Architecture:", "data": "x86_64"},
-                        {"field": "CPU(s):", "data": "96"},
+                        {"field": "CPU(s):", "data": "16"},
                         {"field": "Thread(s) per core:", "data": "2"},
-                        {"field": "Core(s) per socket:", "data": "24"},
-                        {"field": "Socket(s):", "data": "2"},
-                        {"field": "NUMA node(s):", "data": "2"},
+                        {"field": "Core(s) per socket:", "data": "8"},
+                        {"field": "Socket(s):", "data": "1"},
+                        {"field": "NUMA node(s):", "data": "1"},
                     ]
                 }
             ),
         }
     )
-    if topology.get("physical_cores") != 48:
+    if topology.get("physical_cores") != 8:
         raise AssertionError("MPI topology parser should derive physical cores")
-    if select_profile(topology) != "physical-48-smt-96":
-        raise AssertionError("MPI topology should select the 48-core SMT profile")
-    physical_96 = {**topology, "physical_cores": 96, "threads_per_core": 1}
-    if select_profile(physical_96) != "physical-96":
-        raise AssertionError("MPI topology should select the 96-core profile")
+    if select_profile(topology) != "physical-8-smt-16":
+        raise AssertionError("MPI topology should select the 8-core SMT profile")
+    physical_16 = {**topology, "physical_cores": 16, "threads_per_core": 1}
+    if select_profile(physical_16) != "physical-16":
+        raise AssertionError("MPI topology should select the 16-core profile")
 
     a100_campaigns = {
         "gpu-lightning-a100-validation.json": 3,
@@ -190,15 +190,15 @@ def main() -> int:
                 f"got {len(actual_cases)}"
             )
 
-    mpi_96_campaigns = {
-        "mpi-lightning-96-validation.json": 15,
-        "mpi-lightning-96-pilot-48core.json": 30,
-        "mpi-lightning-96-pilot-96core.json": 36,
-        "mpi-lightning-96-main-48core.json": 90,
-        "mpi-lightning-96-main-96core.json": 108,
-        "mpi-lightning-96-smt-48core.json": 24,
+    mpi_16_campaigns = {
+        "mpi-lightning-16-validation.json": 15,
+        "mpi-lightning-16-pilot-8core.json": 18,
+        "mpi-lightning-16-pilot-16core.json": 27,
+        "mpi-lightning-16-main-8core.json": 54,
+        "mpi-lightning-16-main-16core.json": 81,
+        "mpi-lightning-16-smt-8core.json": 24,
     }
-    for filename, expected_cases in mpi_96_campaigns.items():
+    for filename, expected_cases in mpi_16_campaigns.items():
         campaign = read_json(repo_root / "configs" / "benchmark" / filename)
         validate_campaign_config(campaign)
         actual_cases = expand_cases(campaign)

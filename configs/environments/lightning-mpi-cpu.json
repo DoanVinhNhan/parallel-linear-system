@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "status": "prepared_for_96cpu_activation",
+  "status": "prepared_for_16cpu_activation",
   "evidence_level": "runtime_measured_on_free_studio_and_user_observed_selector",
   "planned_at": "2026-12-19",
   "provider": "lightning-ai",
@@ -19,24 +19,27 @@
       "cpu_selection": 16,
       "memory_gib": 64,
       "disk_gib": 400,
-      "listed_credits_per_hour": 0.99
+      "listed_credits_per_hour": 0.99,
+      "selectable": true
     },
     {
       "model": "Data prep",
       "cpu_selection": 96,
       "memory_gib": 384,
       "disk_gib": 9000,
-      "listed_credits_per_hour": 4.79
+      "listed_credits_per_hour": 4.79,
+      "selectable": false,
+      "reason_user_observed": "Lightning AI reports Data prep machine selected and does not allow this account to select the machine"
     }
   ],
   "activation_gate": {
-    "selected_machine": "Data prep 96 CPU",
+    "selected_machine": "Default (CPU) 16 CPU",
     "build_verified": true,
     "runtime_tests_verified": true,
     "benchmark_configuration_locked": true,
     "next_actions": [
-      "start the Data prep 96 CPU Studio and confirm SSH access",
-      "run capture_mpi_environment.py and select the measured 48-core or 96-core profile",
+      "start the Default 16 CPU Studio and confirm SSH access",
+      "run capture_mpi_environment.py and select the measured 8-core or 16-core profile",
       "build cpu-sequential-native-release, cpu-mpi-debug and cpu-mpi-native-release",
       "run CTest and the 15-case validation campaign",
       "run only the pilot and main campaign matching the measured physical-core profile",
@@ -44,67 +47,60 @@
     ]
   },
   "topology_profiles": {
-    "physical-48-smt-96": {
+    "physical-8-smt-16": {
       "main_rank_counts": [
         1,
         2,
         4,
-        8,
-        12,
-        16,
-        24,
-        32,
-        48
+        6,
+        8
       ],
-      "optional_smt_rank_count": 96,
-      "pilot_config": "configs/benchmark/mpi-lightning-96-pilot-48core.json",
-      "main_config": "configs/benchmark/mpi-lightning-96-main-48core.json",
-      "smt_config": "configs/benchmark/mpi-lightning-96-smt-48core.json"
+      "optional_smt_rank_count": 16,
+      "pilot_config": "configs/benchmark/mpi-lightning-16-pilot-8core.json",
+      "main_config": "configs/benchmark/mpi-lightning-16-main-8core.json",
+      "smt_config": "configs/benchmark/mpi-lightning-16-smt-8core.json"
     },
-    "physical-96": {
+    "physical-16": {
       "main_rank_counts": [
         1,
         2,
         4,
+        6,
         8,
+        10,
         12,
-        16,
-        24,
-        32,
-        48,
-        64,
-        96
+        16
       ],
-      "pilot_config": "configs/benchmark/mpi-lightning-96-pilot-96core.json",
-      "main_config": "configs/benchmark/mpi-lightning-96-main-96core.json"
+      "pilot_config": "configs/benchmark/mpi-lightning-16-pilot-16core.json",
+      "main_config": "configs/benchmark/mpi-lightning-16-main-16core.json"
     }
   },
   "prepared_campaigns": {
     "validation": {
-      "path": "configs/benchmark/mpi-lightning-96-validation.json",
+      "path": "configs/benchmark/mpi-lightning-16-validation.json",
       "configurations": 15,
       "warmups": 15,
       "measurements": 15
     },
-    "pilot_48core": {
-      "configurations": 30,
-      "warmups": 30,
-      "measurements": 90
+    "pilot_8core": {
+      "configurations": 18,
+      "warmups": 18,
+      "measurements": 54
     },
-    "pilot_96core": {
-      "configurations": 36,
-      "warmups": 36,
-      "measurements": 108
+    "pilot_16core": {
+      "configurations": 27,
+      "warmups": 27,
+      "measurements": 81
     },
-    "main_48core": {
-      "configurations": 90,
-      "warmups": 90,
-      "measurements": 450
+    "main_8core": {
+      "configurations": 54,
+      "warmups": 54,
+      "measurements": 270
     },
-    "main_96core": {
-      "configurations": 108,
-      "warmups": 108,
-      "measurements": 540
+    "main_16core": {
+      "configurations": 81,
+      "warmups": 81,
+      "measurements": 405
     },
     "optional_smt": {
       "configurations": 24,
@@ -113,12 +109,12 @@
     }
   },
   "budget_gate": {
-    "listed_credits_per_hour_user_observed": 4.79,
+    "listed_credits_per_hour_user_observed": 0.99,
     "target_minutes": 90,
     "hard_stop_minutes": 120,
     "hard_stop_balance_credits": 5.0,
-    "target_nominal_credits": 7.19,
-    "hard_stop_nominal_credits": 9.58
+    "target_nominal_credits": 1.49,
+    "hard_stop_nominal_credits": 1.98
   },
   "validation_environment": {
     "path": "benchmarks/environments/lightning-mpi-cpu-free-20261219.json",
@@ -126,9 +122,10 @@
     "scope": "compile, CTest at 1/2/4/8 ranks, and a 2-rank runner smoke; not scaling"
   },
   "notes": [
-    "The selector values and prices were read from the user's Lightning AI screenshot; they are not runtime measurements.",
-    "The preflight selects one of two locked profiles; logical CPUs are never reported as physical cores.",
-    "The 96-rank SMT campaign is optional, scratch-only, and is never merged into physical-core scaling efficiency.",
+    "The selector values and prices were read from the user's Lightning AI screenshots; they are not runtime measurements.",
+    "The unavailable 96-CPU plan was replaced by the selectable 16-CPU machine before any paid runtime was used.",
+    "The preflight selects one of two locked 16-CPU profiles; logical CPUs are never reported as physical cores.",
+    "The 16-rank SMT campaign is optional, scratch-only, and is never merged into physical-core scaling efficiency.",
     "Cholesky block size 64 is frozen before activation so the main campaign changes only matrix size and rank count.",
     "MPI plus CUDA is a separate backend and is not included in this CPU implementation."
   ]

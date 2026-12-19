@@ -310,7 +310,20 @@ Nhật ký ghi nhận các lượt trao đổi về chọn đề tài và lập 
 - **Phần đã sử dụng** — `benchmarks/runner/capture_mpi_environment.py`, `tests/benchmark_runner_test.py`, sáu tệp `configs/benchmark/mpi-lightning-96-*.json`, `configs/environments/lightning-mpi-cpu.json`, `human-doc/ke-hoach-mpi-lightning-96.md` và README.
 - **Chỉnh sửa của nhóm** — Người dùng yêu cầu chuẩn bị trước khi bật máy 96 CPU. Giá 4,79 credit/giờ được giữ là quan sát từ giao diện, không coi là billing. Scaling chính dừng ở số core vật lý; nếu máy chỉ có 48 core với SMT thì 96 rank là campaign scratch riêng và không được gọi là 96-core scaling.
 - **Kiểm chứng** — Local chạy `git diff --check`, `py_compile`, kiểm tra cú pháp toàn bộ JSON mới, `capture_mpi_environment.py --help` và `tests/benchmark_runner_test.py`; tất cả đạt. Test xác nhận parser chọn đúng profile 48×2 hoặc 96×1 và runner mở đúng 15/30/36/90/108/24 cấu hình. Không build hoặc chạy thuật toán trên local; chưa bật Studio 96 CPU và chưa tạo số liệu benchmark.
-- **Commit/issue liên quan** — lastest commit - prepare MPI 96 CPU benchmark
+- **Commit/issue liên quan** — `0e8842b` (prepare MPI 96 CPU benchmark).
+
+## 24. Chuyển benchmark MPI sang Lightning AI 16 CPU
+
+- **Thời gian** — 19/12/2026.
+- **Người sử dụng** — Đoàn Vĩnh Nhân.
+- **Công cụ/mô hình** — Codex.
+- **Mục đích** — Thay kế hoạch Data prep 96 CPU không thể chọn bằng máy Default 16 CPU mà tài khoản cho phép sử dụng, giữ nguyên nguyên tắc không nhầm CPU logic với core vật lý và không tiêu credit trước khi hoàn tất chuẩn bị.
+- **Prompt chính hoặc bản tóm tắt** — Người dùng báo giao diện hiện “Data prep machine selected” và không cho chọn máy 96 CPU, sau đó chốt dùng 16 CPU. Cần đổi toàn bộ campaign, runbook, metadata và preflight sang hai khả năng 8 core/16 luồng hoặc 16 core vật lý; phép thử dùng SMT phải tách khỏi scaling chính.
+- **Kết quả** — Preflight hỗ trợ thêm profile `physical-8-smt-16` và `physical-16`, mặc định chờ 16 CPU logic và dùng chính số CPU logic đo được cho phép thử SMT. Sáu campaign 96 CPU được thay bằng validation, pilot/main 8 core, pilot/main 16 core và SMT 8→16 rank. Main giữ ba kích thước, một warm-up, năm lượt đo; tập rank chính lần lượt là `{1,2,4,6,8}` hoặc `{1,2,4,6,8,10,12,16}`. Viết lại runbook 16 CPU và cập nhật README/metadata kế hoạch theo giá quan sát 0,99 credit/giờ.
+- **Phần đã sử dụng** — `benchmarks/runner/capture_mpi_environment.py`, `tests/benchmark_runner_test.py`, sáu tệp `configs/benchmark/mpi-lightning-16-*.json`, `configs/environments/lightning-mpi-cpu.json`, `human-doc/ke-hoach-mpi-lightning-16.md` và README.
+- **Chỉnh sửa của nhóm** — Máy 96 CPU được đánh dấu không thể chọn theo quan sát của người dùng và không còn campaign hoạt động trong repo. Máy Default 16 CPU là lựa chọn hiện tại. Nếu chỉ có 8 core vật lý, điểm 16 rank được báo là SMT, không phải 16-core scaling.
+- **Kiểm chứng** — Local chạy `git diff --check`, `py_compile`, kiểm tra cú pháp JSON, `capture_mpi_environment.py --help` và `tests/benchmark_runner_test.py`; tất cả đạt. Test xác nhận hai profile 8×2/16×1 và đúng 15/18/27/54/81/24 cấu hình. Tìm kiếm tĩnh xác nhận README, configs, tests, human-doc và runner không còn tham chiếu campaign 96 CPU đang hoạt động. Không build hoặc chạy thuật toán trên local; chưa bật Studio 16 CPU.
+- **Commit/issue liên quan** — lastest commit - prepare MPI 16 CPU benchmark
 
 
 

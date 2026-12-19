@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "campaign_id": "mpi-lightning-96-pilot-48core-v1",
+  "campaign_id": "mpi-lightning-16-pilot-8core-v1",
   "provider": "lightning-mpi-cpu",
-  "environment_id": "lightning-data-prep-96cpu",
+  "environment_id": "lightning-default-16cpu",
   "result_class": "scratch",
   "require_clean_worktree": true,
   "required_commit": null,
-  "planning_note": "Use only when preflight selects physical-48-smt-96. Scaling stops at 48 ranks so every rank owns one physical core.",
+  "planning_note": "Use only when preflight selects physical-8-smt-16. Scaling stops at eight ranks so every rank owns one physical core.",
   "warmups": 1,
   "repetitions": 3,
   "dataset_manifest": "data/manifests/benchmark-suites-v1.json",
@@ -71,12 +71,8 @@
             1,
             2,
             4,
-            8,
-            12,
-            16,
-            24,
-            32,
-            48
+            6,
+            8
           ]
         }
       ],

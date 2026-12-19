@@ -65,9 +65,9 @@ và không được dùng để chạy thuật toán. Thiết kế từng thuậ
 - [`human-doc/mpi-cg.md`](human-doc/mpi-cg.md)
 - [`human-doc/mpi-cholesky.md`](human-doc/mpi-cholesky.md)
 
-Kế hoạch cho Studio 96 CPU, cổng topology 48/96 core, ngân sách, validation,
+Kế hoạch cho Studio 16 CPU, cổng topology 8/16 core, ngân sách, validation,
 pilot, main và phép thử SMT nằm tại
-[`human-doc/ke-hoach-mpi-lightning-96.md`](human-doc/ke-hoach-mpi-lightning-96.md).
+[`human-doc/ke-hoach-mpi-lightning-16.md`](human-doc/ke-hoach-mpi-lightning-16.md).
 Preflight được ghi bằng `benchmarks/runner/capture_mpi_environment.py`; chỉ chạy
 campaign tương ứng với profile mà script đo được.
 

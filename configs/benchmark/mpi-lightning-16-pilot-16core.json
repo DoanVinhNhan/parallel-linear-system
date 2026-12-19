@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "campaign_id": "mpi-lightning-96-smt-48core-v1",
+  "campaign_id": "mpi-lightning-16-pilot-16core-v1",
   "provider": "lightning-mpi-cpu",
-  "environment_id": "lightning-data-prep-96cpu",
+  "environment_id": "lightning-default-16cpu",
   "result_class": "scratch",
   "require_clean_worktree": true,
   "required_commit": null,
-  "planning_note": "Optional diagnostic for the physical-48-smt-96 profile. The 96-rank point uses hardware threads and must not be described as 96-core scaling.",
+  "planning_note": "Use only when preflight selects physical-16. Every rank is bound to one physical core.",
   "warmups": 1,
   "repetitions": 3,
   "dataset_manifest": "data/manifests/benchmark-suites-v1.json",
@@ -22,11 +22,10 @@
     "executable": "mpiexec",
     "process_count_flag": "-n",
     "extra_args": [
-      "--use-hwthread-cpus",
       "--bind-to",
-      "hwthread",
+      "core",
       "--map-by",
-      "hwthread"
+      "core"
     ]
   },
   "solver_defaults": {
@@ -49,7 +48,6 @@
   "experiments": [
     {
       "dataset_ids": [
-        "ss-norris-fv1-principal-1024",
         "ss-norris-fv1-principal-4096"
       ],
       "solvers": [
@@ -71,8 +69,13 @@
           ],
           "ranks": [
             1,
-            48,
-            96
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            16
           ]
         }
       ],
