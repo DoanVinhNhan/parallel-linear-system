@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "status": "prepared_for_32cpu_activation",
-  "evidence_level": "runtime_measured_on_free_studio_and_user_observed_selector",
+  "status": "benchmark_completed",
+  "evidence_level": "runtime_measured",
   "planned_at": "2026-12-19",
   "provider": "lightning-ai",
   "platform": "Studio",
@@ -138,6 +138,25 @@
     "path": "benchmarks/environments/lightning-mpi-cpu-free-20261219.json",
     "machine": "free CPU Studio with 2 physical cores and 4 logical CPUs",
     "scope": "compile, CTest at 1/2/4/8 ranks, and a 2-rank runner smoke; not scaling"
+  },
+  "measured_environment": {
+    "path": "benchmarks/environments/lightning-mpi-cpu-32-20261219.json",
+    "profile": "physical-16-smt-32",
+    "cpu_model": "AMD EPYC 7B13",
+    "physical_cores": 16,
+    "logical_cpus": 32,
+    "numa_nodes": 1
+  },
+  "execution": {
+    "source_commit": "dc2642bea16dd4699e1a6e9b4865aa9df27b692b",
+    "debug_ctest": "6/6 passed",
+    "native_release_ctest": "6/6 passed",
+    "validation": "15/15 measurements passed",
+    "pilot_16core": "81/81 measurements passed",
+    "main_16core": "405/405 measurements passed",
+    "optional_smt": "72/72 measurements passed",
+    "studio_stopped_after_sync": true,
+    "report": "human-doc/mpi_benchmark.md"
   },
   "notes": [
     "The selector values and prices were read from the user's Lightning AI screenshots; they are not runtime measurements.",

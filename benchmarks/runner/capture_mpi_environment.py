@@ -7,6 +7,7 @@ import argparse
 import json
 import os
 import platform
+import re
 from pathlib import Path
 from typing import Any
 
@@ -87,6 +88,17 @@ def select_profile(topology: dict[str, Any]) -> str | None:
     return None
 
 
+def redact_mpi_process_prefix(result: dict[str, Any]) -> dict[str, Any]:
+    """Remove the Open MPI host/PID prefix from captured probe output."""
+    sanitized = dict(result)
+    output = sanitized.get("output")
+    if isinstance(output, str):
+        sanitized["output"] = re.sub(
+            r"\[[^\]\n]+:\d+\]", "[redacted-host]", output
+        )
+    return sanitized
+
+
 def capture(
     repo_root: Path,
     environment_id: str,
@@ -150,32 +162,36 @@ def capture(
     }
     physical_cores = topology.get("physical_cores")
     if profile is not None and isinstance(physical_cores, int):
-        binding_probe = run_command(
-            [
-                "mpiexec",
-                "--bind-to",
-                "core",
-                "--map-by",
-                "core",
-                "--report-bindings",
-                "-n",
-                "4",
-                "/bin/true",
-            ],
-            repo_root,
+        binding_probe = redact_mpi_process_prefix(
+            run_command(
+                [
+                    "mpiexec",
+                    "--bind-to",
+                    "core",
+                    "--map-by",
+                    "core",
+                    "--report-bindings",
+                    "-n",
+                    "4",
+                    "/bin/true",
+                ],
+                repo_root,
+            )
         )
-        capacity_probe = run_command(
-            [
-                "mpiexec",
-                "--bind-to",
-                "core",
-                "--map-by",
-                "core",
-                "-n",
-                str(physical_cores),
-                "/bin/true",
-            ],
-            repo_root,
+        capacity_probe = redact_mpi_process_prefix(
+            run_command(
+                [
+                    "mpiexec",
+                    "--bind-to",
+                    "core",
+                    "--map-by",
+                    "core",
+                    "-n",
+                    str(physical_cores),
+                    "/bin/true",
+                ],
+                repo_root,
+            )
         )
         if binding_probe.get("status") != "available":
             failures.append("MPI core-binding probe failed")
@@ -184,19 +200,21 @@ def capture(
 
         if topology.get("threads_per_core") == 2:
             logical_cpus = topology["logical_cpus"]
-            smt_probe = run_command(
-                [
-                    "mpiexec",
-                    "--use-hwthread-cpus",
-                    "--bind-to",
-                    "hwthread",
-                    "--map-by",
-                    "hwthread",
-                    "-n",
-                    str(logical_cpus),
-                    "/bin/true",
-                ],
-                repo_root,
+            smt_probe = redact_mpi_process_prefix(
+                run_command(
+                    [
+                        "mpiexec",
+                        "--use-hwthread-cpus",
+                        "--bind-to",
+                        "hwthread",
+                        "--map-by",
+                        "hwthread",
+                        "-n",
+                        str(logical_cpus),
+                        "/bin/true",
+                    ],
+                    repo_root,
+                )
             )
 
     status = "failed" if failures else "passed"

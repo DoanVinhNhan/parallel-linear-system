@@ -336,7 +336,20 @@ Nhật ký ghi nhận các lượt trao đổi về chọn đề tài và lập 
 - **Phần đã sử dụng** — `benchmarks/runner/capture_mpi_environment.py`, `tests/benchmark_runner_test.py`, sáu tệp `configs/benchmark/mpi-lightning-32-*.json`, ba metadata `configs/environments/lightning-*.json`, `human-doc/ke-hoach-mpi-lightning-32.md` và README.
 - **Chỉnh sửa của nhóm** — Các kế hoạch 16/96 CPU đều được giữ trong lịch sử nhưng không còn là campaign hoạt động. Chỉ campaign khớp topology đo được mới được chạy. Nếu máy là 16 core/32 luồng, 32 rank chỉ thuộc phép thử SMT scratch. MPI + CUDA không bị coi là đã cài đặt hay đã kiểm thử; nó bị hoãn vì nền tảng hiện không cấp một Studio nhiều GPU.
 - **Kiểm chứng** — Local chạy `git diff --check`, `py_compile`, kiểm tra cú pháp toàn bộ JSON liên quan, `capture_mpi_environment.py --help` và `tests/benchmark_runner_test.py`; tất cả đạt. Test xác nhận hai profile 16×2/32×1 và đúng 15/27/33/81/99/24 cấu hình. Tìm kiếm tĩnh xác nhận README, configs, tests và human-doc không còn tham chiếu campaign 16 CPU đang hoạt động. Không build hoặc chạy thuật toán trên local; chưa bật Studio 32 CPU và chưa tạo số liệu benchmark MPI mới.
-- **Commit/issue liên quan** — lastest commit - prepare MPI 32 CPU benchmark
+- **Commit/issue liên quan** — `dc2642b` (prepare MPI 32 CPU benchmark).
+
+## 26. Chạy và báo cáo benchmark MPI CPU trên Lightning AI 32 CPU
+
+- **Thời gian** — 19/12/2026.
+- **Người sử dụng** — Đoàn Vĩnh Nhân.
+- **Công cụ/mô hình** — Codex.
+- **Mục đích** — Kiểm tra trực tiếp máy Data prep 32 CPU, build và kiểm thử backend MPI trên đúng phần cứng, chạy validation/pilot/main cùng phép thử SMT, lưu toàn bộ bằng chứng rồi báo cáo thời gian, speedup, efficiency và giới hạn của ba thuật toán.
+- **Prompt chính hoặc bản tóm tắt** — Người dùng bật Lightning Studio và yêu cầu bắt đầu khâu MPI CPU. Clone cũ trên Studio đang ở commit cũ và có nhiều tệp chưa theo dõi nên không được dọn hoặc ghi đè; cần tạo clone sạch riêng, xác định core vật lý trước khi chọn campaign, tải kết quả về và dừng máy sau khi đồng bộ.
+- **Kết quả** — Máy đo được là AMD EPYC 7B13, 16 core vật lý/32 hardware thread, một socket, một NUMA node, 125 GiB RAM. Cài `numactl`, tạo clone sạch `parallel-linear-system-mpi32`, build tuần tự native, MPI Debug/native Release và đạt 6/6 CTest cho cả hai preset MPI. Validation đạt 15/15, pilot đạt 81/81, main đạt 405/405 measurement và SMT đạt 72/72. Main có 81 cấu hình, 486 bản ghi, SHA-256 `a4bbcc5...f363`; SMT có SHA-256 `ae6bf861...b732`. Tải archive khớp checksum, lưu metadata/result, dừng Studio thành công. Viết `human-doc/mpi_benchmark.md`, ba biểu đồ SVG và script vẽ tái lập. Jacobi đạt solve speedup cao nhất 13,240× tại `n=4096`, 16 rank; 32 rank SMT chỉ có lợi nhẹ cho một số case và làm Cholesky `n=4096` chậm khoảng 1,53 lần so với 16 rank.
+- **Phần đã sử dụng** — `benchmarks/runner/capture_mpi_environment.py`, `plot_mpi_results.py`, test runner, hai metadata MPI, kết quả verified `results/verified/lightning-mpi-cpu/`, scratch SMT/validation/pilot, README, `human-doc/mpi_benchmark.md` và ba hình `human-doc/figures/mpi-*.svg`.
+- **Chỉnh sửa của nhóm** — Người dùng xác nhận máy Data prep 32 CPU có thể bật. Topology thực tế buộc main dùng tối đa 16 rank; 32 rank chỉ là chẩn đoán SMT. Số dư đầu phiên không được cung cấp nên metadata để `null`, không suy đoán billing. Khi phát hiện output `--report-bindings` chứa hostname, metadata được khử tên host và script capture được sửa để tự động khử tiền tố host/PID ở các lần sau.
+- **Kiểm chứng** — Trên Lightning: core binding probe 4 rank, capacity 16 rank và SMT 32 rank đạt; MPI Debug/native Release build đủ 30/30 target và mỗi preset đạt 6/6 CTest; validation/pilot/main/SMT không có measurement lỗi. Local: archive nguồn và bản tải về cùng SHA-256 `7d864e09...c41a`; `raw.jsonl` main khớp checksum nguồn; JSON/Python hợp lệ; test runner đạt; 405 measurement có trạng thái `success`, phần dư tương đối lớn nhất `9,243e-11`, sai số nghiệm tương đối lớn nhất `1,747e-10`; ba SVG tạo lại hai lần có checksum không đổi. Studio được xác nhận `not running`. Local không chạy thuật toán.
+- **Commit/issue liên quan** — lastest commit - complete MPI CPU benchmark
 
 
 

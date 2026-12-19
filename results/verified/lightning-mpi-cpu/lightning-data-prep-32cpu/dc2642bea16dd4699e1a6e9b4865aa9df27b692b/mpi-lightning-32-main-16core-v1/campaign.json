@@ -1,0 +1,1230 @@
+{
+  "campaign_id": "mpi-lightning-32-main-16core-v1",
+  "cases": [
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "sequential",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "78199ff2523b5f8d",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "d27711f4c65ca1ea",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "ranks": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "f307a579aa8dac27",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "ranks": 2,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "b9ec992bd13f0662",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "ranks": 4,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "5d79c5a6da517882",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "ranks": 6,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "ccef70c3d23790db",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "ranks": 8,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "45c44a41b4c29510",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "ranks": 10,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "bf954d132012008f",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "ranks": 12,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "8012161737e85e5e",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "ranks": 16,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "sequential",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "d2e67aa97dddea82",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "00edd4a7740be42c",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "ranks": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "03ee0b723e9239e2",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "ranks": 2,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "381e6ca991a4734a",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "ranks": 4,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "4a223f7ab4432557",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "ranks": 6,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "393d35127b346286",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "ranks": 8,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "de313d7791ec8cc2",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "ranks": 10,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "2d92962e4ef6b522",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "ranks": 12,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "b32fa760ac68f1d9",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "ranks": 16,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "sequential",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "e12e6d6b109f1cc0",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "164c610efc7c8b05",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 1,
+      "ranks": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "65ca1afe99eaf253",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 1,
+      "ranks": 2,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "f0ab9bc436a8c1d5",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 1,
+      "ranks": 4,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "93936a5004de2c5b",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 1,
+      "ranks": 6,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "a5d15ecf658afa85",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 1,
+      "ranks": 8,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "6b13b3c3947a9aae",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 1,
+      "ranks": 10,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "afe6865c9ccddcb3",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 1,
+      "ranks": 12,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "ecf32c2a245c2735",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 1,
+      "ranks": 16,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "sequential",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "8c4301c5c3080d28",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "7894f9e011abe838",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "ranks": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "051e883ff7a3fb73",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "ranks": 2,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "3f62147e69561d98",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "ranks": 4,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "f3273788dff805dc",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "ranks": 6,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "b107c240ed519d76",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "ranks": 8,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "ee4cdd43da15e07f",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "ranks": 10,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "ab26d2d65a9212b1",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "ranks": 12,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "941482800075d1d1",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "ranks": 16,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "sequential",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "9ed4a1ef9d12a521",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "34978d94632f8cb1",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "ranks": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "8a039ed7d5fd52eb",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "ranks": 2,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "c06b452cbb27ab72",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "ranks": 4,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "cbc6c8754e287cb0",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "ranks": 6,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "bcea65ba67fa50db",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "ranks": 8,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "05c9b839da82076b",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "ranks": 10,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "598db48be65a92be",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "ranks": 12,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "afad68fbd1b8d2fb",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "ranks": 16,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "sequential",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "1a79295b9e6d8711",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "bc07d462abbed48c",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 1,
+      "ranks": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "13c5ab9ade25a006",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 1,
+      "ranks": 2,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "0dfa23fe43739e1b",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 1,
+      "ranks": 4,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "9f93beeadcf04326",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 1,
+      "ranks": 6,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "8a868cd648dc3a10",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 1,
+      "ranks": 8,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "e6f6976f3b7daf29",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 1,
+      "ranks": 10,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "01205929aab4ff5d",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 1,
+      "ranks": 12,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "312423d0241dcb2f",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 1,
+      "ranks": 16,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "sequential",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "467953902c3c55c5",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "f81c313c75eadf41",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "ranks": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "59b918df5335961e",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "ranks": 2,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "cc593e371e6d96e8",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "ranks": 4,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "4dc953f90bd73c26",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "ranks": 6,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "aa049ed66b80316f",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "ranks": 8,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "f3b603d2886e14f3",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "ranks": 10,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "493b03a0e4d8a42d",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "ranks": 12,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "33f5887f95f65569",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "ranks": 16,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "sequential",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "2240f6abe7d6b701",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "bac47411180d4a3b",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "ranks": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "cdd0233359ced451",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "ranks": 2,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "04bd470936a48538",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "ranks": 4,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "27eeb5a4c51f20e9",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "ranks": 6,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "99dc6c8d1f98f195",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "ranks": 8,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "4451dae2a8ecf17a",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "ranks": 10,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "90e0ecbf41df00c3",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "ranks": 12,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "c27098d2bbb1a6f8",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "ranks": 16,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "sequential",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "e9472bb3c0f69cb6",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "04f0b660e735bf6c",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 1,
+      "ranks": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "23c8325a45153e16",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 1,
+      "ranks": 2,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "134f910b3c90ab52",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 1,
+      "ranks": 4,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "d6031afbdcf5a35e",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 1,
+      "ranks": 6,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "cb96df59278f4fdc",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 1,
+      "ranks": 8,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "87d472abd80177bc",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 1,
+      "ranks": 10,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "13d0f22615f5d957",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 1,
+      "ranks": 12,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "a5555b8f86c6782d",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 1,
+      "ranks": 16,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 1
+    }
+  ],
+  "config_path": "/teamspace/studios/this_studio/parallel-linear-system-mpi32/configs/benchmark/mpi-lightning-32-main-16core.json",
+  "config_sha256": "e16279814db3db0654bb427abb9a68ed5a7badce8ea5d5f617f4beecb8789b86",
+  "created_at_utc": "2026-12-19T14:22:54Z",
+  "mpi_launcher": {
+    "executable": "mpiexec",
+    "extra_args": [
+      "--bind-to",
+      "core",
+      "--map-by",
+      "core"
+    ],
+    "process_count_flag": "-n"
+  },
+  "repetitions": 5,
+  "result_class": "verified",
+  "schema_version": 1,
+  "source_commit": "dc2642bea16dd4699e1a6e9b4865aa9df27b692b",
+  "source_dirty": false,
+  "warmups": 1
+}

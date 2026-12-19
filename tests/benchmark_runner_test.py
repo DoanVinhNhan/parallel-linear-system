@@ -51,7 +51,11 @@ def main() -> int:
 
     from aggregate import aggregate_campaign
     from capture_environment import git_source_status
-    from capture_mpi_environment import parse_lscpu, select_profile
+    from capture_mpi_environment import (
+        parse_lscpu,
+        redact_mpi_process_prefix,
+        select_profile,
+    )
     from run import (
         expand_cases,
         read_json,
@@ -173,6 +177,16 @@ def main() -> int:
     physical_32 = {**topology, "physical_cores": 32, "threads_per_core": 1}
     if select_profile(physical_32) != "physical-32":
         raise AssertionError("MPI topology should select the 32-core profile")
+    redacted_binding = redact_mpi_process_prefix(
+        {
+            "status": "available",
+            "output": "[private-host:123] MCW rank 0 bound to core 0",
+        }
+    )
+    if redacted_binding["output"] != (
+        "[redacted-host] MCW rank 0 bound to core 0"
+    ):
+        raise AssertionError("MPI capture should redact host/PID prefixes")
 
     a100_campaigns = {
         "gpu-lightning-a100-validation.json": 3,

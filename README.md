@@ -71,6 +71,11 @@ validation, pilot, main và phép thử SMT nằm tại
 Preflight được ghi bằng `benchmarks/runner/capture_mpi_environment.py`; chỉ chạy
 campaign tương ứng với profile mà script đo được.
 
+Benchmark chính trên 16 core vật lý đã hoàn tất 405/405 lượt đo; phép thử 32
+hardware thread được giữ riêng. Bảng thời gian, speedup, efficiency, biểu đồ và
+phân tích nằm trong
+[`human-doc/mpi_benchmark.md`](human-doc/mpi_benchmark.md).
+
 Sau khi hai bản Release đã build, chạy smoke test trên dữ liệu chuẩn hóa:
 
 ```bash
