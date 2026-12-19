@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "status": "ready_to_run",
+  "evidence_level": "planned_from_measured_mpi_host",
+  "planned_at": "2026-12-19",
+  "provider": "lightning-ai",
+  "platform": "Studio",
+  "scope": {
+    "backend": "openmp-cpu",
+    "dtype": "float64",
+    "physical_cores": 16,
+    "logical_cpus": 32,
+    "use_smt_in_main": false
+  },
+  "machine": {
+    "model": "Data prep",
+    "instance_type": "n2d-standard-32",
+    "cpu_model_last_measured": "AMD EPYC 7B13",
+    "memory_gib_last_measured": 125,
+    "numa_nodes_last_measured": 1,
+    "listed_credits_per_hour_user_observed": 2.22
+  },
+  "thread_policy": {
+    "counts": [
+      1,
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      16
+    ],
+    "OMP_DYNAMIC": "FALSE",
+    "OMP_PROC_BIND": "close",
+    "OMP_PLACES": "cores",
+    "library_threads": 1
+  },
+  "campaigns": {
+    "validation": "configs/benchmark/cpu-lightning-16core-validation.json",
+    "pilot": "configs/benchmark/cpu-lightning-16core-pilot.json",
+    "main_block32": "configs/benchmark/cpu-lightning-16core-main-block32.json",
+    "main_block64": "configs/benchmark/cpu-lightning-16core-main-block64.json"
+  },
+  "activation_gate": [
+    "confirm the Studio is n2d-standard-32 with 16 physical cores and 32 logical CPUs",
+    "build and test sequential/OpenMP Debug and native Release presets",
+    "run validation before pilot",
+    "select exactly one Cholesky block size from the pilot",
+    "run exactly one verified main campaign",
+    "download and verify results before stopping the Studio"
+  ]
+}

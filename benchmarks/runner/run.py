@@ -374,18 +374,17 @@ def run_one(
 ) -> dict[str, Any]:
     run_id = f"{case['config_id']}-{phase}-{repetition:03d}"
     command = solver_command(binary, dataset, case, mpi_launcher)
+    thread_environment = {
+        "OMP_NUM_THREADS": str(case["threads"]),
+        "OMP_DYNAMIC": "FALSE",
+        "OMP_PROC_BIND": "close",
+        "OMP_PLACES": "cores",
+        "OPENBLAS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "NUMEXPR_NUM_THREADS": "1",
+    }
     environment = os.environ.copy()
-    environment.update(
-        {
-            "OMP_NUM_THREADS": str(case["threads"]),
-            "OMP_DYNAMIC": "FALSE",
-            "OMP_PROC_BIND": "close",
-            "OMP_PLACES": "threads",
-            "OPENBLAS_NUM_THREADS": "1",
-            "MKL_NUM_THREADS": "1",
-            "NUMEXPR_NUM_THREADS": "1",
-        }
-    )
+    environment.update(thread_environment)
 
     started_at = utc_now()
     start = time.perf_counter()
@@ -451,6 +450,7 @@ def run_one(
             "metadata": str(dataset["metadata"]),
         },
         "command": command,
+        "thread_environment": thread_environment,
         "stdout_log": str(stdout_path.relative_to(campaign_dir)),
         "stderr_log": str(stderr_path.relative_to(campaign_dir)),
         "solver_result": solver_result,

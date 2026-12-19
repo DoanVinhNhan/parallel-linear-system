@@ -349,7 +349,20 @@ Nhật ký ghi nhận các lượt trao đổi về chọn đề tài và lập 
 - **Phần đã sử dụng** — `benchmarks/runner/capture_mpi_environment.py`, `plot_mpi_results.py`, test runner, hai metadata MPI, kết quả verified `results/verified/lightning-mpi-cpu/`, scratch SMT/validation/pilot, README, `human-doc/mpi_benchmark.md` và ba hình `human-doc/figures/mpi-*.svg`.
 - **Chỉnh sửa của nhóm** — Người dùng xác nhận máy Data prep 32 CPU có thể bật. Topology thực tế buộc main dùng tối đa 16 rank; 32 rank chỉ là chẩn đoán SMT. Số dư đầu phiên không được cung cấp nên metadata để `null`, không suy đoán billing. Khi phát hiện output `--report-bindings` chứa hostname, metadata được khử tên host và script capture được sửa để tự động khử tiền tố host/PID ở các lần sau.
 - **Kiểm chứng** — Trên Lightning: core binding probe 4 rank, capacity 16 rank và SMT 32 rank đạt; MPI Debug/native Release build đủ 30/30 target và mỗi preset đạt 6/6 CTest; validation/pilot/main/SMT không có measurement lỗi. Local: archive nguồn và bản tải về cùng SHA-256 `7d864e09...c41a`; `raw.jsonl` main khớp checksum nguồn; JSON/Python hợp lệ; test runner đạt; 405 measurement có trạng thái `success`, phần dư tương đối lớn nhất `9,243e-11`, sai số nghiệm tương đối lớn nhất `1,747e-10`; ba SVG tạo lại hai lần có checksum không đổi. Studio được xác nhận `not running`. Local không chạy thuật toán.
-- **Commit/issue liên quan** — lastest commit - complete MPI CPU benchmark
+- **Commit/issue liên quan** — `8520a19` (complete MPI CPU benchmark).
+
+## 27. Chuẩn bị benchmark OpenMP trên Lightning AI 16 core vật lý
+
+- **Thời gian** — 19/12/2026.
+- **Người sử dụng** — Đoàn Vĩnh Nhân.
+- **Công cụ/mô hình** — Codex.
+- **Mục đích** — Chạy lại backend CPU tuần tự và OpenMP đã tối ưu trên đúng máy Lightning Data prep dùng cho MPI, tạo đường scaling đến 16 core vật lý và so sánh hai mô hình song song trên cùng phần cứng.
+- **Prompt chính hoặc bản tóm tắt** — Người dùng đề xuất dùng tiếp máy Lightning có 16 core vật lý để benchmark OpenMP. Cần bỏ giới hạn 2/4 luồng của kết quả CPU cũ, dùng cùng ba kích thước và năm lượt đo như MPI, gắn luồng vào core vật lý, validation/pilot trước main và không dùng 32 hardware thread làm điểm scaling chính.
+- **Kết quả** — Chuẩn bị validation 15 cấu hình, pilot 36 cấu hình và hai main thay thế nhau, mỗi main có 81 cấu hình, 81 warm-up và 405 measurement. Dãy luồng là `{1,2,4,6,8,10,12,16}`. Pilot so sánh Cholesky block 32/64; chỉ main tương ứng block thắng được chạy. Runner đổi `OMP_PLACES` từ `threads` sang `cores` và ghi rõ toàn bộ biến điều khiển luồng vào từng bản ghi. Thêm metadata kế hoạch và runbook ngân sách/cổng kích hoạt.
+- **Phần đã sử dụng** — `benchmarks/runner/run.py`, bốn cấu hình `configs/benchmark/cpu-lightning-16core-*.json`, `configs/environments/lightning-openmp-cpu.json`, `human-doc/ke-hoach-openmp-lightning-16core.md` và liên kết README.
+- **Chỉnh sửa của nhóm** — Benchmark chạy trên cùng máy Data prep đã đo là 16 core vật lý/32 hardware thread. Main dùng đúng tập core vật lý trùng với MPI; hai hardware thread mỗi core không được gọi là 32 core. Cấu hình block Cholesky phải được chọn từ pilot trước main.
+- **Kiểm chứng** — Local kiểm tra cú pháp bốn JSON và metadata bằng `json.tool`, biên dịch cú pháp runner bằng `py_compile`, xác nhận parser mở đúng 15/36/81/81 cấu hình và chạy `git diff --check`. Đây là chuẩn bị campaign; chưa bật lại Studio, chưa build hoặc chạy thuật toán và chưa có số liệu OpenMP mới.
+- **Commit/issue liên quan** — lastest commit - prepare OpenMP 16 core benchmark
 
 
 

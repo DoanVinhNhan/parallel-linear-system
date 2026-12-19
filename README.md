@@ -210,6 +210,10 @@ Quá trình từ bản OpenMP ban đầu đến cấu trúc hiện tại, điề
 - [`human-doc/openmp-cg.md`](human-doc/openmp-cg.md)
 - [`human-doc/openmp-cholesky.md`](human-doc/openmp-cholesky.md)
 
+Chiến dịch scaling OpenMP trên máy Lightning Data prep 16 core vật lý được
+khóa tại
+[`human-doc/ke-hoach-openmp-lightning-16core.md`](human-doc/ke-hoach-openmp-lightning-16core.md).
+
 ## Thiết kế và tối ưu CUDA
 
 Điều kiện song song đúng, bản CUDA ban đầu, các nút thắt, thay đổi đã cài đặt

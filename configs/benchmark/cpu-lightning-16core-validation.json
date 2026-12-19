@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "campaign_id": "openmp-lightning-16core-validation-v1",
+  "provider": "lightning-openmp-cpu",
+  "environment_id": "lightning-data-prep-32cpu",
+  "result_class": "scratch",
+  "require_clean_worktree": true,
+  "required_commit": null,
+  "planning_note": "Validate the optimized sequential and OpenMP backends before any scaling run. OpenMP threads are placed on physical cores; SMT is excluded.",
+  "warmups": 1,
+  "repetitions": 1,
+  "dataset_manifest": "data/manifests/benchmark-suites-v1.json",
+  "binaries": {
+    "sequential": "build/cpu-sequential-native-release/apps/pls_solve",
+    "openmp": "build/cpu-openmp-native-release/apps/pls_solve"
+  },
+  "build_presets": [
+    "cpu-sequential-native-release",
+    "cpu-openmp-native-release"
+  ],
+  "solver_defaults": {
+    "jacobi": {
+      "relative_tolerance": 1e-10,
+      "max_iterations": 10000,
+      "check_every": 10
+    },
+    "cg": {
+      "relative_tolerance": 1e-10,
+      "max_iterations": 10000,
+      "check_every": 1
+    },
+    "cholesky": {
+      "relative_tolerance": 1e-10,
+      "max_iterations": 1,
+      "check_every": 1
+    }
+  },
+  "experiments": [
+    {
+      "dataset_ids": [
+        "ss-norris-fv1-principal-1024"
+      ],
+      "solvers": [
+        "jacobi",
+        "cg",
+        "cholesky"
+      ],
+      "backends": [
+        {
+          "name": "sequential",
+          "threads": [
+            1
+          ]
+        },
+        {
+          "name": "openmp",
+          "threads": [
+            1,
+            2,
+            4,
+            16
+          ]
+        }
+      ],
+      "block_sizes": [
+        64
+      ],
+      "accepted_statuses": [
+        "success"
+      ]
+    }
+  ]
+}
