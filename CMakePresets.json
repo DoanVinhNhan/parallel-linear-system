@@ -76,6 +76,42 @@
       }
     },
     {
+      "name": "cpu-mpi-debug",
+      "displayName": "CPU MPI Debug",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/cpu-mpi-debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "PLS_ENABLE_OPENMP": "OFF",
+        "PLS_ENABLE_MPI": "ON",
+        "PLS_ENABLE_CUDA": "OFF",
+        "BUILD_TESTING": "ON"
+      }
+    },
+    {
+      "name": "cpu-mpi-release",
+      "displayName": "CPU MPI Release",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/cpu-mpi-release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "PLS_ENABLE_OPENMP": "OFF",
+        "PLS_ENABLE_MPI": "ON",
+        "PLS_ENABLE_CUDA": "OFF",
+        "BUILD_TESTING": "ON"
+      }
+    },
+    {
+      "name": "cpu-mpi-native-release",
+      "displayName": "CPU MPI native Release",
+      "inherits": "cpu-mpi-release",
+      "binaryDir": "${sourceDir}/build/cpu-mpi-native-release",
+      "cacheVariables": {
+        "CMAKE_INTERPROCEDURAL_OPTIMIZATION": "ON",
+        "PLS_ENABLE_NATIVE_OPTIMIZATIONS": "ON"
+      }
+    },
+    {
       "name": "cuda-debug",
       "displayName": "CUDA Debug for NVIDIA L4",
       "generator": "Ninja",
@@ -158,6 +194,18 @@
       "configurePreset": "cpu-openmp-sanitize"
     },
     {
+      "name": "cpu-mpi-debug",
+      "configurePreset": "cpu-mpi-debug"
+    },
+    {
+      "name": "cpu-mpi-release",
+      "configurePreset": "cpu-mpi-release"
+    },
+    {
+      "name": "cpu-mpi-native-release",
+      "configurePreset": "cpu-mpi-native-release"
+    },
+    {
       "name": "cuda-debug",
       "configurePreset": "cuda-debug"
     },
@@ -213,6 +261,27 @@
     {
       "name": "cpu-openmp-sanitize",
       "configurePreset": "cpu-openmp-sanitize",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "cpu-mpi-debug",
+      "configurePreset": "cpu-mpi-debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "cpu-mpi-release",
+      "configurePreset": "cpu-mpi-release",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "cpu-mpi-native-release",
+      "configurePreset": "cpu-mpi-native-release",
       "output": {
         "outputOnFailure": true
       }

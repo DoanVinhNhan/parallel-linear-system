@@ -64,6 +64,7 @@ struct SolveResult {
   double h2d_ms{0.0};
   double d2h_ms{0.0};
   double scalar_sync_ms{0.0};
+  double communication_ms{0.0};
   std::size_t peak_device_bytes{0};
   std::string message{};
 };

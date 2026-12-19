@@ -271,7 +271,20 @@ Nhật ký ghi nhận các lượt trao đổi về chọn đề tài và lập 
 - **Phần đã sử dụng** — `CMakePresets.json`, runner và test benchmark, bốn cấu hình `configs/benchmark/gpu-lightning-a100-*.json`, `configs/environments/lightning-a100.json`, metadata trong `benchmarks/environments/`, kết quả `results/verified/lightning-a100/`, README, runbook, báo cáo A100 và các biểu đồ SVG.
 - **Chỉnh sửa của nhóm** — Người dùng chọn một A100 sau L4, yêu cầu hoàn tất chuẩn bị trước khi bật và chủ động báo trạng thái cấp phát. Số dư, giá và ước tính chi phí được ghi rõ là quan sát/ước tính; không suy diễn số dư cuối khi API không cung cấp.
 - **Kiểm chứng** — Trên CPU Studio, commit `3c78934` build đủ 40/40 target Debug/Release `sm_80`, hai test không cần GPU đạt 2/2 và ba ma trận được materialize. Trên A100 ở commit sạch `460b284`, CTest Debug/Release đạt 3/3; Compute Sanitizer báo 0 lỗi/hazard ở bốn chế độ; validation đạt 3/3, tuning đạt 120/120, main đạt 135/135 và tuned đạt 45/45 lượt đo. Main có 162 `run_id` duy nhất, phần dư tương đối lớn nhất `9,243e-11`, sai số nghiệm tương đối lớn nhất `1,747e-10`; SHA-256 main/tuned `raw.jsonl` lần lượt là `0408bf62b51ab78ee42076f5daa57774f4ac44fbf7ef931475e9546ce4ed09c8` và `231dd15019b56c36c104df47ebed6de253cfb7219454c045d680477a5ecaa123`. Hai archive tải về khớp checksum nguồn; Studio được xác nhận `Stopped`. Local chỉ tổng hợp, tạo biểu đồ và kiểm tra tĩnh; không chạy thuật toán.
-- **Commit/issue liên quan** — `3c78934` (prepare A100 benchmark); `460b284` (verify A100 build); lastest commit - finalize A100 benchmark
+- **Commit/issue liên quan** — `3c78934` (prepare A100 benchmark); `460b284` (verify A100 build); `7dca09c` (finalize A100 benchmark).
+
+## 21. Dựng và kiểm chứng backend MPI CPU
+
+- **Thời gian** — 19/12/2026.
+- **Người sử dụng** — Đoàn Vĩnh Nhân.
+- **Công cụ/mô hình** — Codex.
+- **Mục đích** — Mở rộng đồ án bằng backend MPI thuần CPU cho tích vô hướng, Jacobi, CG và Blocked Cholesky; chuẩn bị build, test, runner và metadata trước khi chọn máy nhiều core để đo scaling.
+- **Prompt chính hoặc bản tóm tắt** — Sau khi hoàn tất tuần tự, OpenMP và CUDA, người dùng xác nhận hai hướng tiếp theo là MPI CPU và MPI + CUDA, rồi yêu cầu dựng mã MPI trước. Trong lượt này chỉ thực hiện MPI CPU; không trộn OpenMP, CUDA hoặc nhiều node vào backend mới. Dữ liệu phải phân phối thực sự giữa các rank, rank 0 chịu trách nhiệm I/O và chỉ in một JSON.
+- **Kết quả** — Thêm tùy chọn `PLS_ENABLE_MPI`, ba preset MPI, lớp hỗ trợ partition/count/displacement và collective; cài đặt tích vô hướng phân đoạn, Jacobi theo dải hàng, CG theo dải hàng và Blocked Cholesky theo panel phân tán. CLI khởi tạo MPI, chỉ rank 0 đọc/kiểm chứng/in kết quả; `SolveResult` thêm thời gian giao tiếp. Runner nhận số rank, tiền tố `mpiexec`, tổng hợp speedup/efficiency theo rank và thu phiên bản MPI/topology. Thêm test 1/2/4 rank, validation config, metadata nền tảng và bốn tài liệu thiết kế MPI.
+- **Phần đã sử dụng** — Các giao diện và mã MPI trong `include/pls/`, `src/*/mpi/`, `src/common/backends/mpi/`; CMake/preset; CLI; test MPI; runner và test runner; `configs/benchmark/mpi-lightning-validation.json`; hai metadata Lightning MPI; README và bốn tài liệu `human-doc/mpi-*.md`.
+- **Chỉnh sửa của nhóm** — Người dùng mở MPI từ hướng mở rộng thành công việc hiện tại, nhưng chốt thứ tự MPI CPU trước và MPI + CUDA sau. Benchmark scaling chưa được phép suy ra từ Studio miễn phí 2 core; cấu hình máy 16/96 core và tập số rank chính vẫn chờ chọn sau validation.
+- **Kiểm chứng** — Local chỉ chạy `git diff --check`, JSON/Python syntax, danh sách CMake preset và test runner; không build hoặc chạy thuật toán. Trên Lightning CPU Studio miễn phí: GCC 13.3, Open MPI 4.1.6, máy 2 core/4 logical CPU; Debug và native Release đều build 30/30 target và đạt 5/5 CTest. Test MPI đạt 1, 2 và 4 rank; ca 4 rank dùng oversubscribe chỉ để kiểm tra đúng đắn. Smoke runner 2 rank trên dữ liệu chuẩn `n=1024` đạt 3/3 cho Jacobi, CG và Cholesky; phần dư tương đối lần lượt khoảng `2,322e-11`, `5,130e-11`, `5,953e-16`. Đây không phải benchmark scaling. Bản ghi nằm tại `benchmarks/environments/lightning-mpi-cpu-free-20261219.json`.
+- **Commit/issue liên quan** — lastest commit - implement MPI CPU backends
 
 
 

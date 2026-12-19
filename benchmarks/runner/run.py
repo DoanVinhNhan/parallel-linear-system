@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run reproducible CPU/CUDA benchmark campaigns and preserve every result."""
+"""Run reproducible CPU/MPI/CUDA benchmark campaigns and preserve every result."""
 
 from __future__ import annotations
 
@@ -97,12 +97,29 @@ def validate_campaign_config(config: dict[str, Any]) -> None:
         raise ValueError("repetitions must be a positive integer")
     if not isinstance(config["experiments"], list) or not config["experiments"]:
         raise ValueError("experiments must be a nonempty array")
-    allowed_backends = {"sequential", "openmp", "cuda"}
+    allowed_backends = {"sequential", "openmp", "mpi", "cuda"}
     binary_backends = set(config["binaries"])
     if not binary_backends or not binary_backends.issubset(allowed_backends):
         raise ValueError(
-            "binaries must define one or more of sequential, openmp, and cuda"
+            "binaries must define one or more of sequential, openmp, mpi, and cuda"
         )
+    mpi_launcher = config.get("mpi_launcher")
+    if mpi_launcher is not None:
+        if not isinstance(mpi_launcher, dict):
+            raise ValueError("mpi_launcher must be an object")
+        executable = mpi_launcher.get("executable", "mpiexec")
+        process_flag = mpi_launcher.get("process_count_flag", "-n")
+        extra_args = mpi_launcher.get("extra_args", [])
+        if not isinstance(executable, str) or not executable:
+            raise ValueError("mpi_launcher.executable must be a nonempty string")
+        if not isinstance(process_flag, str) or not process_flag:
+            raise ValueError(
+                "mpi_launcher.process_count_flag must be a nonempty string"
+            )
+        if not isinstance(extra_args, list) or not all(
+            isinstance(item, str) for item in extra_args
+        ):
+            raise ValueError("mpi_launcher.extra_args must be an array of strings")
 
 
 def git_value(repo_root: Path, arguments: list[str]) -> str:
@@ -225,9 +242,14 @@ def expand_cases(config: dict[str, Any]) -> list[dict[str, Any]]:
                 }
                 for backend_spec in experiment["backends"]:
                     backend = backend_spec["name"]
-                    if backend not in {"sequential", "openmp", "cuda"}:
+                    if backend not in {"sequential", "openmp", "mpi", "cuda"}:
                         raise ValueError(f"unsupported backend: {backend}")
                     threads_values = backend_spec.get("threads", [1])
+                    ranks_values = (
+                        backend_spec.get("ranks", [1])
+                        if backend == "mpi"
+                        else [None]
+                    )
                     threads_per_block_values = (
                         backend_spec.get("threads_per_block", [256])
                         if backend == "cuda"
@@ -238,23 +260,32 @@ def expand_cases(config: dict[str, Any]) -> list[dict[str, Any]]:
                             raise ValueError("sequential cases must use exactly one thread")
                         if backend == "cuda" and threads != 1:
                             raise ValueError("CUDA cases must use exactly one host thread")
-                        for threads_per_block in threads_per_block_values:
-                            for block_size in block_sizes:
-                                case = {
-                                    "dataset_id": dataset_id,
-                                    "solver": solver,
-                                    "backend": backend,
-                                    "threads": int(threads),
-                                    "block_size": int(block_size),
-                                    **solver_config,
-                                    "accepted_statuses": list(accepted_statuses),
-                                }
-                                if threads_per_block is not None:
-                                    case["threads_per_block"] = int(
-                                        threads_per_block
-                                    )
-                                case["config_id"] = canonical_hash(case)[:16]
-                                cases.append(case)
+                        if backend == "mpi" and threads != 1:
+                            raise ValueError("MPI cases must use one CPU thread per rank")
+                        for ranks in ranks_values:
+                            if ranks is not None and (
+                                not isinstance(ranks, int) or ranks < 1
+                            ):
+                                raise ValueError("MPI rank counts must be positive integers")
+                            for threads_per_block in threads_per_block_values:
+                                for block_size in block_sizes:
+                                    case = {
+                                        "dataset_id": dataset_id,
+                                        "solver": solver,
+                                        "backend": backend,
+                                        "threads": int(threads),
+                                        "block_size": int(block_size),
+                                        **solver_config,
+                                        "accepted_statuses": list(accepted_statuses),
+                                    }
+                                    if ranks is not None:
+                                        case["ranks"] = int(ranks)
+                                    if threads_per_block is not None:
+                                        case["threads_per_block"] = int(
+                                            threads_per_block
+                                        )
+                                    case["config_id"] = canonical_hash(case)[:16]
+                                    cases.append(case)
 
     unique: dict[str, dict[str, Any]] = {}
     for case in cases:
@@ -265,7 +296,12 @@ def expand_cases(config: dict[str, Any]) -> list[dict[str, Any]]:
     return list(unique.values())
 
 
-def solver_command(binary: Path, dataset: dict[str, Any], case: dict[str, Any]) -> list[str]:
+def solver_command(
+    binary: Path,
+    dataset: dict[str, Any],
+    case: dict[str, Any],
+    mpi_launcher: dict[str, Any] | None = None,
+) -> list[str]:
     command = [
         str(binary),
         "--solver",
@@ -299,6 +335,18 @@ def solver_command(binary: Path, dataset: dict[str, Any], case: dict[str, Any]) 
         command.extend(
             ["--threads-per-block", str(case["threads_per_block"])]
         )
+    if case["backend"] == "mpi":
+        launcher = mpi_launcher or {}
+        executable = launcher.get("executable", "mpiexec")
+        process_flag = launcher.get("process_count_flag", "-n")
+        extra_args = launcher.get("extra_args", [])
+        command = [
+            executable,
+            *extra_args,
+            process_flag,
+            str(case["ranks"]),
+            *command,
+        ]
     return command
 
 
@@ -322,9 +370,10 @@ def run_one(
     case: dict[str, Any],
     phase: str,
     repetition: int,
+    mpi_launcher: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     run_id = f"{case['config_id']}-{phase}-{repetition:03d}"
-    command = solver_command(binary, dataset, case)
+    command = solver_command(binary, dataset, case, mpi_launcher)
     environment = os.environ.copy()
     environment.update(
         {
@@ -436,6 +485,7 @@ def main() -> int:
     repo_root = Path(__file__).resolve().parents[2]
     config = read_json(config_path)
     validate_campaign_config(config)
+    mpi_launcher = config.get("mpi_launcher")
 
     commit = git_value(repo_root, ["rev-parse", "HEAD"])
     source_status = git_source_status(repo_root)
@@ -501,6 +551,7 @@ def main() -> int:
         "result_class": config["result_class"],
         "warmups": config["warmups"],
         "repetitions": config["repetitions"],
+        "mpi_launcher": mpi_launcher,
         "cases": cases,
     }
     campaign_path = campaign_dir / "campaign.json"
@@ -546,6 +597,7 @@ def main() -> int:
             print(
                 f"[{case_index}/{len(cases)}] {case['dataset_id']} "
                 f"{case['solver']} {case['backend']} t={case['threads']} "
+                f"ranks={case.get('ranks', '-')} "
                 f"block={case['block_size']} "
                 f"tpb={case.get('threads_per_block', '-')}",
                 flush=True,
@@ -567,6 +619,7 @@ def main() -> int:
                         case,
                         phase,
                         repetition,
+                        mpi_launcher,
                     )
                     append_jsonl(raw_path, record)
                     completed_ids.add(run_id)

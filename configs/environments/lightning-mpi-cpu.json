@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "status": "implementation_verified_on_free_studio_scaling_pending",
+  "evidence_level": "runtime_measured_on_free_studio_and_user_observed_selector",
+  "planned_at": "2026-12-19",
+  "provider": "lightning-ai",
+  "platform": "Studio",
+  "scope": {
+    "backend": "mpi-cpu",
+    "single_node": true,
+    "multi_node": false,
+    "hybrid_openmp_mpi": false,
+    "mpi_cuda": false,
+    "dtype": "float64"
+  },
+  "observed_machine_options": [
+    {
+      "model": "Default (CPU)",
+      "cpu_selection": 16,
+      "memory_gib": 64,
+      "disk_gib": 400,
+      "listed_credits_per_hour": 0.99
+    },
+    {
+      "model": "Data prep",
+      "cpu_selection": 96,
+      "memory_gib": 384,
+      "disk_gib": 9000,
+      "listed_credits_per_hour": 4.79
+    }
+  ],
+  "activation_gate": {
+    "selected_machine": null,
+    "build_verified": true,
+    "runtime_tests_verified": true,
+    "benchmark_configuration_locked": false,
+    "next_actions": [
+      "select and start one CPU Studio",
+      "capture exact physical cores, logical CPUs, NUMA layout and MPI version",
+      "build cpu-mpi-debug and cpu-mpi-native-release",
+      "run CTest with 1, 2 and 4 ranks",
+      "run the scratch validation campaign before choosing the main rank set"
+    ]
+  },
+  "validation_environment": {
+    "path": "benchmarks/environments/lightning-mpi-cpu-free-20261219.json",
+    "machine": "free CPU Studio with 2 physical cores and 4 logical CPUs",
+    "scope": "compile, CTest at 1/2/4 ranks, and a 2-rank runner smoke; not scaling"
+  },
+  "notes": [
+    "The selector values and prices were read from the user's Lightning AI screenshot; they are not runtime measurements.",
+    "The main scaling rank set remains pending until physical topology and rank binding are verified.",
+    "MPI plus CUDA is a separate backend and is not included in this CPU implementation."
+  ]
+}

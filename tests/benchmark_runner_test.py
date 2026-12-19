@@ -51,7 +51,13 @@ def main() -> int:
 
     from aggregate import aggregate_campaign
     from capture_environment import git_source_status
-    from run import expand_cases, read_json, run_one, validate_campaign_config
+    from run import (
+        expand_cases,
+        read_json,
+        run_one,
+        solver_command,
+        validate_campaign_config,
+    )
 
     config = {
         "solver_defaults": {"cg": {"check_every": 1}},
@@ -105,6 +111,43 @@ def main() -> int:
             "CUDA expansion should preserve every threads-per-block choice"
         )
 
+    mpi_campaign = {
+        **gpu_campaign,
+        "campaign_id": "mpi-test",
+        "binaries": {"mpi": "fixture"},
+        "mpi_launcher": {
+            "executable": "mpiexec",
+            "process_count_flag": "-n",
+            "extra_args": ["--bind-to", "core"],
+        },
+        "experiments": [
+            {
+                "dataset_ids": ["fixture"],
+                "solvers": ["cg"],
+                "backends": [{"name": "mpi", "threads": [1], "ranks": [1, 2, 4]}],
+                "block_sizes": [64],
+            }
+        ],
+    }
+    validate_campaign_config(mpi_campaign)
+    mpi_cases = expand_cases(mpi_campaign)
+    if [item["ranks"] for item in mpi_cases] != [1, 2, 4]:
+        raise AssertionError("MPI expansion should preserve every rank count")
+    mpi_command = solver_command(
+        Path("/tmp/pls_solve"),
+        {
+            "n": 1,
+            "matrix": Path("/tmp/A.bin"),
+            "rhs": Path("/tmp/b.bin"),
+            "x0": Path("/tmp/x0.bin"),
+            "x_ref": Path("/tmp/x-ref.bin"),
+        },
+        mpi_cases[1],
+        mpi_campaign["mpi_launcher"],
+    )
+    if mpi_command[:5] != ["mpiexec", "--bind-to", "core", "-n", "2"]:
+        raise AssertionError("MPI command should prefix the solver with the launcher")
+
     a100_campaigns = {
         "gpu-lightning-a100-validation.json": 3,
         "gpu-lightning-a100-tuning.json": 40,
@@ -155,6 +198,25 @@ def main() -> int:
                 "openmp",
                 2,
             ),
+            {
+                **record(
+                    "2222222222222222",
+                    "mpi-0",
+                    "measurement",
+                    "passed",
+                    1.5,
+                    "mpi",
+                    1,
+                ),
+                "case": {
+                    "dataset_id": "fixture",
+                    "solver": "cg",
+                    "backend": "mpi",
+                    "threads": 1,
+                    "ranks": 2,
+                    "block_size": 64,
+                },
+            },
             record("fedcba9876543210", "failed", "measurement", "failed", 1.0),
         ]
         with (campaign_dir / "raw.jsonl").open("w", encoding="utf-8") as stream:
@@ -162,12 +224,12 @@ def main() -> int:
                 stream.write(json.dumps(item) + "\n")
 
         report = aggregate_campaign(campaign_dir)
-        if report["passed_measurements"] != 6:
+        if report["passed_measurements"] != 7:
             raise AssertionError("aggregator should count successful measurements")
-        if report["runner_status_counts"] != {"failed": 1, "passed": 6}:
+        if report["runner_status_counts"] != {"failed": 1, "passed": 7}:
             raise AssertionError("aggregator should preserve failed measurements")
-        if report["speedup_rows"] != 1:
-            raise AssertionError("aggregator should pair one parallel row with its baseline")
+        if report["speedup_rows"] != 2:
+            raise AssertionError("aggregator should pair parallel rows with their baseline")
 
         summary = (campaign_dir / "summary" / "summary.csv").read_text(
             encoding="utf-8"
@@ -178,8 +240,16 @@ def main() -> int:
             encoding="utf-8"
         ) as stream:
             speedups = list(csv.DictReader(stream))
-        if len(speedups) != 1 or float(speedups[0]["solve_speedup"]) != 2.0:
+        if len(speedups) != 2:
+            raise AssertionError("speedup output should contain OpenMP and MPI rows")
+        by_backend = {row["backend"]: row for row in speedups}
+        if float(by_backend["openmp"]["solve_speedup"]) != 2.0:
             raise AssertionError("solve speedup should use matching medians")
+        if (
+            by_backend["mpi"]["ranks"] != "2"
+            or float(by_backend["mpi"]["solve_efficiency"]) != 1.0
+        ):
+            raise AssertionError("MPI efficiency should divide speedup by rank count")
 
         fake_binary = campaign_dir / "fake-solver.py"
         fake_binary.write_text(

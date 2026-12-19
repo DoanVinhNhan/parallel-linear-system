@@ -25,6 +25,21 @@ if(PLS_ENABLE_OPENMP)
   pls_enable_warnings(pls_cholesky_openmp)
 endif()
 
+if(PLS_ENABLE_MPI)
+  add_library(pls_cholesky_mpi STATIC mpi/cholesky.cpp)
+  add_library(pls::cholesky_mpi ALIAS pls_cholesky_mpi)
+
+  target_include_directories(
+    pls_cholesky_mpi
+    PUBLIC
+      $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>
+  )
+  target_link_libraries(pls_cholesky_mpi PUBLIC pls::common_mpi)
+  target_compile_features(pls_cholesky_mpi PUBLIC cxx_std_17)
+  target_compile_definitions(pls_cholesky_mpi PUBLIC PLS_HAS_MPI=1)
+  pls_enable_warnings(pls_cholesky_mpi)
+endif()
+
 if(PLS_ENABLE_CUDA)
   add_library(pls_cholesky_cuda STATIC cuda/cholesky.cu)
   add_library(pls::cholesky_cuda ALIAS pls_cholesky_cuda)

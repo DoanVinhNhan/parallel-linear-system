@@ -3,11 +3,12 @@ cmake_minimum_required(VERSION 3.24)
 project(
   parallel_linear_system
   VERSION 0.1.0
-  DESCRIPTION "Sequential, OpenMP, and CUDA dense linear-system solvers"
+  DESCRIPTION "Sequential, OpenMP, MPI, and CUDA dense linear-system solvers"
   LANGUAGES CXX
 )
 
 option(PLS_ENABLE_OPENMP "Build the OpenMP CPU backend" ON)
+option(PLS_ENABLE_MPI "Build the MPI CPU backend" OFF)
 option(PLS_ENABLE_CUDA "Build the CUDA backend" OFF)
 option(PLS_ENABLE_WARNINGS "Enable strict compiler warnings" ON)
 option(PLS_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
@@ -49,6 +50,10 @@ endif()
 
 if(PLS_ENABLE_OPENMP)
   find_package(OpenMP REQUIRED COMPONENTS CXX)
+endif()
+
+if(PLS_ENABLE_MPI)
+  find_package(MPI REQUIRED COMPONENTS CXX)
 endif()
 
 include(CTest)

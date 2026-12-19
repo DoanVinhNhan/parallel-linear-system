@@ -25,6 +25,21 @@ if(PLS_ENABLE_OPENMP)
   pls_enable_warnings(pls_cg_openmp)
 endif()
 
+if(PLS_ENABLE_MPI)
+  add_library(pls_cg_mpi STATIC mpi/cg.cpp)
+  add_library(pls::cg_mpi ALIAS pls_cg_mpi)
+
+  target_include_directories(
+    pls_cg_mpi
+    PUBLIC
+      $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>
+  )
+  target_link_libraries(pls_cg_mpi PUBLIC pls::common_mpi)
+  target_compile_features(pls_cg_mpi PUBLIC cxx_std_17)
+  target_compile_definitions(pls_cg_mpi PUBLIC PLS_HAS_MPI=1)
+  pls_enable_warnings(pls_cg_mpi)
+endif()
+
 if(PLS_ENABLE_CUDA)
   add_library(pls_cg_cuda STATIC cuda/cg.cu)
   add_library(pls::cg_cuda ALIAS pls_cg_cuda)

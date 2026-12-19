@@ -28,6 +28,40 @@ pls_enable_warnings(pls_cpu_tests)
 
 add_test(NAME cpu_algorithms COMMAND pls_cpu_tests)
 
+if(PLS_ENABLE_MPI)
+  add_executable(pls_mpi_tests mpi_algorithms_test.cpp)
+  target_link_libraries(
+    pls_mpi_tests
+    PRIVATE
+      pls::common_mpi
+      pls::dot_product_mpi
+      pls::jacobi_mpi
+      pls::cg_mpi
+      pls::cholesky_mpi
+  )
+  target_compile_features(pls_mpi_tests PRIVATE cxx_std_17)
+  target_compile_definitions(pls_mpi_tests PRIVATE PLS_HAS_MPI=1)
+  pls_enable_warnings(pls_mpi_tests)
+
+  foreach(process_count IN ITEMS 1 2 4)
+    add_test(
+      NAME mpi_algorithms_${process_count}
+      COMMAND
+        ${MPIEXEC_EXECUTABLE}
+        ${MPIEXEC_NUMPROC_FLAG} ${process_count}
+        ${MPIEXEC_PREFLAGS}
+        $<TARGET_FILE:pls_mpi_tests>
+        ${MPIEXEC_POSTFLAGS}
+    )
+    set_tests_properties(
+      mpi_algorithms_${process_count}
+      PROPERTIES
+        PROCESSORS ${process_count}
+        ENVIRONMENT "OMPI_MCA_rmaps_base_oversubscribe=1"
+    )
+  endforeach()
+endif()
+
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 add_test(
   NAME benchmark_runner

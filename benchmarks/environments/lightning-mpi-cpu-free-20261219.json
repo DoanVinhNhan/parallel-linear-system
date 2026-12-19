@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "status": "correctness_validated_not_a_scaling_benchmark",
+  "evidence_level": "runtime_measured",
+  "captured_at_utc": "2026-12-19",
+  "provider": "lightning-ai",
+  "platform": "Studio",
+  "environment_id": "lightning-cpu-free-2core-mpi-validation",
+  "machine": {
+    "cpu_model": "AMD EPYC 7B13",
+    "architecture": "x86_64",
+    "sockets": 1,
+    "physical_cores": 2,
+    "threads_per_core": 2,
+    "logical_cpus": 4,
+    "numa_nodes": 1,
+    "memory_bytes": 16767131648,
+    "swap_bytes": 10737414144,
+    "filesystem_bytes": 395184570368,
+    "filesystem_available_bytes": 355545378816
+  },
+  "software": {
+    "operating_system": "Ubuntu 24.04.5 LTS",
+    "kernel": "Linux 6.8.0-1071-gcp",
+    "cxx_compiler": "GCC 13.3.0",
+    "cmake": "3.28.3",
+    "ninja": "1.11.1",
+    "mpi_implementation": "Open MPI 4.1.6",
+    "cmake_mpi_cxx_version": "3.1"
+  },
+  "source": {
+    "base_commit": "7dca09c8dd8e09728bb2c57ca88dad476959a7b1",
+    "validation_snapshot_commit": "296b56b3cb054fdf9ae641f172ba1b7c8076d974",
+    "snapshot_location": "temporary isolated Lightning directory",
+    "clean_project_clone_used": false,
+    "note": "The validation snapshot contained the complete MPI worktree before its final repository commit. The existing dirty Lightning checkout was not modified."
+  },
+  "build_validation": {
+    "cpu_mpi_debug": "30/30 targets built",
+    "cpu_mpi_native_release": "30/30 targets built",
+    "strict_compiler_warnings": "enabled; no warning emitted"
+  },
+  "test_validation": {
+    "cpu_mpi_debug": "5/5 CTest passed",
+    "cpu_mpi_native_release": "5/5 CTest passed",
+    "mpi_rank_counts": [
+      1,
+      2,
+      4
+    ],
+    "rank_4_policy": "oversubscribed for correctness testing because the free Studio has only two physical cores",
+    "benchmark_runner_unit_test": "passed"
+  },
+  "runner_smoke": {
+    "dataset_id": "ss-norris-fv1-principal-1024",
+    "n": 1024,
+    "ranks": 2,
+    "rank_binding": "--bind-to core --map-by core",
+    "warmups": 0,
+    "repetitions": 1,
+    "passed_measurements": 3,
+    "total_measurements": 3,
+    "classification": "diagnostic correctness smoke; do not use as benchmark evidence",
+    "results": {
+      "jacobi": {
+        "status": "success",
+        "iterations": 130,
+        "relative_residual_l2": 2.3215407184896525e-11,
+        "relative_solution_error_l2": 4.3770743369317206e-11,
+        "solve_ms": 139.48879,
+        "communication_ms": 32.158298
+      },
+      "cg": {
+        "status": "success",
+        "iterations": 31,
+        "relative_residual_l2": 5.129531755148078e-11,
+        "relative_solution_error_l2": 4.2615334207189555e-11,
+        "solve_ms": 80.164113,
+        "communication_ms": 49.550625
+      },
+      "cholesky": {
+        "status": "success",
+        "iterations": 1,
+        "relative_residual_l2": 5.953036654947313e-16,
+        "relative_solution_error_l2": 2.8821648907059694e-16,
+        "solve_ms": 122.172901,
+        "communication_ms": 94.492481
+      }
+    }
+  },
+  "limitations": [
+    "This machine has only two physical cores and cannot provide meaningful MPI scaling beyond two ranks.",
+    "The rank-4 CTest result validates collective ordering and uneven partitions only; it is not a performance result.",
+    "No verified campaign with three sizes and five repetitions has been run.",
+    "MPI plus CUDA is outside this validation."
+  ]
+}

@@ -1,8 +1,8 @@
 # Parallel Computing - Linear System
 
 Đồ án giải hệ tuyến tính đặc SPD bằng Blocked Cholesky, Jacobi và
-Conjugate Gradient (CG). Hiện repo có backend CPU tuần tự và OpenMP; backend
-CUDA được giữ tắt cho đến giai đoạn triển khai GPU.
+Conjugate Gradient (CG). Repo có backend CPU tuần tự, OpenMP, MPI và CUDA.
+MPI hiện là bản CPU một tiến trình trên mỗi core; MPI + CUDA chưa được cài đặt.
 
 ## Build và kiểm thử CPU
 
@@ -30,6 +30,39 @@ Hai preset `cpu-sequential-native-release` và `cpu-openmp-native-release`
 bật tối ưu theo CPU đang build cùng tối ưu liên thủ tục. Chỉ dùng chúng để
 đối chiếu hiệu năng khi cả hai backend được build bằng cặp preset native trên
 cùng máy.
+
+## Build và kiểm thử MPI CPU
+
+Yêu cầu thêm một MPI implementation có `mpicxx` và `mpiexec`, chẳng hạn
+OpenMPI. Preset MPI không bật OpenMP để mỗi rank dùng đúng một CPU thread:
+
+```bash
+cmake --preset cpu-mpi-debug
+cmake --build --preset cpu-mpi-debug
+ctest --preset cpu-mpi-debug
+
+cmake --preset cpu-mpi-native-release
+cmake --build --preset cpu-mpi-native-release
+```
+
+CTest chạy tích vô hướng và ba bộ giải bằng 1, 2 và 4 rank. CLI chỉ để rank 0
+đọc dữ liệu và in đúng một JSON; runner thêm tiền tố `mpiexec`, lưu số rank và
+thời gian giao tiếp. Cấu hình validation ban đầu:
+
+```bash
+python3 benchmarks/runner/run.py \
+  configs/benchmark/mpi-lightning-validation.json
+```
+
+Build Debug/native Release, CTest 1/2/4 rank và smoke 2 rank trên dữ liệu chuẩn
+đã đạt ở Lightning CPU Studio miễn phí. Máy này chỉ có 2 core vật lý, nên kết
+quả đó xác nhận tính đúng chứ chưa chứng minh scaling. Máy local không có MPI
+và không được dùng để chạy thuật toán. Thiết kế từng thuật toán được ghi tại:
+
+- [`human-doc/mpi-dot-product.md`](human-doc/mpi-dot-product.md)
+- [`human-doc/mpi-jacobi.md`](human-doc/mpi-jacobi.md)
+- [`human-doc/mpi-cg.md`](human-doc/mpi-cg.md)
+- [`human-doc/mpi-cholesky.md`](human-doc/mpi-cholesky.md)
 
 Sau khi hai bản Release đã build, chạy smoke test trên dữ liệu chuẩn hóa:
 

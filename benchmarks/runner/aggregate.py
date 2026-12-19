@@ -19,6 +19,7 @@ METRICS = (
     "h2d_ms",
     "d2h_ms",
     "scalar_sync_ms",
+    "communication_ms",
     "io_ms",
     "validation_ms",
     "total_ms",
@@ -75,6 +76,7 @@ def aggregate_campaign(campaign_dir: Path) -> dict[str, Any]:
         "solver",
         "backend",
         "threads",
+        "ranks",
         "threads_per_block",
         "block_size",
         "valid_runs",
@@ -100,6 +102,7 @@ def aggregate_campaign(campaign_dir: Path) -> dict[str, Any]:
             "solver": case["solver"],
             "backend": case["backend"],
             "threads": case["threads"],
+            "ranks": case.get("ranks", ""),
             "threads_per_block": case.get("threads_per_block", ""),
             "block_size": case["block_size"],
             "valid_runs": len(items),
@@ -136,6 +139,7 @@ def aggregate_campaign(campaign_dir: Path) -> dict[str, Any]:
         "solver",
         "backend",
         "threads",
+        "ranks",
         "threads_per_block",
         "block_size",
         "valid_runs",
@@ -145,6 +149,8 @@ def aggregate_campaign(campaign_dir: Path) -> dict[str, Any]:
         "sequential_total_ms_median",
         "parallel_total_ms_median",
         "total_speedup",
+        "parallel_units",
+        "solve_efficiency",
     ]
     speedup_rows: list[dict[str, Any]] = []
     for row in rows:
@@ -154,23 +160,37 @@ def aggregate_campaign(campaign_dir: Path) -> dict[str, Any]:
         baseline = baselines.get(key)
         if baseline is None:
             continue
+        parallel_units = (
+            row["ranks"]
+            if row["backend"] == "mpi"
+            else row["threads"] if row["backend"] == "openmp" else None
+        )
+        solve_speedup = (
+            baseline["solve_ms_median"] / row["solve_ms_median"]
+        )
         speedup_rows.append(
             {
                 "dataset_id": row["dataset_id"],
                 "solver": row["solver"],
                 "backend": row["backend"],
                 "threads": row["threads"],
+                "ranks": row["ranks"],
                 "threads_per_block": row["threads_per_block"],
                 "block_size": row["block_size"],
                 "valid_runs": min(row["valid_runs"], baseline["valid_runs"]),
                 "sequential_solve_ms_median": baseline["solve_ms_median"],
                 "parallel_solve_ms_median": row["solve_ms_median"],
-                "solve_speedup": baseline["solve_ms_median"]
-                / row["solve_ms_median"],
+                "solve_speedup": solve_speedup,
                 "sequential_total_ms_median": baseline["total_ms_median"],
                 "parallel_total_ms_median": row["total_ms_median"],
                 "total_speedup": baseline["total_ms_median"]
                 / row["total_ms_median"],
+                "parallel_units": parallel_units or "",
+                "solve_efficiency": (
+                    solve_speedup / parallel_units
+                    if parallel_units is not None
+                    else ""
+                ),
             }
         )
     speedup_rows.sort(
@@ -178,6 +198,7 @@ def aggregate_campaign(campaign_dir: Path) -> dict[str, Any]:
             row["solver"],
             row["dataset_id"],
             row["threads"],
+            str(row["ranks"]),
             str(row["threads_per_block"]),
         )
     )

@@ -116,11 +116,20 @@ def capture_environment(
             "machine": platform.machine(),
             "python": platform.python_version(),
             "logical_cpus": os.cpu_count(),
+            "cpu_topology": run_command(["lscpu", "--json"], repo_root),
+            "numa_topology": run_command(["numactl", "--hardware"], repo_root),
         },
         "toolchain": {
             "cxx": first_line(run_command(["g++", "--version"], repo_root)),
             "cmake": first_line(run_command(["cmake", "--version"], repo_root)),
             "ninja": first_line(run_command(["ninja", "--version"], repo_root)),
+            "mpicxx": first_line(run_command(["mpicxx", "--version"], repo_root)),
+            "mpiexec": first_line(
+                run_command(["mpiexec", "--version"], repo_root)
+            ),
+            "openmpi": first_line(
+                run_command(["ompi_info", "--version"], repo_root)
+            ),
             "nvcc": run_command(["nvcc", "--version"], repo_root),
             "compute_sanitizer": first_line(
                 run_command(["compute-sanitizer", "--version"], repo_root)

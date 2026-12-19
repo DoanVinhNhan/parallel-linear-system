@@ -5,6 +5,7 @@
 #include <filesystem>
 #include <iomanip>
 #include <iostream>
+#include <memory>
 #include <optional>
 #include <sstream>
 #include <stdexcept>
@@ -15,10 +16,17 @@
 #include <omp.h>
 #endif
 
+#ifdef PLS_HAS_MPI
+#include <mpi.h>
+#endif
+
 #include "pls/cg/cg.hpp"
 #include "pls/cholesky/cholesky.hpp"
 #include "pls/common/io.hpp"
 #include "pls/common/metrics.hpp"
+#ifdef PLS_HAS_MPI
+#include "pls/common/mpi_support.hpp"
+#endif
 #include "pls/common/validation.hpp"
 #include "pls/core/types.hpp"
 #include "pls/jacobi/jacobi.hpp"
@@ -26,6 +34,39 @@
 namespace {
 
 using Arguments = std::unordered_map<std::string, std::string>;
+
+#ifdef PLS_HAS_MPI
+class MpiSession {
+ public:
+  MpiSession(int& argc, char**& argv) {
+    int initialized = 0;
+    pls::mpi_support::check(MPI_Initialized(&initialized), "MPI_Initialized");
+    if (initialized == 0) {
+      pls::mpi_support::check(MPI_Init(&argc, &argv), "MPI_Init");
+      owns_initialization_ = true;
+    }
+    pls::mpi_support::check(
+        MPI_Comm_set_errhandler(MPI_COMM_WORLD, MPI_ERRORS_RETURN),
+        "MPI_Comm_set_errhandler");
+  }
+
+  MpiSession(const MpiSession&) = delete;
+  MpiSession& operator=(const MpiSession&) = delete;
+
+  ~MpiSession() {
+    if (!owns_initialization_) {
+      return;
+    }
+    int finalized = 0;
+    if (MPI_Finalized(&finalized) == MPI_SUCCESS && finalized == 0) {
+      MPI_Finalize();
+    }
+  }
+
+ private:
+  bool owns_initialization_{false};
+};
+#endif
 
 double elapsed_ms(const std::chrono::steady_clock::time_point start) {
   return std::chrono::duration<double, std::milli>(
@@ -170,13 +211,30 @@ pls::SolveResult solve(const std::string& solver, const std::string& backend,
 #endif
   }
 
+  if (backend == "mpi") {
+#ifdef PLS_HAS_MPI
+    if (solver == "jacobi") {
+      return pls::jacobi::solve_mpi(problem, config);
+    }
+    if (solver == "cg") {
+      return pls::cg::solve_mpi(problem, config);
+    }
+    if (solver == "cholesky") {
+      return pls::cholesky::solve_mpi(problem, config);
+    }
+    throw std::invalid_argument("unknown solver: " + solver);
+#else
+    throw std::invalid_argument("MPI backend was not built");
+#endif
+  }
+
   throw std::invalid_argument("unknown backend: " + backend);
 }
 
 void print_usage() {
   std::cout
       << "Usage: pls_solve --solver <jacobi|cg|cholesky> "
-         "--backend <sequential|openmp|cuda> --n <size> --matrix <A.bin> "
+         "--backend <sequential|openmp|mpi|cuda> --n <size> --matrix <A.bin> "
          "--rhs <b.bin> --x0 <x0.bin> [--x-ref <x_ref.bin>] "
          "[--dataset-id <id>] [--tol <value>] [--max-iters <count>] "
          "[--check-every <count>] [--block-size <size>] [--threads <count>] "
@@ -186,6 +244,12 @@ void print_usage() {
 }  // namespace
 
 int main(int argc, char** argv) {
+  int process_rank = 0;
+  int process_count = 1;
+  bool mpi_backend = false;
+#ifdef PLS_HAS_MPI
+  std::unique_ptr<MpiSession> mpi_session;
+#endif
   try {
     const auto total_start = std::chrono::steady_clock::now();
     const Arguments arguments = parse_arguments(argc, argv);
@@ -196,6 +260,18 @@ int main(int argc, char** argv) {
 
     const std::string solver = require(arguments, "--solver");
     const std::string backend = require(arguments, "--backend");
+    mpi_backend = backend == "mpi";
+#ifdef PLS_HAS_MPI
+    if (mpi_backend) {
+      mpi_session = std::make_unique<MpiSession>(argc, argv);
+      process_rank = pls::mpi_support::rank(MPI_COMM_WORLD);
+      process_count = pls::mpi_support::size(MPI_COMM_WORLD);
+    }
+#else
+    if (mpi_backend) {
+      throw std::invalid_argument("MPI backend was not built");
+    }
+#endif
     const std::string dataset_id =
         value_or(arguments, "--dataset-id", "unspecified");
     const std::size_t n = parse_size(require(arguments, "--n"), "--n");
@@ -228,6 +304,11 @@ int main(int argc, char** argv) {
           "the CUDA backend must be run with --threads 1; use "
           "--threads-per-block for the GPU launch configuration");
     }
+    if (mpi_backend && requested_threads != 1) {
+      throw std::invalid_argument(
+          "the MPI backend uses one CPU thread per rank; select parallelism "
+          "with mpiexec -n");
+    }
 
 #ifdef PLS_HAS_OPENMP
     omp_set_dynamic(0);
@@ -243,13 +324,30 @@ int main(int argc, char** argv) {
 #endif
 
     const auto io_start = std::chrono::steady_clock::now();
-    const pls::LinearProblem problem = pls::io::read_problem_f64le(
-        require(arguments, "--matrix"), require(arguments, "--rhs"),
-        require(arguments, "--x0"), n);
+    pls::LinearProblem problem;
     std::optional<pls::Vector> reference;
-    const auto reference_path = arguments.find("--x-ref");
-    if (reference_path != arguments.end()) {
-      reference = pls::io::read_vector_f64le(reference_path->second, n);
+    std::optional<std::string> io_error;
+    if (!mpi_backend || process_rank == 0) {
+      try {
+        problem = pls::io::read_problem_f64le(
+            require(arguments, "--matrix"), require(arguments, "--rhs"),
+            require(arguments, "--x0"), n);
+        const auto reference_path = arguments.find("--x-ref");
+        if (reference_path != arguments.end()) {
+          reference = pls::io::read_vector_f64le(reference_path->second, n);
+        }
+      } catch (const std::exception& error) {
+        io_error = error.what();
+      }
+    }
+#ifdef PLS_HAS_MPI
+    if (mpi_backend) {
+      io_error = pls::mpi_support::broadcast_root_error(
+          io_error, 0, MPI_COMM_WORLD);
+    }
+#endif
+    if (io_error.has_value()) {
+      throw std::runtime_error(*io_error);
     }
     const double io_ms = elapsed_ms(io_start);
 
@@ -257,12 +355,14 @@ int main(int argc, char** argv) {
 
     const auto validation_start = std::chrono::steady_clock::now();
     std::optional<pls::metrics::ResidualMetrics> final_residual;
-    if (result.x.size() == n && pls::validation::all_finite(result.x)) {
+    if ((!mpi_backend || process_rank == 0) && result.x.size() == n &&
+        pls::validation::all_finite(result.x)) {
       final_residual =
           pls::metrics::residual(problem.A, problem.b, result.x);
     }
     std::optional<double> relative_error;
-    if (reference.has_value() && result.x.size() == n &&
+    if ((!mpi_backend || process_rank == 0) && reference.has_value() &&
+        result.x.size() == n &&
         pls::validation::all_finite(result.x)) {
       relative_error =
           pls::metrics::relative_solution_error(result.x, *reference);
@@ -270,7 +370,8 @@ int main(int argc, char** argv) {
     const double validation_ms = elapsed_ms(validation_start);
     const double total_ms = elapsed_ms(total_start);
 
-    if (result.status == pls::SolveStatus::success) {
+    if ((!mpi_backend || process_rank == 0) &&
+        result.status == pls::SolveStatus::success) {
       if (!final_residual.has_value()) {
         result.status = pls::SolveStatus::validation_failed;
         result.message = "solver completed without a finite solution vector";
@@ -285,12 +386,24 @@ int main(int argc, char** argv) {
       }
     }
 
-    std::cout << std::setprecision(17) << '{'
+#ifdef PLS_HAS_MPI
+    if (mpi_backend) {
+      int final_status = static_cast<int>(result.status);
+      pls::mpi_support::check(
+          MPI_Bcast(&final_status, 1, MPI_INT, 0, MPI_COMM_WORLD),
+          "MPI_Bcast(final solver status)");
+      result.status = static_cast<pls::SolveStatus>(final_status);
+    }
+#endif
+
+    if (!mpi_backend || process_rank == 0) {
+      std::cout << std::setprecision(17) << '{'
               << "\"dataset_id\":\"" << escape_json(dataset_id) << "\","
               << "\"solver\":\"" << escape_json(solver) << "\","
               << "\"backend\":\"" << escape_json(backend) << "\","
               << "\"n\":" << n << ','
               << "\"threads\":" << thread_count << ','
+              << "\"mpi_ranks\":" << process_count << ','
               << "\"relative_tolerance\":" << config.relative_tolerance
               << ','
               << "\"max_iterations\":" << config.max_iterations << ','
@@ -319,13 +432,17 @@ int main(int argc, char** argv) {
               << "\"h2d_ms\":" << result.h2d_ms << ','
               << "\"d2h_ms\":" << result.d2h_ms << ','
               << "\"scalar_sync_ms\":" << result.scalar_sync_ms << ','
+              << "\"communication_ms\":" << result.communication_ms << ','
               << "\"peak_device_bytes\":" << result.peak_device_bytes << ','
               << "\"validation_ms\":" << validation_ms << ','
               << "\"total_ms\":" << total_ms << "}\n";
+    }
 
     return result.status == pls::SolveStatus::success ? EXIT_SUCCESS : 2;
   } catch (const std::exception& error) {
-    std::cerr << "pls_solve: " << error.what() << '\n';
+    if (!mpi_backend || process_rank == 0) {
+      std::cerr << "pls_solve: " << error.what() << '\n';
+    }
     return EXIT_FAILURE;
   }
 }
