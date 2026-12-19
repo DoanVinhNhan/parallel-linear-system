@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "status": "validated_and_tuned",
+  "status": "benchmark_completed",
   "evidence_level": "measured_and_provider_documentation",
   "planned_at": "2026-12-19",
   "provider": "lightning-ai",
@@ -54,6 +54,15 @@
     "cholesky_threads_per_block": 128,
     "cholesky_block_size": 32,
     "selection_rule": "lowest median solve_ms at n=4096, checked for consistency at n=1024"
+  },
+  "main_campaign": {
+    "status": "completed",
+    "source_commit": "78f31b804875097b2323ea4d4817cb4dc69acf86",
+    "configurations": 27,
+    "warmups_passed": 27,
+    "measurements_passed": 135,
+    "measurements_failed": 0,
+    "report": "human-doc/gpu_benchmark.md"
   },
   "metadata_after_activation": {
     "target_path_pattern": "benchmarks/environments/lightning-l4-<YYYYMMDD>.json",

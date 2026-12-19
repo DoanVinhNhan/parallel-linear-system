@@ -92,7 +92,22 @@
         "cholesky_threads_per_block": 128,
         "cholesky_block_size": 32
       }
+    },
+    "main_campaign": {
+      "campaign_id": "gpu-lightning-l4-main-v1",
+      "source_commit": "78f31b804875097b2323ea4d4817cb4dc69acf86",
+      "source_dirty": false,
+      "configurations": 27,
+      "warmups": "27/27 passed",
+      "measurements": "135/135 passed",
+      "duration_minutes": 26.59,
+      "raw_sha256": "500cdd6f4888cd70b809fa94da9b460745a881057b81fc57121cbb79f541def0",
+      "result_path": "results/verified/lightning-gpu/lightning-l4/78f31b804875097b2323ea4d4817cb4dc69acf86/gpu-lightning-l4-main-v1"
     }
+  },
+  "lifecycle": {
+    "studio_stopped_after_result_sync": true,
+    "final_credit_balance_captured": false
   },
   "privacy": {
     "environment_allowlist": [

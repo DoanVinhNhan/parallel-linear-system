@@ -91,11 +91,15 @@ Cấu hình và bằng chứng build compile-only lần lượt nằm tại
 [`configs/environments/lightning-l4.json`](configs/environments/lightning-l4.json)
 và
 [`benchmarks/environments/lightning-cpu-cuda-build-20261219.json`](benchmarks/environments/lightning-cpu-cuda-build-20261219.json).
-Tệp cấu hình L4 mang trạng thái `validated_and_tuned`. Metadata phần cứng đo
+Tệp cấu hình L4 mang trạng thái `benchmark_completed`. Metadata phần cứng đo
 trực tiếp nằm tại
 [`benchmarks/environments/lightning-l4-20261219.json`](benchmarks/environments/lightning-l4-20261219.json).
 Runtime test, bốn Compute Sanitizer và validation đều đã đạt; cấu hình chiến
 dịch chính được khóa từ kết quả tuning trên chính L4.
+
+Chiến dịch chính đã hoàn tất 135/135 lượt đo hợp lệ. Bảng thời gian, speedup,
+efficiency OpenMP, biểu đồ, phân tích theo kích thước và kết luận nằm trong
+[`human-doc/gpu_benchmark.md`](human-doc/gpu_benchmark.md).
 
 Sau khi preflight L4 đạt, build Debug, chạy CTest và Compute Sanitizer:
 

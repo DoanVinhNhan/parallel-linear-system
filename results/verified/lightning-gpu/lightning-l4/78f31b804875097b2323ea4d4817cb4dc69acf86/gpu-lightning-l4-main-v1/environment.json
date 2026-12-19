@@ -1,0 +1,101 @@
+{
+  "accelerator": {
+    "nvidia_smi": {
+      "exit_code": 0,
+      "output": "NVIDIA L4, 23034, 595.91.07, 8.9",
+      "status": "available"
+    }
+  },
+  "build": {
+    "binaries": {
+      "cuda": {
+        "bytes": 324232,
+        "path": "/teamspace/studios/this_studio/parallel-linear-system-gpu-94f07d6/build/cuda-release/apps/pls_solve",
+        "sha256": "e50b07e577fd7690b4bdf3cdaa71431ae784f02e85f8f634a73f0faca3dcdeda"
+      },
+      "openmp": {
+        "bytes": 324232,
+        "path": "/teamspace/studios/this_studio/parallel-linear-system-gpu-94f07d6/build/cuda-release/apps/pls_solve",
+        "sha256": "e50b07e577fd7690b4bdf3cdaa71431ae784f02e85f8f634a73f0faca3dcdeda"
+      },
+      "sequential": {
+        "bytes": 324232,
+        "path": "/teamspace/studios/this_studio/parallel-linear-system-gpu-94f07d6/build/cuda-release/apps/pls_solve",
+        "sha256": "e50b07e577fd7690b4bdf3cdaa71431ae784f02e85f8f634a73f0faca3dcdeda"
+      }
+    },
+    "presets": [
+      "cuda-release"
+    ]
+  },
+  "captured_at_utc": "2026-12-19T08:48:35Z",
+  "environment_id": "lightning-l4",
+  "git": {
+    "branch": "main",
+    "commit": "78f31b804875097b2323ea4d4817cb4dc69acf86",
+    "dirty": false,
+    "status_entry_count": 0
+  },
+  "host": {
+    "logical_cpus": 8,
+    "machine": "x86_64",
+    "python": "3.12.3",
+    "release": "6.8.0-1073-gcp",
+    "system": "Linux"
+  },
+  "privacy": {
+    "environment_allowlist": [
+      "OMP_NUM_THREADS",
+      "OMP_DYNAMIC",
+      "OMP_PROC_BIND",
+      "OMP_PLACES",
+      "OPENBLAS_NUM_THREADS",
+      "MKL_NUM_THREADS",
+      "NUMEXPR_NUM_THREADS"
+    ],
+    "excluded": [
+      "account identifiers",
+      "access tokens",
+      "SSH key material",
+      "unlisted environment variables"
+    ]
+  },
+  "provider": "lightning-gpu",
+  "schema_version": 1,
+  "thread_environment": {
+    "MKL_NUM_THREADS": null,
+    "NUMEXPR_NUM_THREADS": null,
+    "OMP_DYNAMIC": null,
+    "OMP_NUM_THREADS": null,
+    "OMP_PLACES": null,
+    "OMP_PROC_BIND": null,
+    "OPENBLAS_NUM_THREADS": null
+  },
+  "toolchain": {
+    "cmake": {
+      "exit_code": 0,
+      "output": "cmake version 3.28.3",
+      "status": "available"
+    },
+    "compute_sanitizer": {
+      "exit_code": 0,
+      "output": "NVIDIA (R) Compute Sanitizer",
+      "status": "available"
+    },
+    "cxx": {
+      "exit_code": 0,
+      "output": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+      "status": "available"
+    },
+    "ninja": {
+      "exit_code": 0,
+      "output": "1.11.1",
+      "status": "available"
+    },
+    "nvcc": {
+      "exit_code": 0,
+      "output": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2025 NVIDIA Corporation\nBuilt on Wed_Aug_20_01:58:59_PM_PDT_2025\nCuda compilation tools, release 13.0, V13.0.88\nBuild cuda_13.0.r13.0/compiler.36424714_0",
+      "status": "available"
+    }
+  }
+}

@@ -48,7 +48,9 @@ Validation đạt 3/3 warm-up và 3/3 lượt đo. Tuning đạt 40/40 warm-up v
 lượt đo. Theo trung vị `solve_ms` ở `n=4096`, cấu hình được khóa là 128
 thread/block cho Jacobi, CG và Cholesky, cùng block thuật toán 32 cho Cholesky.
 OpenMP dùng 8 luồng đúng với số CPU logic của Studio. Chiến dịch chính chưa
-chạy ở thời điểm cập nhật mục này.
+chạy ở thời điểm khóa tuning. Sau commit `78f31b8`, chiến dịch chính hoàn tất
+27/27 warm-up và 135/135 lượt đo, rồi L4 được dừng sau khi kết quả được đồng bộ.
+Báo cáo nằm trong `human-doc/gpu_benchmark.md`.
 
 ### Cổng sẵn sàng trước khi bật L4
 
