@@ -44,13 +44,10 @@
         \fill[gray!12] (.9,0) rectangle (2.4,1.5);
         \draw[thick] (0,0) rectangle (2.4,2.4);
         \draw[thick] (.9,0)--(.9,2.4); \draw[thick] (0,1.5)--(2.4,1.5);
-        \node at (.45,1.95) {$A_{11}$};
+        \node[align=center] at (.45,1.95) {\shortstack{$A_{11}$\\[-1pt]\tiny $B\times B$}};
         \node at (1.65,1.95) {$A_{21}^{T}$};
         \node at (.45,.75) {$A_{21}$};
         \node at (1.65,.75) {$A_{22}$};
-        \draw[<->] (0,2.58)--(.9,2.58) node[midway,above,font=\scriptsize] {$B$ cột};
-        \draw[<->] (-.18,2.4)--(-.18,1.5) node[midway,left,rotate=90,font=\scriptsize] {$B$ hàng};
-
         \node[font=\small\bfseries] at (4.15,2.75) {$L$};
         \fill[red!14] (2.95,1.5) rectangle (3.85,2.4);
         \fill[white] (3.85,1.5) rectangle (5.35,2.4);
@@ -76,11 +73,11 @@
     \end{column}
   \end{columns}
 
-  \vspace{0.30cm}
-  \begin{propertyblock}{Vì sao có thể lặp trên $S$}
-    Vì $A$ SPD nên $A_{11}$ và phần bù Schur $S$ cũng SPD. Lặp lại ba bước
-    trên $S$ cho tới khi tạo đủ ma trận tam giác dưới $L$.
-  \end{propertyblock}
+  \vspace{0.25cm}
+  \textbf{Tính chất bảo toàn.}
+  Vì $A$ SPD nên $A_{11}$ và phần bù Schur
+  $S=A_{22}-L_{21}L_{21}^{T}$ cũng SPD. Do đó tiếp tục áp dụng ba bước phân
+  rã, giải và cập nhật trên $S$ cho tới khi tạo đủ ma trận tam giác dưới $L$.
 \end{frame}
 
 \begin{frame}{Blocked Cholesky: Thuật toán tuần tự}
