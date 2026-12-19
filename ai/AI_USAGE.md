@@ -323,7 +323,20 @@ Nhật ký ghi nhận các lượt trao đổi về chọn đề tài và lập 
 - **Phần đã sử dụng** — `benchmarks/runner/capture_mpi_environment.py`, `tests/benchmark_runner_test.py`, sáu tệp `configs/benchmark/mpi-lightning-16-*.json`, `configs/environments/lightning-mpi-cpu.json`, `human-doc/ke-hoach-mpi-lightning-16.md` và README.
 - **Chỉnh sửa của nhóm** — Máy 96 CPU được đánh dấu không thể chọn theo quan sát của người dùng và không còn campaign hoạt động trong repo. Máy Default 16 CPU là lựa chọn hiện tại. Nếu chỉ có 8 core vật lý, điểm 16 rank được báo là SMT, không phải 16-core scaling.
 - **Kiểm chứng** — Local chạy `git diff --check`, `py_compile`, kiểm tra cú pháp JSON, `capture_mpi_environment.py --help` và `tests/benchmark_runner_test.py`; tất cả đạt. Test xác nhận hai profile 8×2/16×1 và đúng 15/18/27/54/81/24 cấu hình. Tìm kiếm tĩnh xác nhận README, configs, tests, human-doc và runner không còn tham chiếu campaign 96 CPU đang hoạt động. Không build hoặc chạy thuật toán trên local; chưa bật Studio 16 CPU.
-- **Commit/issue liên quan** — lastest commit - prepare MPI 16 CPU benchmark
+- **Commit/issue liên quan** — `697eff6` (prepare MPI 16 CPU benchmark).
+
+## 25. Chuyển benchmark MPI sang Lightning AI 32 CPU và khóa phạm vi single-GPU
+
+- **Thời gian** — 19/12/2026.
+- **Người sử dụng** — Đoàn Vĩnh Nhân.
+- **Công cụ/mô hình** — Codex.
+- **Mục đích** — Thay kế hoạch MPI 16 CPU không thể kích hoạt bằng máy Data prep 32 CPU có thể chọn, đồng thời ghi nhận đúng giới hạn GPU của gói Lightning Free trước khi chạy thêm benchmark.
+- **Prompt chính hoặc bản tóm tắt** — Người dùng xác nhận cả máy 16 CPU và 96 CPU đều không chọn được, nhưng Data prep 32 CPU chọn được. Sau đó ảnh gói Free cho thấy “Single GPUs” và “up to 2 concurrent GPUs”, nên không được coi hai GPU đồng thời là một job multi-GPU. Cần chuyển toàn bộ campaign, preflight, metadata và runbook MPI CPU sang hai khả năng 16 core/32 luồng hoặc 32 core vật lý; loại MPI + CUDA/multi-GPU khỏi kế hoạch Lightning hiện tại.
+- **Kết quả** — Preflight mặc định chờ 32 CPU logic và nhận profile `physical-16-smt-32` hoặc `physical-32`. Sáu campaign 16 CPU được thay bằng validation, pilot/main 16 core, pilot/main 32 core và SMT 16→32 rank. Main giữ ba kích thước, một warm-up, năm lượt đo; tập rank vật lý là `{1,2,4,6,8,10,12,16}` hoặc `{1,2,4,8,12,16,20,24,28,32}`. Runbook và metadata dùng giá quan sát 2,22 credit/giờ, mục tiêu 90 phút, trần 120 phút. Metadata L4/A100 và README ghi rõ hai GPU đồng thời là hai Studio một GPU độc lập, không phải multi-GPU trong một job.
+- **Phần đã sử dụng** — `benchmarks/runner/capture_mpi_environment.py`, `tests/benchmark_runner_test.py`, sáu tệp `configs/benchmark/mpi-lightning-32-*.json`, ba metadata `configs/environments/lightning-*.json`, `human-doc/ke-hoach-mpi-lightning-32.md` và README.
+- **Chỉnh sửa của nhóm** — Các kế hoạch 16/96 CPU đều được giữ trong lịch sử nhưng không còn là campaign hoạt động. Chỉ campaign khớp topology đo được mới được chạy. Nếu máy là 16 core/32 luồng, 32 rank chỉ thuộc phép thử SMT scratch. MPI + CUDA không bị coi là đã cài đặt hay đã kiểm thử; nó bị hoãn vì nền tảng hiện không cấp một Studio nhiều GPU.
+- **Kiểm chứng** — Local chạy `git diff --check`, `py_compile`, kiểm tra cú pháp toàn bộ JSON liên quan, `capture_mpi_environment.py --help` và `tests/benchmark_runner_test.py`; tất cả đạt. Test xác nhận hai profile 16×2/32×1 và đúng 15/27/33/81/99/24 cấu hình. Tìm kiếm tĩnh xác nhận README, configs, tests và human-doc không còn tham chiếu campaign 16 CPU đang hoạt động. Không build hoặc chạy thuật toán trên local; chưa bật Studio 32 CPU và chưa tạo số liệu benchmark MPI mới.
+- **Commit/issue liên quan** — lastest commit - prepare MPI 32 CPU benchmark
 
 
 

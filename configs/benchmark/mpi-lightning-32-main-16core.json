@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
-  "campaign_id": "mpi-lightning-16-pilot-16core-v1",
+  "campaign_id": "mpi-lightning-32-main-16core-v1",
   "provider": "lightning-mpi-cpu",
-  "environment_id": "lightning-default-16cpu",
-  "result_class": "scratch",
+  "environment_id": "lightning-data-prep-32cpu",
+  "result_class": "verified",
   "require_clean_worktree": true,
   "required_commit": null,
-  "planning_note": "Use only when preflight selects physical-16. Every rank is bound to one physical core.",
+  "planning_note": "Run only after the physical-16-smt-32 preflight, validation and 16-core pilot pass. Scaling stops at 16 ranks so every rank owns one physical core; block size 64 is frozen before activation.",
   "warmups": 1,
-  "repetitions": 3,
+  "repetitions": 5,
   "dataset_manifest": "data/manifests/benchmark-suites-v1.json",
   "binaries": {
     "sequential": "build/cpu-sequential-native-release/apps/pls_solve",
@@ -48,7 +48,9 @@
   "experiments": [
     {
       "dataset_ids": [
-        "ss-norris-fv1-principal-4096"
+        "ss-norris-fv1-principal-1024",
+        "ss-norris-fv1-principal-4096",
+        "ss-norris-fv1-original"
       ],
       "solvers": [
         "jacobi",

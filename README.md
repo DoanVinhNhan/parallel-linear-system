@@ -65,9 +65,9 @@ và không được dùng để chạy thuật toán. Thiết kế từng thuậ
 - [`human-doc/mpi-cg.md`](human-doc/mpi-cg.md)
 - [`human-doc/mpi-cholesky.md`](human-doc/mpi-cholesky.md)
 
-Kế hoạch cho Studio 16 CPU, cổng topology 8/16 core, ngân sách, validation,
-pilot, main và phép thử SMT nằm tại
-[`human-doc/ke-hoach-mpi-lightning-16.md`](human-doc/ke-hoach-mpi-lightning-16.md).
+Kế hoạch cho Studio Data prep 32 CPU, cổng topology 16/32 core, ngân sách,
+validation, pilot, main và phép thử SMT nằm tại
+[`human-doc/ke-hoach-mpi-lightning-32.md`](human-doc/ke-hoach-mpi-lightning-32.md).
 Preflight được ghi bằng `benchmarks/runner/capture_mpi_environment.py`; chỉ chạy
 campaign tương ứng với profile mà script đo được.
 
@@ -189,6 +189,11 @@ Metadata đo trực tiếp nằm tại
 [`benchmarks/environments/lightning-a100-20261219.json`](benchmarks/environments/lightning-a100-20261219.json).
 Bảng thời gian, speedup, efficiency, kết quả tuning và so sánh L4–A100 nằm tại
 [`human-doc/a100_benchmark.md`](human-doc/a100_benchmark.md).
+
+Gói Lightning Free hiện chỉ cấp một GPU cho mỗi Studio. Dòng “up to 2
+concurrent GPUs” cho phép hai Studio một GPU chạy đồng thời, không tạo một job
+hai GPU. Vì vậy repo không coi đó là môi trường multi-GPU và không chuẩn bị
+campaign MPI + CUDA trên Lightning hiện tại.
 
 ## Thiết kế và tối ưu OpenMP
 

@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
-  "campaign_id": "mpi-lightning-16-main-16core-v1",
+  "campaign_id": "mpi-lightning-32-smt-16core-v1",
   "provider": "lightning-mpi-cpu",
-  "environment_id": "lightning-default-16cpu",
-  "result_class": "verified",
+  "environment_id": "lightning-data-prep-32cpu",
+  "result_class": "scratch",
   "require_clean_worktree": true,
   "required_commit": null,
-  "planning_note": "Run only after the physical-16 preflight, validation and 16-core pilot pass. Every rank is bound to one physical core; block size 64 is frozen before activation.",
+  "planning_note": "Optional diagnostic for the physical-16-smt-32 profile. The 32-rank point uses hardware threads and must not be described as 32-core scaling.",
   "warmups": 1,
-  "repetitions": 5,
+  "repetitions": 3,
   "dataset_manifest": "data/manifests/benchmark-suites-v1.json",
   "binaries": {
     "sequential": "build/cpu-sequential-native-release/apps/pls_solve",
@@ -22,10 +22,11 @@
     "executable": "mpiexec",
     "process_count_flag": "-n",
     "extra_args": [
+      "--use-hwthread-cpus",
       "--bind-to",
-      "core",
+      "hwthread",
       "--map-by",
-      "core"
+      "hwthread"
     ]
   },
   "solver_defaults": {
@@ -49,8 +50,7 @@
     {
       "dataset_ids": [
         "ss-norris-fv1-principal-1024",
-        "ss-norris-fv1-principal-4096",
-        "ss-norris-fv1-original"
+        "ss-norris-fv1-principal-4096"
       ],
       "solvers": [
         "jacobi",
@@ -71,13 +71,8 @@
           ],
           "ranks": [
             1,
-            2,
-            4,
-            6,
-            8,
-            10,
-            12,
-            16
+            16,
+            32
           ]
         }
       ],

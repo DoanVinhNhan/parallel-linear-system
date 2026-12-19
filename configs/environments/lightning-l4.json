@@ -38,6 +38,14 @@
     "main_measurement_repetitions": 5,
     "main_warmups": 1
   },
+  "platform_limitations": {
+    "plan": "Free",
+    "user_observed_at": "2026-12-19",
+    "studio_gpu_scope": "one GPU per Studio",
+    "concurrent_gpu_limit": 2,
+    "interpretation": "two concurrent single-GPU Studios, not one two-GPU job",
+    "multi_gpu_campaign_supported": false
+  },
   "activation_gate": {
     "ready": true,
     "scope": "gpu metadata, runtime validation, sanitizer, and tuning",

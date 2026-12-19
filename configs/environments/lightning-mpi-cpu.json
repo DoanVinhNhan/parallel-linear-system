@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "status": "prepared_for_16cpu_activation",
+  "status": "prepared_for_32cpu_activation",
   "evidence_level": "runtime_measured_on_free_studio_and_user_observed_selector",
   "planned_at": "2026-12-19",
   "provider": "lightning-ai",
@@ -20,6 +20,15 @@
       "memory_gib": 64,
       "disk_gib": 400,
       "listed_credits_per_hour": 0.99,
+      "selectable": false,
+      "reason_user_observed": "the account could not select this machine"
+    },
+    {
+      "model": "Data prep",
+      "cpu_selection": 32,
+      "memory_gib": 128,
+      "disk_gib": 6000,
+      "listed_credits_per_hour": 2.22,
       "selectable": true
     },
     {
@@ -29,17 +38,17 @@
       "disk_gib": 9000,
       "listed_credits_per_hour": 4.79,
       "selectable": false,
-      "reason_user_observed": "Lightning AI reports Data prep machine selected and does not allow this account to select the machine"
+      "reason_user_observed": "the account could not select this machine"
     }
   ],
   "activation_gate": {
-    "selected_machine": "Default (CPU) 16 CPU",
+    "selected_machine": "Data prep 32 CPU",
     "build_verified": true,
     "runtime_tests_verified": true,
     "benchmark_configuration_locked": true,
     "next_actions": [
-      "start the Default 16 CPU Studio and confirm SSH access",
-      "run capture_mpi_environment.py and select the measured 8-core or 16-core profile",
+      "start the Data prep 32 CPU Studio and confirm SSH access",
+      "run capture_mpi_environment.py and select the measured 16-core or 32-core profile",
       "build cpu-sequential-native-release, cpu-mpi-debug and cpu-mpi-native-release",
       "run CTest and the 15-case validation campaign",
       "run only the pilot and main campaign matching the measured physical-core profile",
@@ -47,20 +56,7 @@
     ]
   },
   "topology_profiles": {
-    "physical-8-smt-16": {
-      "main_rank_counts": [
-        1,
-        2,
-        4,
-        6,
-        8
-      ],
-      "optional_smt_rank_count": 16,
-      "pilot_config": "configs/benchmark/mpi-lightning-16-pilot-8core.json",
-      "main_config": "configs/benchmark/mpi-lightning-16-main-8core.json",
-      "smt_config": "configs/benchmark/mpi-lightning-16-smt-8core.json"
-    },
-    "physical-16": {
+    "physical-16-smt-32": {
       "main_rank_counts": [
         1,
         2,
@@ -71,36 +67,58 @@
         12,
         16
       ],
-      "pilot_config": "configs/benchmark/mpi-lightning-16-pilot-16core.json",
-      "main_config": "configs/benchmark/mpi-lightning-16-main-16core.json"
+      "optional_smt_rank_count": 32,
+      "pilot_config": "configs/benchmark/mpi-lightning-32-pilot-16core.json",
+      "main_config": "configs/benchmark/mpi-lightning-32-main-16core.json",
+      "smt_config": "configs/benchmark/mpi-lightning-32-smt-16core.json"
+    },
+    "physical-32": {
+      "main_rank_counts": [
+        1,
+        2,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        28,
+        32
+      ],
+      "pilot_config": "configs/benchmark/mpi-lightning-32-pilot-32core.json",
+      "main_config": "configs/benchmark/mpi-lightning-32-main-32core.json"
     }
   },
   "prepared_campaigns": {
     "validation": {
-      "path": "configs/benchmark/mpi-lightning-16-validation.json",
+      "path": "configs/benchmark/mpi-lightning-32-validation.json",
       "configurations": 15,
       "warmups": 15,
       "measurements": 15
-    },
-    "pilot_8core": {
-      "configurations": 18,
-      "warmups": 18,
-      "measurements": 54
     },
     "pilot_16core": {
       "configurations": 27,
       "warmups": 27,
       "measurements": 81
     },
-    "main_8core": {
-      "configurations": 54,
-      "warmups": 54,
-      "measurements": 270
+    "pilot_32core": {
+      "configurations": 33,
+      "warmups": 33,
+      "measurements": 99
     },
     "main_16core": {
       "configurations": 81,
       "warmups": 81,
-      "measurements": 405
+      "measurements": 405,
+      "total_run_ids": 486,
+      "speedup_rows": 72
+    },
+    "main_32core": {
+      "configurations": 99,
+      "warmups": 99,
+      "measurements": 495,
+      "total_run_ids": 594,
+      "speedup_rows": 90
     },
     "optional_smt": {
       "configurations": 24,
@@ -109,12 +127,12 @@
     }
   },
   "budget_gate": {
-    "listed_credits_per_hour_user_observed": 0.99,
+    "listed_credits_per_hour_user_observed": 2.22,
     "target_minutes": 90,
     "hard_stop_minutes": 120,
     "hard_stop_balance_credits": 5.0,
-    "target_nominal_credits": 1.49,
-    "hard_stop_nominal_credits": 1.98
+    "target_nominal_credits": 3.33,
+    "hard_stop_nominal_credits": 4.44
   },
   "validation_environment": {
     "path": "benchmarks/environments/lightning-mpi-cpu-free-20261219.json",
@@ -123,10 +141,11 @@
   },
   "notes": [
     "The selector values and prices were read from the user's Lightning AI screenshots; they are not runtime measurements.",
-    "The unavailable 96-CPU plan was replaced by the selectable 16-CPU machine before any paid runtime was used.",
-    "The preflight selects one of two locked 16-CPU profiles; logical CPUs are never reported as physical cores.",
-    "The 16-rank SMT campaign is optional, scratch-only, and is never merged into physical-core scaling efficiency.",
+    "The unavailable 16-CPU and 96-CPU plans were replaced by the selectable Data prep 32-CPU machine before any paid runtime was used.",
+    "The preflight selects one of two locked 32-logical-CPU profiles; logical CPUs are never reported as physical cores.",
+    "The 32-rank SMT campaign is optional, scratch-only, and is never merged into physical-core scaling efficiency.",
     "Cholesky block size 64 is frozen before activation so the main campaign changes only matrix size and rank count.",
-    "MPI plus CUDA is a separate backend and is not included in this CPU implementation."
+    "MPI plus CUDA is a separate backend and is not included in this CPU implementation.",
+    "The Free plan allows one GPU per Studio; two concurrent GPUs means two independent single-GPU Studios, not a multi-GPU job."
   ]
 }

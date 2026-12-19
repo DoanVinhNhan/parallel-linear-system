@@ -76,6 +76,10 @@ def select_profile(topology: dict[str, Any]) -> str | None:
         return "physical-8-smt-16"
     if physical_cores == 16 and logical_cpus == 16 and threads_per_core == 1:
         return "physical-16"
+    if physical_cores == 16 and logical_cpus == 32 and threads_per_core == 2:
+        return "physical-16-smt-32"
+    if physical_cores == 32 and logical_cpus == 32 and threads_per_core == 1:
+        return "physical-32"
     if physical_cores == 48 and logical_cpus == 96 and threads_per_core == 2:
         return "physical-48-smt-96"
     if physical_cores == 96 and logical_cpus == 96 and threads_per_core == 1:
@@ -119,8 +123,8 @@ def capture(
         )
     if profile is None:
         failures.append(
-            "unsupported topology: expected 8 or 48 physical cores with SMT, "
-            "or 16 or 96 physical cores without SMT"
+            "unsupported topology: expected 8, 16, or 48 physical cores with "
+            "SMT, or 16, 32, or 96 physical cores without SMT"
         )
     if numa.get("status") != "available":
         failures.append("numactl topology is unavailable")
@@ -285,7 +289,7 @@ def parse_arguments() -> argparse.Namespace:
     parser.add_argument("--starting-credits", type=float, required=True)
     parser.add_argument("--hourly-rate", type=float, required=True)
     parser.add_argument("--hard-stop-balance", type=float, default=5.0)
-    parser.add_argument("--expected-logical-cpus", type=int, default=16)
+    parser.add_argument("--expected-logical-cpus", type=int, default=32)
     return parser.parse_args()
 
 
