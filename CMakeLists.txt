@@ -34,7 +34,17 @@ include(Sanitizers)
 pls_configure_sanitizers()
 
 if(PLS_ENABLE_CUDA)
-  message(FATAL_ERROR "The CUDA backend is not implemented yet; configure with PLS_ENABLE_CUDA=OFF")
+  enable_language(CUDA)
+  find_package(CUDAToolkit REQUIRED)
+  set(CMAKE_CUDA_STANDARD 17)
+  set(CMAKE_CUDA_STANDARD_REQUIRED ON)
+  set(CMAKE_CUDA_EXTENSIONS OFF)
+  if(NOT DEFINED CMAKE_CUDA_ARCHITECTURES)
+    set(CMAKE_CUDA_ARCHITECTURES 89 CACHE STRING
+        "CUDA architectures to compile for" FORCE)
+  endif()
+  string(APPEND CMAKE_CUDA_FLAGS_DEBUG " -G")
+  string(APPEND CMAKE_CUDA_FLAGS_RELEASE " -lineinfo")
 endif()
 
 if(PLS_ENABLE_OPENMP)

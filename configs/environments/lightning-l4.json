@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "status": "ready_for_activation",
+  "evidence_level": "provider_documentation_and_user_account_state",
+  "planned_at": "2026-12-19",
+  "provider": "lightning-ai",
+  "platform": "Studio",
+  "machine": {
+    "gpu_count": 1,
+    "gpu_model": "NVIDIA L4",
+    "expected_vram_gib": 24,
+    "expected_compute_capability": "8.9",
+    "cmake_cuda_architectures": 89,
+    "measured": false
+  },
+  "billing": {
+    "available_credits_at_planning": 25.0,
+    "listed_credits_per_hour": 0.79,
+    "theoretical_max_hours": 31.65,
+    "reserved_credits": 5.0,
+    "working_budget_credits": 20.0,
+    "working_budget_hours": 25.32,
+    "hard_stop_balance_credits": 5.0,
+    "verify_before_start": true
+  },
+  "scope": {
+    "single_gpu": true,
+    "multi_gpu": false,
+    "mpi": false,
+    "dtype": "float64",
+    "cuda_fast_math": false,
+    "dataset_sizes": [
+      1024,
+      4096,
+      9604
+    ],
+    "main_measurement_repetitions": 5,
+    "main_warmups": 1
+  },
+  "activation_gate": {
+    "ready": true,
+    "scope": "gpu metadata, runtime validation, sanitizer, and tuning",
+    "build_ready": true,
+    "compile_validation": "cuda-debug and cuda-release built the complete 40-target graph; 12 affected CUDA targets were rebuilt after optimization on Lightning CPU Studio with nvcc 12.0.140 for sm_89",
+    "blockers": [],
+    "deferred_until_after_tuning": [
+      "replace the verified main campaign required_commit placeholder",
+      "lock the winning CUDA threads_per_block and Cholesky block size"
+    ],
+    "plan": "human-doc/ke-hoach-gpu-lightning-l4.md"
+  },
+  "metadata_after_activation": {
+    "target_path_pattern": "benchmarks/environments/lightning-l4-<YYYYMMDD>.json",
+    "capture_script": "benchmarks/runner/capture_gpu_environment.py",
+    "required_evidence": [
+      "nvidia-smi GPU query",
+      "CUDA driver and runtime versions",
+      "nvcc version",
+      "Compute Sanitizer version",
+      "CPU, RAM, operating system, CMake, Ninja, and C++ compiler",
+      "Git commit and worktree state",
+      "credit balance and listed hourly rate at start"
+    ]
+  },
+  "sources": [
+    "https://platform.lightning.ai/pricing",
+    "https://www.nvidia.com/en-us/data-center/l4/",
+    "https://developer.nvidia.com/cuda/gpus"
+  ]
+}

@@ -121,6 +121,20 @@ def capture_environment(
             "cxx": first_line(run_command(["g++", "--version"], repo_root)),
             "cmake": first_line(run_command(["cmake", "--version"], repo_root)),
             "ninja": first_line(run_command(["ninja", "--version"], repo_root)),
+            "nvcc": run_command(["nvcc", "--version"], repo_root),
+            "compute_sanitizer": first_line(
+                run_command(["compute-sanitizer", "--version"], repo_root)
+            ),
+        },
+        "accelerator": {
+            "nvidia_smi": run_command(
+                [
+                    "nvidia-smi",
+                    "--query-gpu=name,memory.total,driver_version,compute_cap",
+                    "--format=csv,noheader,nounits",
+                ],
+                repo_root,
+            )
         },
         "thread_environment": {
             name: os.environ.get(name) for name in ALLOWED_THREAD_VARIABLES

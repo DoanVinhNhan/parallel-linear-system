@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "environment_id": "lightning-cpu-cuda-build-20261219",
+  "captured_at_utc": "2026-12-19T07:55:00Z",
+  "last_build_validation_at_utc": "2026-12-19T08:11:39Z",
+  "capture_status": "complete",
+  "evidence_level": "measured",
+  "provider": "lightning-ai",
+  "platform": "Studio",
+  "studio": {
+    "name": "parallel-linear-system",
+    "machine_class": "Default CPU",
+    "billing_state": "free",
+    "gpu_enabled": false
+  },
+  "machine": {
+    "architecture": "x86_64",
+    "cpu_model": "AMD EPYC 7B13",
+    "logical_cpus": 4,
+    "memory_total_gib": 15,
+    "gpu": null
+  },
+  "toolchain": {
+    "operating_system": "Ubuntu 24.04.5 LTS",
+    "cxx_compiler": "g++-12 12.4.0",
+    "cuda_compiler": "nvcc 12.0.140",
+    "cuda_host_compiler": "g++-12 12.4.0",
+    "cmake": "3.28.3",
+    "ninja": "1.11.1",
+    "compute_sanitizer": "2022.4.1",
+    "installation": "nvidia-cuda-toolkit 12.0.140 from Ubuntu 24.04 multiverse, installed on the free CPU Studio for compile-only validation"
+  },
+  "repository": {
+    "source_snapshot_base_commit": "47691299b3e3fc8e883ffa036f05ff1f3b31aef1",
+    "source_snapshot_dirty": true,
+    "source_snapshot_status": "uncommitted optimized CUDA implementation copied from the shared workspace",
+    "remote_build_path": "/teamspace/studios/this_studio/pls-cuda-build-src-20261219"
+  },
+  "builds": [
+    {
+      "preset": "cuda-debug",
+      "build_type": "Debug",
+      "cuda_architectures": 89,
+      "configure": "passed",
+      "build": "passed; 40-target graph present and 12 affected CUDA targets rebuilt after optimization",
+      "cpu_and_runner_ctest": "2/2 passed",
+      "cuda_runtime_test": "not_run_no_gpu",
+      "solve_binary_sha256": "90eb8d2de762c6af249c784db35bbf481cda41284498bd5800a8da73e085b261",
+      "cuda_test_binary_sha256": "f00b86f0a6ba4a8a3e2bdc24717b5bef02f76d6c6b6c09583ef7d267838ad44b"
+    },
+    {
+      "preset": "cuda-release",
+      "build_type": "Release",
+      "cuda_architectures": 89,
+      "configure": "passed",
+      "build": "passed; 40-target graph present and 12 affected CUDA targets rebuilt after optimization",
+      "cpu_and_runner_ctest": "2/2 passed",
+      "cuda_runtime_test": "not_run_no_gpu",
+      "solve_binary_sha256": "9ef6abf12bf0a19d6cc167d00ea8288f27733a273fe48ef993352b2ef8657110",
+      "cuda_test_binary_sha256": "97c887653003365fd13ce68fc6411fef2f9aee2b472ee1a08f89910a67329765"
+    }
+  ],
+  "binary_inspection": {
+    "cuda_solver_symbols": [
+      "pls::jacobi::solve_cuda",
+      "pls::cg::solve_cuda",
+      "pls::cholesky::solve_cuda"
+    ],
+    "fatbin_target": "sm_89"
+  },
+  "optimization_snapshot": {
+    "reduction": "warp shuffle plus shared warp totals",
+    "dense_matvec": "one cooperative block per row",
+    "jacobi": "one cooperative block per row plus shared residual kernel",
+    "cg": "optimized dense matvec and reduction with fused vector update retained",
+    "cholesky": "cooperative diagonal and panel kernels, 16x16 shared-memory trailing tiles, and two persistent triangular-solve kernels"
+  },
+  "campaign_config_validation": {
+    "gpu-lightning-validation.json": 3,
+    "gpu-lightning-tuning.json": 40,
+    "gpu-lightning-main.json": 27
+  },
+  "limitations": [
+    "No NVIDIA GPU was attached to this Studio.",
+    "CUDA kernels, CUDA events, device transfers, and numerical results were not executed.",
+    "Compute Sanitizer was installed but not run because there was no CUDA device.",
+    "The source snapshot was not committed, so this is build evidence rather than a verified benchmark environment."
+  ],
+  "privacy": {
+    "excluded": [
+      "account identifiers",
+      "access tokens",
+      "SSH key material",
+      "hardware UUIDs",
+      "unlisted environment variables"
+    ]
+  }
+}

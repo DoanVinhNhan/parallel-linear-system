@@ -12,4 +12,9 @@ namespace pls::jacobi {
                                        const SolveConfig& config);
 #endif
 
+#ifdef PLS_HAS_CUDA
+[[nodiscard]] SolveResult solve_cuda(const LinearProblem& problem,
+                                     const SolveConfig& config);
+#endif
+
 }  // namespace pls::jacobi

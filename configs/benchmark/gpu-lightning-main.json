@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "campaign_id": "gpu-lightning-l4-main-v1",
+  "provider": "lightning-gpu",
+  "environment_id": "lightning-l4",
+  "result_class": "verified",
+  "require_clean_worktree": true,
+  "required_commit": "SET_AFTER_CUDA_VALIDATION",
+  "planning_note": "Replace required_commit, OpenMP threads, CUDA threads_per_block, and Cholesky block size with the validated tuning choices before the verified run.",
+  "warmups": 1,
+  "repetitions": 5,
+  "dataset_manifest": "data/manifests/benchmark-suites-v1.json",
+  "binaries": {
+    "sequential": "build/cuda-release/apps/pls_solve",
+    "openmp": "build/cuda-release/apps/pls_solve",
+    "cuda": "build/cuda-release/apps/pls_solve"
+  },
+  "build_presets": [
+    "cuda-release"
+  ],
+  "solver_defaults": {
+    "jacobi": {
+      "relative_tolerance": 1e-10,
+      "max_iterations": 10000,
+      "check_every": 10
+    },
+    "cg": {
+      "relative_tolerance": 1e-10,
+      "max_iterations": 10000,
+      "check_every": 1
+    },
+    "cholesky": {
+      "relative_tolerance": 1e-10,
+      "max_iterations": 1,
+      "check_every": 1
+    }
+  },
+  "experiments": [
+    {
+      "dataset_ids": [
+        "ss-norris-fv1-principal-1024",
+        "ss-norris-fv1-principal-4096",
+        "ss-norris-fv1-original"
+      ],
+      "solvers": [
+        "jacobi",
+        "cg"
+      ],
+      "backends": [
+        {
+          "name": "sequential",
+          "threads": [
+            1
+          ]
+        },
+        {
+          "name": "openmp",
+          "threads": [
+            4
+          ]
+        },
+        {
+          "name": "cuda",
+          "threads": [
+            1
+          ],
+          "threads_per_block": [
+            256
+          ]
+        }
+      ],
+      "block_sizes": [
+        64
+      ]
+    },
+    {
+      "dataset_ids": [
+        "ss-norris-fv1-principal-1024",
+        "ss-norris-fv1-principal-4096",
+        "ss-norris-fv1-original"
+      ],
+      "solvers": [
+        "cholesky"
+      ],
+      "backends": [
+        {
+          "name": "sequential",
+          "threads": [
+            1
+          ]
+        },
+        {
+          "name": "openmp",
+          "threads": [
+            4
+          ]
+        },
+        {
+          "name": "cuda",
+          "threads": [
+            1
+          ],
+          "threads_per_block": [
+            256
+          ]
+        }
+      ],
+      "block_sizes": [
+        64
+      ]
+    }
+  ]
+}

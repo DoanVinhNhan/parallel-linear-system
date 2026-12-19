@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run reproducible CPU benchmark campaigns and preserve every result."""
+"""Run reproducible CPU/CUDA benchmark campaigns and preserve every result."""
 
 from __future__ import annotations
 
@@ -97,8 +97,12 @@ def validate_campaign_config(config: dict[str, Any]) -> None:
         raise ValueError("repetitions must be a positive integer")
     if not isinstance(config["experiments"], list) or not config["experiments"]:
         raise ValueError("experiments must be a nonempty array")
-    if set(config["binaries"]) != {"sequential", "openmp"}:
-        raise ValueError("binaries must define exactly sequential and openmp")
+    allowed_backends = {"sequential", "openmp", "cuda"}
+    binary_backends = set(config["binaries"])
+    if not binary_backends or not binary_backends.issubset(allowed_backends):
+        raise ValueError(
+            "binaries must define one or more of sequential, openmp, and cuda"
+        )
 
 
 def git_value(repo_root: Path, arguments: list[str]) -> str:
@@ -221,24 +225,36 @@ def expand_cases(config: dict[str, Any]) -> list[dict[str, Any]]:
                 }
                 for backend_spec in experiment["backends"]:
                     backend = backend_spec["name"]
-                    if backend not in {"sequential", "openmp"}:
+                    if backend not in {"sequential", "openmp", "cuda"}:
                         raise ValueError(f"unsupported backend: {backend}")
                     threads_values = backend_spec.get("threads", [1])
+                    threads_per_block_values = (
+                        backend_spec.get("threads_per_block", [256])
+                        if backend == "cuda"
+                        else [None]
+                    )
                     for threads in threads_values:
                         if backend == "sequential" and threads != 1:
                             raise ValueError("sequential cases must use exactly one thread")
-                        for block_size in block_sizes:
-                            case = {
-                                "dataset_id": dataset_id,
-                                "solver": solver,
-                                "backend": backend,
-                                "threads": int(threads),
-                                "block_size": int(block_size),
-                                **solver_config,
-                                "accepted_statuses": list(accepted_statuses),
-                            }
-                            case["config_id"] = canonical_hash(case)[:16]
-                            cases.append(case)
+                        if backend == "cuda" and threads != 1:
+                            raise ValueError("CUDA cases must use exactly one host thread")
+                        for threads_per_block in threads_per_block_values:
+                            for block_size in block_sizes:
+                                case = {
+                                    "dataset_id": dataset_id,
+                                    "solver": solver,
+                                    "backend": backend,
+                                    "threads": int(threads),
+                                    "block_size": int(block_size),
+                                    **solver_config,
+                                    "accepted_statuses": list(accepted_statuses),
+                                }
+                                if threads_per_block is not None:
+                                    case["threads_per_block"] = int(
+                                        threads_per_block
+                                    )
+                                case["config_id"] = canonical_hash(case)[:16]
+                                cases.append(case)
 
     unique: dict[str, dict[str, Any]] = {}
     for case in cases:
@@ -250,7 +266,7 @@ def expand_cases(config: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def solver_command(binary: Path, dataset: dict[str, Any], case: dict[str, Any]) -> list[str]:
-    return [
+    command = [
         str(binary),
         "--solver",
         case["solver"],
@@ -279,6 +295,11 @@ def solver_command(binary: Path, dataset: dict[str, Any], case: dict[str, Any]) 
         "--threads",
         str(case["threads"]),
     ]
+    if "threads_per_block" in case:
+        command.extend(
+            ["--threads-per-block", str(case["threads_per_block"])]
+        )
+    return command
 
 
 def parse_solver_result(stdout: str) -> dict[str, Any] | None:
@@ -439,6 +460,14 @@ def main() -> int:
         for name, value in config["binaries"].items()
     }
     cases = expand_cases(config)
+    missing_binaries = sorted(
+        {case["backend"] for case in cases} - set(binaries)
+    )
+    if missing_binaries:
+        raise ValueError(
+            "campaign has no binary for backend(s): "
+            + ", ".join(missing_binaries)
+        )
     if arguments.max_configs is not None:
         if arguments.max_configs < 1:
             raise ValueError("--max-configs must be positive")
@@ -517,7 +546,8 @@ def main() -> int:
             print(
                 f"[{case_index}/{len(cases)}] {case['dataset_id']} "
                 f"{case['solver']} {case['backend']} t={case['threads']} "
-                f"block={case['block_size']}",
+                f"block={case['block_size']} "
+                f"tpb={case.get('threads_per_block', '-')}",
                 flush=True,
             )
             for phase, count in (

@@ -153,16 +153,34 @@ pls::SolveResult solve(const std::string& solver, const std::string& backend,
 #endif
   }
 
+  if (backend == "cuda") {
+#ifdef PLS_HAS_CUDA
+    if (solver == "jacobi") {
+      return pls::jacobi::solve_cuda(problem, config);
+    }
+    if (solver == "cg") {
+      return pls::cg::solve_cuda(problem, config);
+    }
+    if (solver == "cholesky") {
+      return pls::cholesky::solve_cuda(problem, config);
+    }
+    throw std::invalid_argument("unknown solver: " + solver);
+#else
+    throw std::invalid_argument("CUDA backend was not built");
+#endif
+  }
+
   throw std::invalid_argument("unknown backend: " + backend);
 }
 
 void print_usage() {
   std::cout
       << "Usage: pls_solve --solver <jacobi|cg|cholesky> "
-         "--backend <sequential|openmp> --n <size> --matrix <A.bin> "
+         "--backend <sequential|openmp|cuda> --n <size> --matrix <A.bin> "
          "--rhs <b.bin> --x0 <x0.bin> [--x-ref <x_ref.bin>] "
          "[--dataset-id <id>] [--tol <value>] [--max-iters <count>] "
-         "[--check-every <count>] [--block-size <size>] [--threads <count>]\n";
+         "[--check-every <count>] [--block-size <size>] [--threads <count>] "
+         "[--threads-per-block <count>]\n";
 }
 
 }  // namespace
@@ -191,6 +209,9 @@ int main(int argc, char** argv) {
         value_or(arguments, "--check-every", "1"), "--check-every");
     config.block_size = parse_size(
         value_or(arguments, "--block-size", "64"), "--block-size");
+    config.threads_per_block =
+        parse_size(value_or(arguments, "--threads-per-block", "256"),
+                   "--threads-per-block");
 
     const std::size_t requested_threads =
         parse_size(value_or(arguments, "--threads", "1"), "--threads");
@@ -201,6 +222,11 @@ int main(int argc, char** argv) {
     if (backend == "sequential" && requested_threads != 1) {
       throw std::invalid_argument(
           "the sequential backend must be run with --threads 1");
+    }
+    if (backend == "cuda" && requested_threads != 1) {
+      throw std::invalid_argument(
+          "the CUDA backend must be run with --threads 1; use "
+          "--threads-per-block for the GPU launch configuration");
     }
 
 #ifdef PLS_HAS_OPENMP
@@ -270,6 +296,7 @@ int main(int argc, char** argv) {
               << "\"max_iterations\":" << config.max_iterations << ','
               << "\"check_every\":" << config.check_every << ','
               << "\"block_size\":" << config.block_size << ','
+              << "\"threads_per_block\":" << config.threads_per_block << ','
               << "\"status\":\"" << pls::to_string(result.status) << "\","
               << "\"stop_reason\":\"" << escape_json(result.message) << "\","
               << "\"iterations\":" << result.iterations << ','
@@ -288,6 +315,11 @@ int main(int argc, char** argv) {
               << optional_number(relative_error) << ','
               << "\"io_ms\":" << io_ms << ','
               << "\"solve_ms\":" << result.solve_ms << ','
+              << "\"allocation_ms\":" << result.allocation_ms << ','
+              << "\"h2d_ms\":" << result.h2d_ms << ','
+              << "\"d2h_ms\":" << result.d2h_ms << ','
+              << "\"scalar_sync_ms\":" << result.scalar_sync_ms << ','
+              << "\"peak_device_bytes\":" << result.peak_device_bytes << ','
               << "\"validation_ms\":" << validation_ms << ','
               << "\"total_ms\":" << total_ms << "}\n";
 

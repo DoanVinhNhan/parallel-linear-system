@@ -17,6 +17,13 @@ schema và tổng hợp kết quả đã hoạt động. CUDA và PCAM tích vô
 các bước sau; số liệu tuning hiện chỉ là kết quả thử trong worktree chưa
 commit, không phải benchmark chính thức.
 
+Kế hoạch GPU hiện tại đã chuyển từ lộ trình T4/A100 ban đầu sang một NVIDIA
+L4 trên Lightning AI. Cổng sẵn sàng, ngân sách credit, trình tự triển khai,
+kiểm thử và benchmark được khóa trong
+[`ke-hoach-gpu-lightning-l4.md`](ke-hoach-gpu-lightning-l4.md). Tài liệu này
+giữ vai trò kiến trúc nền tảng; khi có khác biệt về GPU, tài liệu L4 là bản áp
+dụng cho chiến dịch sắp tới.
+
 Mục tiêu của giai đoạn này không phải là cài đặt thuật toán. Khi giai đoạn
 này kết thúc, kho mã chưa cần có Cholesky, Jacobi hoặc CG hoàn chỉnh nhưng
 phải đạt được các khả năng sau:

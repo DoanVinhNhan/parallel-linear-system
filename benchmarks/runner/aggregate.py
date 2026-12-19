@@ -13,7 +13,16 @@ from pathlib import Path
 from typing import Any
 
 
-METRICS = ("solve_ms", "io_ms", "validation_ms", "total_ms")
+METRICS = (
+    "solve_ms",
+    "allocation_ms",
+    "h2d_ms",
+    "d2h_ms",
+    "scalar_sync_ms",
+    "io_ms",
+    "validation_ms",
+    "total_ms",
+)
 
 
 def percentile(values: list[float], fraction: float) -> float:
@@ -66,6 +75,7 @@ def aggregate_campaign(campaign_dir: Path) -> dict[str, Any]:
         "solver",
         "backend",
         "threads",
+        "threads_per_block",
         "block_size",
         "valid_runs",
     ]
@@ -90,11 +100,20 @@ def aggregate_campaign(campaign_dir: Path) -> dict[str, Any]:
             "solver": case["solver"],
             "backend": case["backend"],
             "threads": case["threads"],
+            "threads_per_block": case.get("threads_per_block", ""),
             "block_size": case["block_size"],
             "valid_runs": len(items),
         }
         for metric in METRICS:
-            values = [float(item["solver_result"][metric]) for item in items]
+            values = [
+                float(item["solver_result"][metric])
+                for item in items
+                if metric in item["solver_result"]
+            ]
+            if not values:
+                for suffix in ("median", "min", "max", "q1", "q3"):
+                    row[f"{metric}_{suffix}"] = ""
+                continue
             row[f"{metric}_median"] = statistics.median(values)
             row[f"{metric}_min"] = min(values)
             row[f"{metric}_max"] = max(values)
@@ -117,6 +136,7 @@ def aggregate_campaign(campaign_dir: Path) -> dict[str, Any]:
         "solver",
         "backend",
         "threads",
+        "threads_per_block",
         "block_size",
         "valid_runs",
         "sequential_solve_ms_median",
@@ -140,6 +160,7 @@ def aggregate_campaign(campaign_dir: Path) -> dict[str, Any]:
                 "solver": row["solver"],
                 "backend": row["backend"],
                 "threads": row["threads"],
+                "threads_per_block": row["threads_per_block"],
                 "block_size": row["block_size"],
                 "valid_runs": min(row["valid_runs"], baseline["valid_runs"]),
                 "sequential_solve_ms_median": baseline["solve_ms_median"],
@@ -153,7 +174,12 @@ def aggregate_campaign(campaign_dir: Path) -> dict[str, Any]:
             }
         )
     speedup_rows.sort(
-        key=lambda row: (row["solver"], row["dataset_id"], row["threads"])
+        key=lambda row: (
+            row["solver"],
+            row["dataset_id"],
+            row["threads"],
+            str(row["threads_per_block"]),
+        )
     )
     with (summary_dir / "speedup.csv").open("w", newline="", encoding="utf-8") as stream:
         writer = csv.DictWriter(

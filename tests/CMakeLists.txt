@@ -36,3 +36,21 @@ add_test(
     ${CMAKE_CURRENT_SOURCE_DIR}/benchmark_runner_test.py
     ${PROJECT_SOURCE_DIR}
 )
+
+if(PLS_ENABLE_CUDA)
+  add_executable(pls_cuda_tests cuda_algorithms_test.cpp)
+  target_link_libraries(
+    pls_cuda_tests
+    PRIVATE
+      pls::common
+      pls::common_cuda
+      pls::dot_product_cuda
+      pls::jacobi_cuda
+      pls::cg_cuda
+      pls::cholesky_cuda
+  )
+  target_compile_features(pls_cuda_tests PRIVATE cxx_std_17)
+  target_compile_definitions(pls_cuda_tests PRIVATE PLS_HAS_CUDA=1)
+  pls_enable_warnings(pls_cuda_tests)
+  add_test(NAME cuda_algorithms COMMAND pls_cuda_tests)
+endif()

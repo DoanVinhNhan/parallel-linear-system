@@ -51,7 +51,7 @@ def main() -> int:
 
     from aggregate import aggregate_campaign
     from capture_environment import git_source_status
-    from run import expand_cases, run_one
+    from run import expand_cases, run_one, validate_campaign_config
 
     config = {
         "solver_defaults": {"cg": {"check_every": 1}},
@@ -70,6 +70,40 @@ def main() -> int:
     cases = expand_cases(config)
     if len(cases) != 4 or len({item["config_id"] for item in cases}) != 4:
         raise AssertionError("case expansion should create four stable unique cases")
+
+    gpu_campaign = {
+        "schema_version": 1,
+        "campaign_id": "gpu-test",
+        "provider": "test",
+        "environment_id": "fixture",
+        "result_class": "scratch",
+        "warmups": 0,
+        "repetitions": 1,
+        "dataset_manifest": "fixture.json",
+        "binaries": {"cuda": "fixture"},
+        "experiments": [
+            {
+                "dataset_ids": ["fixture"],
+                "solvers": ["cg"],
+                "backends": [
+                    {
+                        "name": "cuda",
+                        "threads": [1],
+                        "threads_per_block": [128, 256],
+                    }
+                ],
+                "block_sizes": [64],
+            }
+        ],
+    }
+    validate_campaign_config(gpu_campaign)
+    gpu_cases = expand_cases(gpu_campaign)
+    if len(gpu_cases) != 2 or {
+        item.get("threads_per_block") for item in gpu_cases
+    } != {128, 256}:
+        raise AssertionError(
+            "CUDA expansion should preserve every threads-per-block choice"
+        )
 
     with tempfile.TemporaryDirectory(prefix="pls-runner-test-") as temporary:
         campaign_dir = Path(temporary)

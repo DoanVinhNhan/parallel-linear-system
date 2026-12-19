@@ -80,6 +80,44 @@ hình và `summary/speedup.csv` ghép mỗi cấu hình song song với bản tu
 Kết quả CPU chính thức trên Lightning AI được trình bày trong
 [`human-doc/cpu_benchmark.md`](human-doc/cpu_benchmark.md).
 
+## Build và kiểm thử CUDA trên Lightning AI
+
+Source CUDA, preset build, test và runner GPU đã được chuẩn bị. Hai preset
+Debug/Release đã build đủ 40/40 target bằng `nvcc` trên Lightning CPU Studio;
+runtime GPU vẫn chưa được kiểm chứng. Kế hoạch dùng một L4,
+cổng sẵn sàng, ngân sách credit, runbook kiểm thử và benchmark nằm trong
+[`human-doc/ke-hoach-gpu-lightning-l4.md`](human-doc/ke-hoach-gpu-lightning-l4.md).
+Cấu hình và bằng chứng build compile-only lần lượt nằm tại
+[`configs/environments/lightning-l4.json`](configs/environments/lightning-l4.json)
+và
+[`benchmarks/environments/lightning-cpu-cuda-build-20261219.json`](benchmarks/environments/lightning-cpu-cuda-build-20261219.json).
+Tệp cấu hình L4 mang trạng thái `ready_for_activation`; đây vẫn chưa phải
+metadata phần cứng L4 đã đo. Khi bật GPU, bước đầu tiên là thu metadata trực
+tiếp rồi mới chạy kiểm thử.
+
+Sau khi preflight L4 đạt, build Debug, chạy CTest và Compute Sanitizer:
+
+```bash
+cmake --preset cuda-debug
+cmake --build --preset cuda-debug
+ctest --preset cuda-debug
+scripts/tests/gpu_sanitize.sh
+```
+
+Sau đó build Release và chạy validation nhỏ trước tuning:
+
+```bash
+cmake --preset cuda-release
+cmake --build --preset cuda-release
+ctest --preset cuda-release
+python3 benchmarks/runner/run.py \
+  configs/benchmark/gpu-lightning-validation.json
+```
+
+`gpu-lightning-main.json` cố ý khóa `required_commit` bằng giá trị tạm. Không
+được chạy chiến dịch chính trước khi thay mã commit và các tham số bằng kết quả
+tuning trên chính L4.
+
 ## Thiết kế và tối ưu OpenMP
 
 Quá trình từ bản OpenMP ban đầu đến cấu trúc hiện tại, điều kiện song song
@@ -89,3 +127,13 @@ Quá trình từ bản OpenMP ban đầu đến cấu trúc hiện tại, điề
 - [`human-doc/openmp-jacobi.md`](human-doc/openmp-jacobi.md)
 - [`human-doc/openmp-cg.md`](human-doc/openmp-cg.md)
 - [`human-doc/openmp-cholesky.md`](human-doc/openmp-cholesky.md)
+
+## Thiết kế và tối ưu CUDA
+
+Điều kiện song song đúng, bản CUDA ban đầu, các nút thắt, thay đổi đã cài đặt
+và phần còn chờ đo trên L4 được ghi riêng cho từng thuật toán:
+
+- [`human-doc/cuda-dot-product.md`](human-doc/cuda-dot-product.md)
+- [`human-doc/cuda-jacobi.md`](human-doc/cuda-jacobi.md)
+- [`human-doc/cuda-cg.md`](human-doc/cuda-cg.md)
+- [`human-doc/cuda-cholesky.md`](human-doc/cuda-cholesky.md)

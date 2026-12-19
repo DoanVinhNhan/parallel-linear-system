@@ -49,6 +49,7 @@ struct SolveConfig {
   std::size_t max_iterations{10000};
   std::size_t check_every{1};
   std::size_t block_size{64};
+  std::size_t threads_per_block{256};
 };
 
 struct SolveResult {
@@ -59,6 +60,11 @@ struct SolveResult {
   double residual_l2{0.0};
   std::optional<double> relative_residual_l2{};
   double solve_ms{0.0};
+  double allocation_ms{0.0};
+  double h2d_ms{0.0};
+  double d2h_ms{0.0};
+  double scalar_sync_ms{0.0};
+  std::size_t peak_device_bytes{0};
   std::string message{};
 };
 

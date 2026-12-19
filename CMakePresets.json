@@ -74,6 +74,34 @@
         "PLS_ENABLE_SANITIZERS": "ON",
         "BUILD_TESTING": "ON"
       }
+    },
+    {
+      "name": "cuda-debug",
+      "displayName": "CUDA Debug for NVIDIA L4",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/cuda-debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_CUDA_ARCHITECTURES": "89",
+        "PLS_ENABLE_OPENMP": "ON",
+        "PLS_ENABLE_CUDA": "ON",
+        "PLS_ENABLE_SANITIZERS": "OFF",
+        "BUILD_TESTING": "ON"
+      }
+    },
+    {
+      "name": "cuda-release",
+      "displayName": "CUDA Release for NVIDIA L4",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/cuda-release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_CUDA_ARCHITECTURES": "89",
+        "PLS_ENABLE_OPENMP": "ON",
+        "PLS_ENABLE_CUDA": "ON",
+        "PLS_ENABLE_SANITIZERS": "OFF",
+        "BUILD_TESTING": "ON"
+      }
     }
   ],
   "buildPresets": [
@@ -100,6 +128,14 @@
     {
       "name": "cpu-openmp-sanitize",
       "configurePreset": "cpu-openmp-sanitize"
+    },
+    {
+      "name": "cuda-debug",
+      "configurePreset": "cuda-debug"
+    },
+    {
+      "name": "cuda-release",
+      "configurePreset": "cuda-release"
     }
   ],
   "testPresets": [
@@ -141,6 +177,20 @@
     {
       "name": "cpu-openmp-sanitize",
       "configurePreset": "cpu-openmp-sanitize",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "cuda-debug",
+      "configurePreset": "cuda-debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "cuda-release",
+      "configurePreset": "cuda-release",
       "output": {
         "outputOnFailure": true
       }

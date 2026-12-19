@@ -245,7 +245,20 @@ Nhật ký ghi nhận các lượt trao đổi về chọn đề tài và lập 
 - **Phần đã sử dụng** — Mã OpenMP và kernel Cholesky dùng chung trong `src/`, giao diện phép toán OpenMP, `CMakeLists.txt`, `CMakePresets.json`, `tests/cpu_algorithms_test.cpp`, README và các tài liệu `human-doc/openmp-dot-product.md`, `openmp-jacobi.md`, `openmp-cg.md`, `openmp-cholesky.md`.
 - **Chỉnh sửa của nhóm** — Yêu cầu tài liệu phải trình bày cả tối ưu đã có trước đó, song song OpenMP đúng, điểm chưa tối ưu, cách cải thiện và cấu trúc cuối. Kết quả tuning từ worktree chưa commit chỉ được ghi là scratch, không thay benchmark chính thức.
 - **Kiểm chứng** — Trên Lightning AI CPU miễn phí, các preset `cpu-openmp-release`, `cpu-openmp-sanitize`, `cpu-openmp-native-release` và `cpu-sequential-native-release` đều build thành công và đạt 2/2 CTest; sanitizer không phát hiện lỗi. Smoke test dữ liệu thật đạt 6/6. Tuning scratch `n=1024` đạt 60/60 lượt đo; median phần giải lần lượt là Jacobi 153,235/63,382 ms, CG 31,017/10,228 ms và Cholesky block 32 là 121,946/42,443 ms cho tuần tự/OpenMP 4 luồng, nhưng các điểm 4 luồng có nhiễu lớn trên máy chia sẻ. Local chỉ chạy kiểm tra tĩnh `git diff --check`, JSON và danh sách CMake preset; không build hoặc chạy thuật toán. Studio đã được dừng sau kiểm thử.
-- **Commit/issue liên quan** — lastest commit - optimize OpenMP backends
+- **Commit/issue liên quan** — `4769129` (optimize OpenMP backends).
+
+## 19. Dựng và tối ưu các backend CUDA trước khi bật L4
+
+- **Thời gian** — 19/12/2026.
+- **Người sử dụng** — Đoàn Vĩnh Nhân.
+- **Công cụ/mô hình** — Codex.
+- **Mục đích** — Dựng đầy đủ backend CUDA cho tích vô hướng, Jacobi, CG và Blocked Cholesky; tối ưu cấu trúc kernel và chuẩn bị toàn bộ quy trình kiểm thử, tuning và benchmark trên một Lightning AI L4 mà không tiêu GPU credit trong lúc viết mã.
+- **Prompt chính hoặc bản tóm tắt** — Chuẩn bị môi trường và build CUDA trên Lightning CPU Studio trước khi bật GPU; sau đó rà soát mức tối ưu của mã, trình bày song song CUDA đúng, bản ban đầu, điểm chưa tối ưu, cải thiện và cấu trúc cuối trong một tài liệu `cuda-<algorithm>.md` cho mỗi thuật toán. Chỉ ghi là đã đo những gì có bằng chứng thực thi.
+- **Kết quả** — Thêm preset CUDA Debug/Release cho `sm_89`, backend CUDA và CLI cho bốn phép toán, lớp quản lý bộ nhớ, CUDA event, reduction dùng warp shuffle, nhân ma trận-vector theo một block mỗi hàng, Jacobi hợp tác theo hàng, CG giữ kernel cập nhật vector đã gộp và Blocked Cholesky với block đường chéo/panel hợp tác, tile shared memory `16 x 16` cùng hai kernel thế tam giác. Mở rộng runner, metadata, cấu hình validation/tuning/main và bộ lệnh Compute Sanitizer. Viết kế hoạch L4, bốn tài liệu tối ưu CUDA và cập nhật README.
+- **Phần đã sử dụng** — `CMakeLists.txt`, `CMakePresets.json`, giao diện trong `include/pls/`, mã CUDA trong `src/*/cuda/` và `src/common/backends/cuda/`, CLI, runner, test CUDA, script sanitizer, cấu hình trong `configs/`, metadata build, `human-doc/ke-hoach-gpu-lightning-l4.md` và bốn tài liệu `human-doc/cuda-*.md`.
+- **Chỉnh sửa của nhóm** — Người dùng chọn một L4 thay vì nhiều GPU, yêu cầu hoàn tất build khi GPU còn tắt để tiết kiệm credit, yêu cầu tối ưu mã trước khi chạy và yêu cầu tài liệu tách riêng từng thuật toán. Runtime GPU, sanitizer và kết luận hiệu năng phải chờ phiên L4 thực tế.
+- **Kiểm chứng** — Trên Lightning CPU Studio miễn phí, CUDA Toolkit 12.0.140 với GCC 12 đã build thành công toàn bộ graph 40 target cho cả Debug và Release; sau tối ưu, 12 target CUDA bị ảnh hưởng được build lại thành công. Hai CTest không cần GPU (`cpu_algorithms`, `benchmark_runner`) đạt 2/2 ở cả hai preset. Binary Release chứa ba symbol `solve_cuda` và fatbin `.target sm_89`; checksum được lưu trong `benchmarks/environments/lightning-cpu-cuda-build-20261219.json`. Trên local chỉ chạy `git diff --check`, kiểm tra JSON, cú pháp Python/Bash và kiểm thử runner; không build hoặc chạy thuật toán. Studio CPU không có GPU nên `cuda_algorithms`, Compute Sanitizer, kiểm tra số học runtime và benchmark CUDA chưa chạy.
+- **Commit/issue liên quan** — lastest commit - optimize CUDA backends
 
 
 
