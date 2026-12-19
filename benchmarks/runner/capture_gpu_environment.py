@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Capture and validate a privacy-safe Lightning L4 environment record."""
+"""Capture and validate a privacy-safe single-GPU environment record."""
 
 from __future__ import annotations
 
@@ -46,6 +46,9 @@ def capture(
     environment_id: str,
     starting_credits: float,
     hourly_rate: float,
+    expected_gpu_model: str,
+    expected_compute_capability: str,
+    cmake_cuda_architectures: int,
 ) -> tuple[dict[str, Any], list[str]]:
     gpu_query = run_command(
         [
@@ -67,11 +70,15 @@ def capture(
         failures.append("nvidia-smi GPU query is unavailable")
     if len(gpus) != 1:
         failures.append(f"expected exactly one visible GPU, found {len(gpus)}")
-    elif "L4" not in gpus[0]["name"]:
-        failures.append(f"expected an NVIDIA L4, found {gpus[0]['name']}")
-    elif gpus[0]["compute_cap"] != "8.9":
+    elif expected_gpu_model not in gpus[0]["name"]:
         failures.append(
-            "expected compute capability 8.9, found " + gpus[0]["compute_cap"]
+            f"expected GPU model containing {expected_gpu_model!r}, "
+            f"found {gpus[0]['name']}"
+        )
+    elif gpus[0]["compute_cap"] != expected_compute_capability:
+        failures.append(
+            f"expected compute capability {expected_compute_capability}, "
+            f"found {gpus[0]['compute_cap']}"
         )
 
     required_tools = {
@@ -110,9 +117,9 @@ def capture(
         },
         "accelerator": {
             "expected_gpu_count": 1,
-            "expected_gpu_model": "NVIDIA L4",
-            "expected_compute_capability": "8.9",
-            "cmake_cuda_architectures": 89,
+            "expected_gpu_model": expected_gpu_model,
+            "expected_compute_capability": expected_compute_capability,
+            "cmake_cuda_architectures": cmake_cuda_architectures,
             "query": gpu_query,
             "gpus": gpus,
         },
@@ -161,7 +168,7 @@ def capture(
 
 def parse_arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Capture and validate the Lightning AI L4 environment"
+        description="Capture and validate a Lightning AI single-GPU environment"
     )
     parser.add_argument(
         "--repo-root",
@@ -172,6 +179,9 @@ def parse_arguments() -> argparse.Namespace:
     parser.add_argument("--environment-id", required=True)
     parser.add_argument("--starting-credits", type=float, required=True)
     parser.add_argument("--hourly-rate", type=float, required=True)
+    parser.add_argument("--expected-gpu-model", default="NVIDIA L4")
+    parser.add_argument("--expected-compute-capability", default="8.9")
+    parser.add_argument("--cmake-cuda-architectures", type=int, default=89)
     return parser.parse_args()
 
 
@@ -187,6 +197,9 @@ def main() -> int:
         arguments.environment_id,
         arguments.starting_credits,
         arguments.hourly_rate,
+        arguments.expected_gpu_model,
+        arguments.expected_compute_capability,
+        arguments.cmake_cuda_architectures,
     )
     write_environment(output, record)
     print(json.dumps({"output": str(output), "preflight": record["preflight"]}))

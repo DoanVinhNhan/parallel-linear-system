@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "campaign_id": "gpu-lightning-a100-validation-v1",
+  "provider": "lightning-a100",
+  "environment_id": "lightning-a100-80gb",
+  "result_class": "scratch",
+  "require_clean_worktree": false,
+  "required_commit": null,
+  "warmups": 1,
+  "repetitions": 1,
+  "dataset_manifest": "data/manifests/benchmark-suites-v1.json",
+  "binaries": {
+    "cuda": "build/cuda-a100-release/apps/pls_solve"
+  },
+  "build_presets": [
+    "cuda-a100-release"
+  ],
+  "solver_defaults": {
+    "jacobi": {
+      "relative_tolerance": 1e-10,
+      "max_iterations": 10000,
+      "check_every": 10
+    },
+    "cg": {
+      "relative_tolerance": 1e-10,
+      "max_iterations": 10000,
+      "check_every": 1
+    },
+    "cholesky": {
+      "relative_tolerance": 1e-10,
+      "max_iterations": 1,
+      "check_every": 1
+    }
+  },
+  "experiments": [
+    {
+      "dataset_ids": [
+        "ss-norris-fv1-principal-1024"
+      ],
+      "solvers": [
+        "jacobi",
+        "cg",
+        "cholesky"
+      ],
+      "backends": [
+        {
+          "name": "cuda",
+          "threads": [
+            1
+          ],
+          "threads_per_block": [
+            128
+          ]
+        }
+      ],
+      "block_sizes": [
+        64
+      ]
+    }
+  ]
+}

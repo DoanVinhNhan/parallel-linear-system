@@ -258,7 +258,20 @@ Nhật ký ghi nhận các lượt trao đổi về chọn đề tài và lập 
 - **Phần đã sử dụng** — `CMakeLists.txt`, `CMakePresets.json`, giao diện trong `include/pls/`, mã CUDA trong `src/*/cuda/` và `src/common/backends/cuda/`, CLI, runner, test CUDA, script sanitizer, cấu hình trong `configs/`, metadata build, `human-doc/ke-hoach-gpu-lightning-l4.md` và bốn tài liệu `human-doc/cuda-*.md`.
 - **Chỉnh sửa của nhóm** — Người dùng chọn một L4 thay vì nhiều GPU, yêu cầu hoàn tất build khi GPU còn tắt để tiết kiệm credit, yêu cầu tối ưu mã trước khi chạy và yêu cầu tài liệu tách riêng từng thuật toán. Runtime GPU, sanitizer và kết luận hiệu năng phải chờ phiên L4 thực tế.
 - **Kiểm chứng** — Trên Lightning CPU Studio miễn phí, CUDA Toolkit 12.0.140 với GCC 12 đã build thành công toàn bộ graph 40 target cho cả Debug và Release. Sau commit `94f07d6`, clone sạch trên một L4 đạt 3/3 CTest ở cả Debug và Release. Compute Sanitizer 2025.3.1.0 báo 0 lỗi ở `memcheck`, `initcheck`, `synccheck` và 0 hazard ở `racecheck`. Validation đạt 3/3 lượt đo; tuning đạt 120/120 lượt đo và khóa 128 thread/block cho ba bộ giải, block 32 cho Cholesky. Sau commit `78f31b8`, chiến dịch chính ở worktree sạch đạt 27/27 warm-up và 135/135 lượt đo, có 162 `run_id` duy nhất. Phần dư tương đối lớn nhất khoảng `9,243e-11`, sai số nghiệm tương đối lớn nhất khoảng `1,747e-10`; SHA-256 của `raw.jsonl` là `500cdd6f4888cd70b809fa94da9b460745a881057b81fc57121cbb79f541def0`. L4 được dừng sau khi tải đủ 331 tệp kết quả. Local chỉ kiểm tra tĩnh, tổng hợp bản ghi và tạo biểu đồ; không chạy thuật toán.
-- **Commit/issue liên quan** — `94f07d6` (optimize CUDA backends); `78f31b8` (lock CUDA benchmark); lastest commit - finalize CUDA benchmark
+- **Commit/issue liên quan** — `94f07d6` (optimize CUDA backends); `78f31b8` (lock CUDA benchmark); `1dde872` (finalize CUDA benchmark)
+
+## 20. Chuẩn bị chiến dịch một A100 trên Lightning AI
+
+- **Thời gian** — 19/12/2026.
+- **Người sử dụng** — Đoàn Vĩnh Nhân.
+- **Công cụ/mô hình** — Codex.
+- **Mục đích** — Chuẩn bị toàn bộ preset, cấu hình, metadata và runbook cho một NVIDIA A100 trước khi chuyển Studio sang GPU, để không tiêu credit cho công việc thiết kế hoặc sửa cấu hình.
+- **Prompt chính hoặc bản tóm tắt** — Người dùng có 24,37 credit và chuẩn bị bật một A100 80 GB giá quan sát 2,71 credit/giờ. Cần đưa repo về trạng thái có thể build `sm_80`, preflight, validation, tuning và chạy benchmark chính ngay; giữ kết quả L4 để so sánh và không mở rộng sang multi-GPU.
+- **Kết quả** — Thêm preset `cuda-a100-debug`/`cuda-a100-release` với thư mục build riêng; tổng quát hóa script capture GPU nhưng giữ mặc định L4 để tương thích; thêm ba chiến dịch A100 gồm 3 cấu hình validation, 40 cấu hình tuning và 27 cấu hình main; thêm metadata kế hoạch, ngân sách, điều kiện dừng và runbook A100. Chiến dịch main giữ launch parameter L4 làm đối chứng phần cứng; kết quả tuning A100 tốt hơn phải dùng campaign riêng.
+- **Phần đã sử dụng** — `CMakePresets.json`, `benchmarks/runner/capture_gpu_environment.py`, `tests/benchmark_runner_test.py`, ba tệp `configs/benchmark/gpu-lightning-a100-*.json`, `configs/environments/lightning-a100.json`, README và `human-doc/ke-hoach-gpu-lightning-a100.md`.
+- **Chỉnh sửa của nhóm** — Người dùng chọn thử một A100 sau chiến dịch L4 và yêu cầu chuẩn bị sẵn trước khi bật để tiết kiệm credit. Số dư và giá chỉ được ghi là quan sát của người dùng, phải xác nhận lại khi preflight.
+- **Kiểm chứng** — Local chỉ kiểm tra tĩnh: JSON hợp lệ, CMake liệt kê đủ configure/build/test preset A100, script Python compile được, `git diff --check` đạt và test runner đạt. Ba cấu hình mở đúng 3/40/27 case. Studio được quan sát đang chạy máy CPU; build compile-only `sm_80` sẽ thực hiện sau khi commit này có trên remote, chưa được ghi là đã đạt trong mục này.
+- **Commit/issue liên quan** — lastest commit - prepare A100 benchmark
 
 
 

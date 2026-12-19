@@ -51,7 +51,7 @@ def main() -> int:
 
     from aggregate import aggregate_campaign
     from capture_environment import git_source_status
-    from run import expand_cases, run_one, validate_campaign_config
+    from run import expand_cases, read_json, run_one, validate_campaign_config
 
     config = {
         "solver_defaults": {"cg": {"check_every": 1}},
@@ -104,6 +104,21 @@ def main() -> int:
         raise AssertionError(
             "CUDA expansion should preserve every threads-per-block choice"
         )
+
+    a100_campaigns = {
+        "gpu-lightning-a100-validation.json": 3,
+        "gpu-lightning-a100-tuning.json": 40,
+        "gpu-lightning-a100-main.json": 27,
+    }
+    for filename, expected_cases in a100_campaigns.items():
+        campaign = read_json(repo_root / "configs" / "benchmark" / filename)
+        validate_campaign_config(campaign)
+        actual_cases = expand_cases(campaign)
+        if len(actual_cases) != expected_cases:
+            raise AssertionError(
+                f"{filename} should expand to {expected_cases} cases, "
+                f"got {len(actual_cases)}"
+            )
 
     with tempfile.TemporaryDirectory(prefix="pls-runner-test-") as temporary:
         campaign_dir = Path(temporary)

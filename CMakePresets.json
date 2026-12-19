@@ -102,6 +102,34 @@
         "PLS_ENABLE_SANITIZERS": "OFF",
         "BUILD_TESTING": "ON"
       }
+    },
+    {
+      "name": "cuda-a100-debug",
+      "displayName": "CUDA Debug for NVIDIA A100",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/cuda-a100-debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_CUDA_ARCHITECTURES": "80",
+        "PLS_ENABLE_OPENMP": "ON",
+        "PLS_ENABLE_CUDA": "ON",
+        "PLS_ENABLE_SANITIZERS": "OFF",
+        "BUILD_TESTING": "ON"
+      }
+    },
+    {
+      "name": "cuda-a100-release",
+      "displayName": "CUDA Release for NVIDIA A100",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/cuda-a100-release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_CUDA_ARCHITECTURES": "80",
+        "PLS_ENABLE_OPENMP": "ON",
+        "PLS_ENABLE_CUDA": "ON",
+        "PLS_ENABLE_SANITIZERS": "OFF",
+        "BUILD_TESTING": "ON"
+      }
     }
   ],
   "buildPresets": [
@@ -136,6 +164,14 @@
     {
       "name": "cuda-release",
       "configurePreset": "cuda-release"
+    },
+    {
+      "name": "cuda-a100-debug",
+      "configurePreset": "cuda-a100-debug"
+    },
+    {
+      "name": "cuda-a100-release",
+      "configurePreset": "cuda-a100-release"
     }
   ],
   "testPresets": [
@@ -191,6 +227,20 @@
     {
       "name": "cuda-release",
       "configurePreset": "cuda-release",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "cuda-a100-debug",
+      "configurePreset": "cuda-a100-debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "cuda-a100-release",
+      "configurePreset": "cuda-a100-release",
       "output": {
         "outputOnFailure": true
       }

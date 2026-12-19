@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "campaign_id": "gpu-lightning-a100-main-v1",
+  "provider": "lightning-a100",
+  "environment_id": "lightning-a100-80gb",
+  "result_class": "verified",
+  "require_clean_worktree": true,
+  "required_commit": null,
+  "planning_note": "Controlled L4-to-A100 comparison: CUDA launch parameters match the verified L4 campaign. Run only after A100 validation and tuning; record any A100-specific winner separately rather than overwriting this baseline.",
+  "warmups": 1,
+  "repetitions": 5,
+  "dataset_manifest": "data/manifests/benchmark-suites-v1.json",
+  "binaries": {
+    "sequential": "build/cuda-a100-release/apps/pls_solve",
+    "openmp": "build/cuda-a100-release/apps/pls_solve",
+    "cuda": "build/cuda-a100-release/apps/pls_solve"
+  },
+  "build_presets": [
+    "cuda-a100-release"
+  ],
+  "solver_defaults": {
+    "jacobi": {
+      "relative_tolerance": 1e-10,
+      "max_iterations": 10000,
+      "check_every": 10
+    },
+    "cg": {
+      "relative_tolerance": 1e-10,
+      "max_iterations": 10000,
+      "check_every": 1
+    },
+    "cholesky": {
+      "relative_tolerance": 1e-10,
+      "max_iterations": 1,
+      "check_every": 1
+    }
+  },
+  "experiments": [
+    {
+      "dataset_ids": [
+        "ss-norris-fv1-principal-1024",
+        "ss-norris-fv1-principal-4096",
+        "ss-norris-fv1-original"
+      ],
+      "solvers": [
+        "jacobi",
+        "cg"
+      ],
+      "backends": [
+        {
+          "name": "sequential",
+          "threads": [
+            1
+          ]
+        },
+        {
+          "name": "openmp",
+          "threads": [
+            12
+          ]
+        },
+        {
+          "name": "cuda",
+          "threads": [
+            1
+          ],
+          "threads_per_block": [
+            128
+          ]
+        }
+      ],
+      "block_sizes": [
+        64
+      ]
+    },
+    {
+      "dataset_ids": [
+        "ss-norris-fv1-principal-1024",
+        "ss-norris-fv1-principal-4096",
+        "ss-norris-fv1-original"
+      ],
+      "solvers": [
+        "cholesky"
+      ],
+      "backends": [
+        {
+          "name": "sequential",
+          "threads": [
+            1
+          ]
+        },
+        {
+          "name": "openmp",
+          "threads": [
+            12
+          ]
+        },
+        {
+          "name": "cuda",
+          "threads": [
+            1
+          ],
+          "threads_per_block": [
+            128
+          ]
+        }
+      ],
+      "block_sizes": [
+        32
+      ]
+    }
+  ]
+}

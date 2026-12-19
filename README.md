@@ -124,6 +124,28 @@ python3 benchmarks/runner/run.py \
 vào chiến dịch cùng từng lượt chạy. Cấu hình đã khóa 128 thread/block cho ba
 bộ giải, block 32 cho Cholesky và 8 luồng OpenMP trên CPU của Studio L4.
 
+## Chuẩn bị benchmark A100 trên Lightning AI
+
+Một chiến dịch một A100 80 GB được tách khỏi L4 bằng preset, thư mục build,
+environment ID và campaign ID riêng. Runbook, ngân sách, cổng kích hoạt và quy
+tắc so sánh L4–A100 nằm tại
+[`human-doc/ke-hoach-gpu-lightning-a100.md`](human-doc/ke-hoach-gpu-lightning-a100.md).
+
+Build compile-only cho compute capability 8.0:
+
+```bash
+cmake --preset cuda-a100-debug
+cmake --build --preset cuda-a100-debug
+cmake --preset cuda-a100-release
+cmake --build --preset cuda-a100-release
+```
+
+Sau khi A100 qua preflight, lần lượt dùng ba cấu hình
+`gpu-lightning-a100-validation.json`, `gpu-lightning-a100-tuning.json` và
+`gpu-lightning-a100-main.json`. Chiến dịch chính giữ tham số launch của L4 để
+so sánh phần cứng có kiểm soát; cấu hình tuning tốt hơn, nếu có, phải nằm trong
+chiến dịch A100 tối ưu riêng.
+
 ## Thiết kế và tối ưu OpenMP
 
 Quá trình từ bản OpenMP ban đầu đến cấu trúc hiện tại, điều kiện song song

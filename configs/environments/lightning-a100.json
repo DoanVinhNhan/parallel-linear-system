@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "status": "preparing_cpu_build",
+  "evidence_level": "user_observation_and_planned_verification",
+  "planned_at": "2026-12-19",
+  "provider": "lightning-ai",
+  "platform": "Studio",
+  "machine": {
+    "gpu_count": 1,
+    "gpu_model": "NVIDIA A100 80 GB",
+    "expected_vram_gib": 80,
+    "expected_compute_capability": "8.0",
+    "cmake_cuda_architectures": 80,
+    "expected_logical_cpus": 12,
+    "measured": false,
+    "measured_environment": null
+  },
+  "billing": {
+    "available_credits_at_planning": 24.37,
+    "listed_credits_per_hour": 2.71,
+    "theoretical_max_hours": 8.99,
+    "reserved_credits": 5.0,
+    "working_budget_credits": 19.37,
+    "working_budget_hours": 7.15,
+    "hard_stop_balance_credits": 5.0,
+    "verify_before_start": true
+  },
+  "scope": {
+    "single_gpu": true,
+    "multi_gpu": false,
+    "mpi": false,
+    "dtype": "float64",
+    "cuda_fast_math": false,
+    "dataset_sizes": [
+      1024,
+      4096,
+      9604
+    ],
+    "main_measurement_repetitions": 5,
+    "main_warmups": 1,
+    "comparison_target": "verified Lightning L4 campaign at commit 78f31b8"
+  },
+  "activation_gate": {
+    "ready": false,
+    "scope": "A100 metadata, runtime validation, sanitizer, tuning, controlled comparison, and verified main benchmark",
+    "build_ready": false,
+    "compile_validation": "pending compile-only Debug and Release build for sm_80 on Lightning CPU Studio",
+    "blockers": [
+      "compile-only sm_80 build has not yet been recorded"
+    ],
+    "plan": "human-doc/ke-hoach-gpu-lightning-a100.md"
+  },
+  "controlled_configuration": {
+    "reason": "match the verified L4 launch parameters for a direct hardware comparison",
+    "expected_openmp_threads": 12,
+    "jacobi_threads_per_block": 128,
+    "cg_threads_per_block": 128,
+    "cholesky_threads_per_block": 128,
+    "cholesky_block_size": 32
+  },
+  "a100_tuning_policy": {
+    "selection_rule": "lowest median solve_ms at n=4096, checked at n=1024",
+    "do_not_overwrite_controlled_campaign": true,
+    "create_separate_optimized_campaign_if_materially_faster": true,
+    "material_improvement_threshold_percent": 3.0
+  },
+  "metadata_after_activation": {
+    "target_path_pattern": "benchmarks/environments/lightning-a100-<YYYYMMDD>.json",
+    "capture_script": "benchmarks/runner/capture_gpu_environment.py",
+    "required_evidence": [
+      "exact A100 model, VRAM, form factor if reported, and MIG state",
+      "nvidia-smi GPU query and compute capability",
+      "CUDA driver and runtime versions",
+      "nvcc and Compute Sanitizer versions",
+      "CPU, RAM, operating system, CMake, Ninja, and C++ compiler",
+      "Git commit and clean worktree state",
+      "credit balance and listed hourly rate at start"
+    ]
+  },
+  "sources": [
+    "user-observed Lightning AI machine selector on 2026-12-19",
+    "https://www.nvidia.com/en-us/data-center/a100/",
+    "https://developer.nvidia.com/cuda-gpus"
+  ]
+}
