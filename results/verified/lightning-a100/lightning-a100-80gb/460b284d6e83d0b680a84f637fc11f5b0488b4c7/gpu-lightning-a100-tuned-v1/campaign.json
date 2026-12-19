@@ -1,0 +1,149 @@
+{
+  "campaign_id": "gpu-lightning-a100-tuned-v1",
+  "cases": [
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "cuda",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "e3f48168207dbef7",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 1,
+      "threads_per_block": 128
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "cuda",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "fef53a7149c6d655",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 1,
+      "threads_per_block": 128
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "cuda",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "edfd5b827b279798",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 1,
+      "threads_per_block": 128
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "cuda",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "74c885f1edd38843",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 1,
+      "threads_per_block": 512
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "cuda",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "2c70a3014c1effb5",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 1,
+      "threads_per_block": 512
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "cuda",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "6debdabc61176a60",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 1,
+      "threads_per_block": 512
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "cuda",
+      "block_size": 16,
+      "check_every": 1,
+      "config_id": "4f8f732d436d01b6",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 1,
+      "threads_per_block": 256
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "cuda",
+      "block_size": 16,
+      "check_every": 1,
+      "config_id": "ab51fe555ecc8e95",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 1,
+      "threads_per_block": 256
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "cuda",
+      "block_size": 16,
+      "check_every": 1,
+      "config_id": "3929a199104b9756",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 1,
+      "threads_per_block": 256
+    }
+  ],
+  "config_path": "/tmp/gpu-lightning-a100-tuned.json",
+  "config_sha256": "f40609356819d5ff1802fcb9ca8b5ea554375f2412a71fbf9fcfbb82d07d4b57",
+  "created_at_utc": "2026-12-19T12:00:05Z",
+  "repetitions": 5,
+  "result_class": "verified",
+  "schema_version": 1,
+  "source_commit": "460b284d6e83d0b680a84f637fc11f5b0488b4c7",
+  "source_dirty": false,
+  "warmups": 1
+}

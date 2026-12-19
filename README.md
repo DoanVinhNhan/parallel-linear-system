@@ -124,9 +124,9 @@ python3 benchmarks/runner/run.py \
 vào chiến dịch cùng từng lượt chạy. Cấu hình đã khóa 128 thread/block cho ba
 bộ giải, block 32 cho Cholesky và 8 luồng OpenMP trên CPU của Studio L4.
 
-## Chuẩn bị benchmark A100 trên Lightning AI
+## Benchmark A100 trên Lightning AI
 
-Một chiến dịch một A100 80 GB được tách khỏi L4 bằng preset, thư mục build,
+Chiến dịch một A100-SXM4 80 GB được tách khỏi L4 bằng preset, thư mục build,
 environment ID và campaign ID riêng. Runbook, ngân sách, cổng kích hoạt và quy
 tắc so sánh L4–A100 nằm tại
 [`human-doc/ke-hoach-gpu-lightning-a100.md`](human-doc/ke-hoach-gpu-lightning-a100.md).
@@ -140,18 +140,15 @@ cmake --preset cuda-a100-release
 cmake --build --preset cuda-a100-release
 ```
 
-Sau khi A100 qua preflight, lần lượt dùng ba cấu hình
-`gpu-lightning-a100-validation.json`, `gpu-lightning-a100-tuning.json` và
-`gpu-lightning-a100-main.json`. Chiến dịch chính giữ tham số launch của L4 để
-so sánh phần cứng có kiểm soát; cấu hình tuning tốt hơn, nếu có, phải nằm trong
-chiến dịch A100 tối ưu riêng.
+Trên A100, hai preset được build lại native bằng CUDA 13.0.88 cho `sm_80`.
+Debug/Release đều đạt 3/3 CTest; bốn Compute Sanitizer đạt; validation và tuning
+đạt 3/3 cùng 120/120 lượt đo. Chiến dịch đối chứng đạt 135/135 lượt, chiến dịch
+tuned riêng đạt 45/45 lượt và Studio đã được dừng sau khi đồng bộ kết quả.
 
-Hai preset A100 đã build đủ 40/40 target trên Lightning CPU Studio bằng
-`nvcc 12.0.140`; fatbin Release chứa `sm_80`, các test không cần GPU đạt 2/2 và
-ba ma trận đã có trong cache persistent. Bằng chứng nằm tại
-[`benchmarks/environments/lightning-cpu-a100-build-20261219.json`](benchmarks/environments/lightning-cpu-a100-build-20261219.json).
-CTest CUDA, Compute Sanitizer và validation chỉ được chạy sau khi A100 thật qua
-preflight.
+Metadata đo trực tiếp nằm tại
+[`benchmarks/environments/lightning-a100-20261219.json`](benchmarks/environments/lightning-a100-20261219.json).
+Bảng thời gian, speedup, efficiency, kết quả tuning và so sánh L4–A100 nằm tại
+[`human-doc/a100_benchmark.md`](human-doc/a100_benchmark.md).
 
 ## Thiết kế và tối ưu OpenMP
 

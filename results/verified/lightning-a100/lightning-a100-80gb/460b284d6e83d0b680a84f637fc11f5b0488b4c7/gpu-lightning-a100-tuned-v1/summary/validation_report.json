@@ -1,0 +1,13 @@
+{
+  "configs_with_valid_measurements": 9,
+  "measurement_records": 45,
+  "passed_measurements": 45,
+  "runner_status_counts": {
+    "passed": 45
+  },
+  "schema_version": 1,
+  "speedup_rows": 0,
+  "summary_rows": 9,
+  "total_records": 54,
+  "warmup_records": 9
+}

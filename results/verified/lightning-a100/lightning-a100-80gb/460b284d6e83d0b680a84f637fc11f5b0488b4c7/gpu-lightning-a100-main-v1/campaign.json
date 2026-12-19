@@ -1,0 +1,401 @@
+{
+  "campaign_id": "gpu-lightning-a100-main-v1",
+  "cases": [
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "sequential",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "78199ff2523b5f8d",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "5a4282d5c8aef8fa",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 12
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "cuda",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "e3f48168207dbef7",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 1,
+      "threads_per_block": 128
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "sequential",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "d2e67aa97dddea82",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "757c7f215c13933d",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 12
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "cuda",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "abb6169794aa61ad",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 1,
+      "threads_per_block": 128
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "sequential",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "8c4301c5c3080d28",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "cb475b18a0fbc7c6",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 12
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "cuda",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "fef53a7149c6d655",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 1,
+      "threads_per_block": 128
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "sequential",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "9ed4a1ef9d12a521",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "dded34df768b2eba",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 12
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "cuda",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "cc8ae001c7560545",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 1,
+      "threads_per_block": 128
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "sequential",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "467953902c3c55c5",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "d663d3d84df60cbc",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 12
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "cuda",
+      "block_size": 64,
+      "check_every": 10,
+      "config_id": "edfd5b827b279798",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "jacobi",
+      "threads": 1,
+      "threads_per_block": 128
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "sequential",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "2240f6abe7d6b701",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "6fdbc3f7adea4480",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 12
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "cuda",
+      "block_size": 64,
+      "check_every": 1,
+      "config_id": "989b354fa6f206eb",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 10000,
+      "relative_tolerance": 1e-10,
+      "solver": "cg",
+      "threads": 1,
+      "threads_per_block": 128
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "sequential",
+      "block_size": 32,
+      "check_every": 1,
+      "config_id": "342737bae5d19cda",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 32,
+      "check_every": 1,
+      "config_id": "526b891e88d95dae",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 12
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "cuda",
+      "block_size": 32,
+      "check_every": 1,
+      "config_id": "da12a71db780a552",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 1,
+      "threads_per_block": 128
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "sequential",
+      "block_size": 32,
+      "check_every": 1,
+      "config_id": "eb2ef25009575ece",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 32,
+      "check_every": 1,
+      "config_id": "8e622fc7e6b86ab1",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 12
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "cuda",
+      "block_size": 32,
+      "check_every": 1,
+      "config_id": "0385bdd78d87bef5",
+      "dataset_id": "ss-norris-fv1-principal-4096",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 1,
+      "threads_per_block": 128
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "sequential",
+      "block_size": 32,
+      "check_every": 1,
+      "config_id": "b2924473e36af3e4",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 32,
+      "check_every": 1,
+      "config_id": "1002e6580dafe2e8",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 12
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "cuda",
+      "block_size": 32,
+      "check_every": 1,
+      "config_id": "aabbf718466ef97c",
+      "dataset_id": "ss-norris-fv1-original",
+      "max_iterations": 1,
+      "relative_tolerance": 1e-10,
+      "solver": "cholesky",
+      "threads": 1,
+      "threads_per_block": 128
+    }
+  ],
+  "config_path": "/teamspace/studios/this_studio/parallel-linear-system-a100-3c78934/configs/benchmark/gpu-lightning-a100-main.json",
+  "config_sha256": "1ff35420839754aeac3841ae8f8390b8309ed8dd9726d340cfec87671c820985",
+  "created_at_utc": "2026-12-19T11:32:47Z",
+  "repetitions": 5,
+  "result_class": "verified",
+  "schema_version": 1,
+  "source_commit": "460b284d6e83d0b680a84f637fc11f5b0488b4c7",
+  "source_dirty": false,
+  "warmups": 1
+}

@@ -206,3 +206,18 @@ Dừng A100 và giữ bằng chứng hiện có khi xảy ra một trong các tr
   sát nếu có đủ số dư đầu/cuối;
 - cập nhật README, nhật ký AI và báo cáo GPU;
 - commit và push trước khi kết thúc công việc.
+
+## 12. Kết quả thực hiện
+
+Phiên A100 ngày 19/12/2026 đã hoàn tất. Preflight đo đúng một
+NVIDIA A100-SXM4 80 GB, compute capability 8.0 và 12 CPU logic. Binary được
+reconfigure sạch và build native bằng CUDA 13.0.88; Debug/Release đạt 3/3
+CTest, bốn Compute Sanitizer đạt, validation đạt 3/3 và tuning đạt 120/120 lượt
+đo.
+
+Chiến dịch đối chứng `gpu-lightning-a100-main-v1` đạt 135/135 lượt đo trên 27
+cấu hình. Chiến dịch riêng `gpu-lightning-a100-tuned-v1` đạt 45/45 lượt trên 9
+cấu hình. Toàn bộ kết quả verified đã được đồng bộ và Studio được xác nhận
+`Stopped`. Kết quả, giới hạn và so sánh L4–A100 nằm trong
+[`a100_benchmark.md`](a100_benchmark.md); metadata đo trực tiếp nằm tại
+`benchmarks/environments/lightning-a100-20261219.json`.

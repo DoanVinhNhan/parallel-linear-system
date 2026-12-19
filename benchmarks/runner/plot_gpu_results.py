@@ -98,8 +98,21 @@ def plot_speedup(
 
 
 def plot_openmp_efficiency(
-    rows: dict[tuple[str, str, str], dict[str, str]], output: Path
+    rows: dict[tuple[str, str, str], dict[str, str]],
+    output: Path,
+    openmp_threads: int,
+    platform_label: str,
 ) -> None:
+    reported_threads = {
+        int(rows[(dataset, solver, "openmp")]["threads"])
+        for solver, _ in SOLVERS
+        for dataset, _ in DATASETS
+    }
+    if reported_threads != {openmp_threads}:
+        raise ValueError(
+            f"expected OpenMP rows with {openmp_threads} threads, "
+            f"found {sorted(reported_threads)}"
+        )
     figure, axis = plt.subplots(figsize=(7.5, 4.5))
     x = np.arange(len(DATASETS))
     for solver, solver_label in SOLVERS:
@@ -120,11 +133,13 @@ def plot_openmp_efficiency(
             )
     axis.set_xticks(x, [label for _, label in DATASETS])
     axis.set_xlabel("Kích thước n")
-    axis.set_ylabel("Efficiency OpenMP = speedup solve / 8")
+    axis.set_ylabel(f"Efficiency OpenMP = speedup solve / {openmp_threads}")
     axis.set_ylim(0, 1.0)
     axis.grid(alpha=0.25)
     axis.legend()
-    axis.set_title("Hiệu suất sử dụng 8 luồng OpenMP trên Studio L4")
+    axis.set_title(
+        f"Hiệu suất sử dụng {openmp_threads} luồng OpenMP trên {platform_label}"
+    )
     figure.tight_layout()
     save_svg(figure, output)
     plt.close(figure)
@@ -134,6 +149,9 @@ def parse_arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
     parser.add_argument("speedup_csv", type=Path)
     parser.add_argument("output_dir", type=Path)
+    parser.add_argument("--platform-label", default="Lightning AI L4")
+    parser.add_argument("--openmp-threads", type=int, default=8)
+    parser.add_argument("--file-prefix", default="gpu")
     return parser.parse_args()
 
 
@@ -144,16 +162,21 @@ def main() -> int:
     plot_speedup(
         rows,
         "solve_speedup",
-        "Speedup phần giải trên Lightning AI L4",
-        arguments.output_dir / "gpu-solve-speedup.svg",
+        f"Speedup phần giải trên {arguments.platform_label}",
+        arguments.output_dir / f"{arguments.file_prefix}-solve-speedup.svg",
     )
     plot_speedup(
         rows,
         "total_speedup",
-        "Speedup end-to-end trên Lightning AI L4",
-        arguments.output_dir / "gpu-total-speedup.svg",
+        f"Speedup end-to-end trên {arguments.platform_label}",
+        arguments.output_dir / f"{arguments.file_prefix}-total-speedup.svg",
     )
-    plot_openmp_efficiency(rows, arguments.output_dir / "gpu-openmp-efficiency.svg")
+    plot_openmp_efficiency(
+        rows,
+        arguments.output_dir / f"{arguments.file_prefix}-openmp-efficiency.svg",
+        arguments.openmp_threads,
+        arguments.platform_label,
+    )
     return 0
 
 

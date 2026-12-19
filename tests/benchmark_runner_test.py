@@ -109,6 +109,7 @@ def main() -> int:
         "gpu-lightning-a100-validation.json": 3,
         "gpu-lightning-a100-tuning.json": 40,
         "gpu-lightning-a100-main.json": 27,
+        "gpu-lightning-a100-tuned.json": 9,
     }
     for filename, expected_cases in a100_campaigns.items():
         campaign = read_json(repo_root / "configs" / "benchmark" / filename)

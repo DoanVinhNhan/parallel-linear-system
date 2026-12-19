@@ -1,5 +1,8 @@
 # Kết quả benchmark GPU trên Lightning AI L4
 
+Kết quả cùng giao thức trên một A100-SXM4 80 GB và so sánh L4–A100 được trình
+bày riêng trong [`a100_benchmark.md`](a100_benchmark.md).
+
 ## 1. Phạm vi và môi trường
 
 Chiến dịch `gpu-lightning-l4-main-v1` so sánh ba backend tuần tự, OpenMP và

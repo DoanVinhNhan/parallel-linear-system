@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "status": "ready_for_activation",
-  "evidence_level": "compile_measured_and_runtime_planned",
+  "status": "benchmark_completed",
+  "evidence_level": "runtime_measured",
   "planned_at": "2026-12-19",
   "provider": "lightning-ai",
   "platform": "Studio",
@@ -12,8 +12,8 @@
     "expected_compute_capability": "8.0",
     "cmake_cuda_architectures": 80,
     "expected_logical_cpus": 12,
-    "measured": false,
-    "measured_environment": null
+    "measured": true,
+    "measured_environment": "benchmarks/environments/lightning-a100-20261219.json"
   },
   "billing": {
     "available_credits_at_planning": 24.37,
@@ -49,6 +49,18 @@
     "data_cache_ready": true,
     "blockers": [],
     "plan": "human-doc/ke-hoach-gpu-lightning-a100.md"
+  },
+  "execution": {
+    "source_commit": "460b284d6e83d0b680a84f637fc11f5b0488b4c7",
+    "debug_ctest": "3/3 passed",
+    "release_ctest": "3/3 passed",
+    "compute_sanitizer": "memcheck, racecheck, initcheck and synccheck passed",
+    "validation": "3/3 measurements passed",
+    "tuning": "120/120 measurements passed",
+    "main_campaign": "135/135 measurements passed",
+    "tuned_campaign": "45/45 measurements passed",
+    "studio_stopped_after_sync": true,
+    "report": "human-doc/a100_benchmark.md"
   },
   "controlled_configuration": {
     "reason": "match the verified L4 launch parameters for a direct hardware comparison",

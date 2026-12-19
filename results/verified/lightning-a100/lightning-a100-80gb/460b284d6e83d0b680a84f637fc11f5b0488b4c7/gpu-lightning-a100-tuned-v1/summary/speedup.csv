@@ -1,0 +1,1 @@
+dataset_id,solver,backend,threads,threads_per_block,block_size,valid_runs,sequential_solve_ms_median,parallel_solve_ms_median,solve_speedup,sequential_total_ms_median,parallel_total_ms_median,total_speedup
