@@ -2,9 +2,11 @@
 
 #ifdef PLS_HAS_MPI
 
+#include <array>
 #include <cmath>
 #include <optional>
 #include <string>
+#include <utility>
 
 #include "pls/common/mpi_support.hpp"
 
@@ -13,26 +15,24 @@
 namespace pls::cg {
 namespace {
 
-void allgather_vector(const Vector& local, Vector& global,
-                      const mpi_support::Partition& partition,
-                      const MPI_Comm communicator,
-                      double* const communication_seconds) {
-  const int process_rank = mpi_support::rank(communicator);
+void allgather_local_segment(Vector& global,
+                             const mpi_support::Partition& partition,
+                             const MPI_Comm communicator,
+                             double* const communication_seconds) {
   const double start = MPI_Wtime();
   mpi_support::check(
-      MPI_Allgatherv(local.data(),
-                     partition.counts[static_cast<std::size_t>(process_rank)],
-                     MPI_DOUBLE, global.data(), partition.counts.data(),
+      MPI_Allgatherv(MPI_IN_PLACE, 0, MPI_DOUBLE, global.data(),
+                     partition.counts.data(),
                      partition.displacements.data(), MPI_DOUBLE, communicator),
       "MPI_Allgatherv(CG vector)");
   *communication_seconds += MPI_Wtime() - start;
 }
 
 void gather_solution(const Vector& local, Vector& root_solution,
-                     const mpi_support::Partition& partition, const int root,
+                     const mpi_support::Partition& partition,
+                     const int process_rank, const int root,
                      const MPI_Comm communicator,
                      double* const communication_seconds) {
-  const int process_rank = mpi_support::rank(communicator);
   if (process_rank == root) {
     root_solution.resize(partition.global_size);
   }
@@ -66,8 +66,8 @@ void finish_timing(SolveResult& result, const double start,
 }
 
 void attach_root_residual(SolveResult& result, const LinearProblem& problem,
-                          const int root, const MPI_Comm communicator) {
-  if (mpi_support::rank(communicator) == root) {
+                          const int process_rank, const int root) {
+  if (process_rank == root) {
     detail::attach_true_residual(result, problem);
   }
 }
@@ -129,7 +129,6 @@ SolveResult solve_mpi(const LinearProblem& problem, const SolveConfig& config,
 
   Vector local_x(partition.local_size);
   Vector residual(partition.local_size, 0.0);
-  Vector direction(partition.local_size, 0.0);
   Vector product(partition.local_size, 0.0);
   for (std::size_t local_row = 0; local_row < partition.local_size;
        ++local_row) {
@@ -140,29 +139,33 @@ SolveResult solve_mpi(const LinearProblem& problem, const SolveConfig& config,
     }
     local_x[local_row] = full_x[partition.local_begin + local_row];
     residual[local_row] = local_rhs[local_row] - matrix_product;
-    direction[local_row] = residual[local_row];
   }
 
-  double residual_squared = mpi_support::allreduce_sum(
-      local_dot(residual, residual), communicator, &communication_seconds);
-  const double rhs_squared = mpi_support::allreduce_sum(
-      local_dot(local_rhs, local_rhs), communicator, &communication_seconds);
+  const std::array<double, 2> initial_norms = mpi_support::allreduce_sum_pair(
+      {local_dot(residual, residual), local_dot(local_rhs, local_rhs)},
+      communicator, &communication_seconds);
+  double residual_squared = initial_norms[0];
+  const double rhs_squared = initial_norms[1];
   const double scale = rhs_squared == 0.0 ? 1.0 : std::sqrt(rhs_squared);
-  Vector full_direction(n, 0.0);
+  Vector full_direction = std::move(full_x);
+  for (std::size_t local_row = 0; local_row < partition.local_size;
+       ++local_row) {
+    full_direction[partition.local_begin + local_row] = residual[local_row];
+  }
 
   SolveResult result;
   if (std::sqrt(residual_squared) / scale <= config.relative_tolerance) {
     result.status = SolveStatus::success;
-    gather_solution(local_x, result.x, partition, root, communicator,
-                    &communication_seconds);
+    gather_solution(local_x, result.x, partition, process_rank, root,
+                    communicator, &communication_seconds);
     result.message =
         "initial guess satisfies the configured residual tolerance";
-    attach_root_residual(result, problem, root, communicator);
+    attach_root_residual(result, problem, process_rank, root);
     finish_timing(result, start, communication_seconds, communicator);
     return result;
   }
-  allgather_vector(direction, full_direction, partition, communicator,
-                   &communication_seconds);
+  allgather_local_segment(full_direction, partition, communicator,
+                          &communication_seconds);
 
   for (std::size_t iteration = 1; iteration <= config.max_iterations;
        ++iteration) {
@@ -176,46 +179,51 @@ SolveResult solve_mpi(const LinearProblem& problem, const SolveConfig& config,
       product[local_row] = value;
     }
 
+    double local_denominator = 0.0;
+    for (std::size_t index = 0; index < partition.local_size; ++index) {
+      local_denominator +=
+          full_direction[partition.local_begin + index] * product[index];
+    }
     const double denominator = mpi_support::allreduce_sum(
-        local_dot(direction, product), communicator, &communication_seconds);
+        local_denominator, communicator, &communication_seconds);
     if (!std::isfinite(denominator) || denominator <= 0.0) {
       result.status = std::isfinite(denominator) ? SolveStatus::not_spd
                                                  : SolveStatus::numerical_breakdown;
-      gather_solution(local_x, result.x, partition, root, communicator,
-                      &communication_seconds);
+      gather_solution(local_x, result.x, partition, process_rank, root,
+                      communicator, &communication_seconds);
       result.iterations = iteration - 1;
       result.message = std::isfinite(denominator)
                            ? "MPI CG encountered non-positive p^T A p"
                            : "MPI CG encountered non-finite p^T A p";
-      attach_root_residual(result, problem, root, communicator);
+      attach_root_residual(result, problem, process_rank, root);
       finish_timing(result, start, communication_seconds, communicator);
       return result;
     }
 
     const double alpha = residual_squared / denominator;
-    int local_finite = 1;
+    double local_invalid_count = 0.0;
     for (std::size_t index = 0; index < partition.local_size; ++index) {
-      local_x[index] += alpha * direction[index];
+      local_x[index] +=
+          alpha * full_direction[partition.local_begin + index];
       residual[index] -= alpha * product[index];
       if (!std::isfinite(local_x[index]) || !std::isfinite(residual[index])) {
-        local_finite = 0;
+        local_invalid_count = 1.0;
       }
     }
-    const double next_residual_squared = mpi_support::allreduce_sum(
-        local_dot(residual, residual), communicator, &communication_seconds);
-    local_finite = local_finite != 0 && std::isfinite(next_residual_squared)
-                       ? 1
-                       : 0;
-    const int all_finite = mpi_support::allreduce_min(
-        local_finite, communicator, &communication_seconds);
+    const std::array<double, 2> residual_state =
+        mpi_support::allreduce_sum_pair(
+            {local_dot(residual, residual), local_invalid_count}, communicator,
+            &communication_seconds);
+    const double next_residual_squared = residual_state[0];
     ++result.checks;
-    if (all_finite == 0) {
+    if (residual_state[1] != 0.0 ||
+        !std::isfinite(next_residual_squared)) {
       result.status = SolveStatus::numerical_breakdown;
-      gather_solution(local_x, result.x, partition, root, communicator,
-                      &communication_seconds);
+      gather_solution(local_x, result.x, partition, process_rank, root,
+                      communicator, &communication_seconds);
       result.iterations = iteration;
       result.message = "MPI CG residual became non-finite";
-      attach_root_residual(result, problem, root, communicator);
+      attach_root_residual(result, problem, process_rank, root);
       finish_timing(result, start, communication_seconds, communicator);
       return result;
     }
@@ -223,33 +231,36 @@ SolveResult solve_mpi(const LinearProblem& problem, const SolveConfig& config,
     if (std::sqrt(next_residual_squared) / scale <=
         config.relative_tolerance) {
       result.status = SolveStatus::success;
-      gather_solution(local_x, result.x, partition, root, communicator,
-                      &communication_seconds);
+      gather_solution(local_x, result.x, partition, process_rank, root,
+                      communicator, &communication_seconds);
       result.iterations = iteration;
       result.message =
           "MPI CG reached the configured recursive residual tolerance";
-      attach_root_residual(result, problem, root, communicator);
+      attach_root_residual(result, problem, process_rank, root);
       finish_timing(result, start, communication_seconds, communicator);
       return result;
     }
 
+    if (iteration == config.max_iterations) {
+      continue;
+    }
+
     const double beta = next_residual_squared / residual_squared;
     for (std::size_t index = 0; index < partition.local_size; ++index) {
-      direction[index] = residual[index] + beta * direction[index];
+      double& direction = full_direction[partition.local_begin + index];
+      direction = residual[index] + beta * direction;
     }
     residual_squared = next_residual_squared;
-    if (iteration != config.max_iterations) {
-      allgather_vector(direction, full_direction, partition, communicator,
-                       &communication_seconds);
-    }
+    allgather_local_segment(full_direction, partition, communicator,
+                            &communication_seconds);
   }
 
   result.status = SolveStatus::max_iterations;
-  gather_solution(local_x, result.x, partition, root, communicator,
-                  &communication_seconds);
+  gather_solution(local_x, result.x, partition, process_rank, root,
+                  communicator, &communication_seconds);
   result.iterations = config.max_iterations;
   result.message = "MPI CG reached the maximum iteration count";
-  attach_root_residual(result, problem, root, communicator);
+  attach_root_residual(result, problem, process_rank, root);
   finish_timing(result, start, communication_seconds, communicator);
   return result;
 }

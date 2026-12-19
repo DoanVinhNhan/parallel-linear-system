@@ -4,6 +4,7 @@
 
 #include <mpi.h>
 
+#include <array>
 #include <cstddef>
 #include <optional>
 #include <string>
@@ -41,10 +42,11 @@ void broadcast_vector(std::vector<double>& values, int root,
 
 [[nodiscard]] double allreduce_sum(double local_value, MPI_Comm communicator,
                                    double* communication_seconds = nullptr);
+[[nodiscard]] std::array<double, 2> allreduce_sum_pair(
+    const std::array<double, 2>& local_values, MPI_Comm communicator,
+    double* communication_seconds = nullptr);
 [[nodiscard]] double allreduce_max(double local_value, MPI_Comm communicator,
                                    double* communication_seconds = nullptr);
-[[nodiscard]] int allreduce_min(int local_value, MPI_Comm communicator,
-                                double* communication_seconds = nullptr);
 
 }  // namespace pls::mpi_support
 

@@ -38,14 +38,14 @@
       "select and start one CPU Studio",
       "capture exact physical cores, logical CPUs, NUMA layout and MPI version",
       "build cpu-mpi-debug and cpu-mpi-native-release",
-      "run CTest with 1, 2 and 4 ranks",
+      "run CTest with 1, 2, 4 and 8 ranks",
       "run the scratch validation campaign before choosing the main rank set"
     ]
   },
   "validation_environment": {
     "path": "benchmarks/environments/lightning-mpi-cpu-free-20261219.json",
     "machine": "free CPU Studio with 2 physical cores and 4 logical CPUs",
-    "scope": "compile, CTest at 1/2/4 ranks, and a 2-rank runner smoke; not scaling"
+    "scope": "compile, CTest at 1/2/4/8 ranks, and a 2-rank runner smoke; not scaling"
   },
   "notes": [
     "The selector values and prices were read from the user's Lightning AI screenshot; they are not runtime measurements.",

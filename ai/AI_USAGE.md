@@ -284,7 +284,20 @@ Nhật ký ghi nhận các lượt trao đổi về chọn đề tài và lập 
 - **Phần đã sử dụng** — Các giao diện và mã MPI trong `include/pls/`, `src/*/mpi/`, `src/common/backends/mpi/`; CMake/preset; CLI; test MPI; runner và test runner; `configs/benchmark/mpi-lightning-validation.json`; hai metadata Lightning MPI; README và bốn tài liệu `human-doc/mpi-*.md`.
 - **Chỉnh sửa của nhóm** — Người dùng mở MPI từ hướng mở rộng thành công việc hiện tại, nhưng chốt thứ tự MPI CPU trước và MPI + CUDA sau. Benchmark scaling chưa được phép suy ra từ Studio miễn phí 2 core; cấu hình máy 16/96 core và tập số rank chính vẫn chờ chọn sau validation.
 - **Kiểm chứng** — Local chỉ chạy `git diff --check`, JSON/Python syntax, danh sách CMake preset và test runner; không build hoặc chạy thuật toán. Trên Lightning CPU Studio miễn phí: GCC 13.3, Open MPI 4.1.6, máy 2 core/4 logical CPU; Debug và native Release đều build 30/30 target và đạt 5/5 CTest. Test MPI đạt 1, 2 và 4 rank; ca 4 rank dùng oversubscribe chỉ để kiểm tra đúng đắn. Smoke runner 2 rank trên dữ liệu chuẩn `n=1024` đạt 3/3 cho Jacobi, CG và Cholesky; phần dư tương đối lần lượt khoảng `2,322e-11`, `5,130e-11`, `5,953e-16`. Đây không phải benchmark scaling. Bản ghi nằm tại `benchmarks/environments/lightning-mpi-cpu-free-20261219.json`.
-- **Commit/issue liên quan** — lastest commit - implement MPI CPU backends
+- **Commit/issue liên quan** — `4647f10` (implement MPI CPU backends).
+
+## 22. Tối ưu các backend MPI CPU
+
+- **Thời gian** — 19/12/2026.
+- **Người sử dụng** — Đoàn Vĩnh Nhân.
+- **Công cụ/mô hình** — Codex.
+- **Mục đích** — Tối ưu mã MPI thuần CPU của tích vô hướng, Jacobi, CG và Blocked Cholesky; trình bày rõ điều kiện song song đúng, chi phí của bản đầu, tối ưu đã áp dụng, cấu trúc cuối và giới hạn còn lại trong một tài liệu riêng cho mỗi thuật toán.
+- **Prompt chính hoặc bản tóm tắt** — Rà soát mã MPI vừa dựng, giảm chuỗi phụ thuộc tính toán, buffer trung gian, cấp phát lặp, collective thừa và dữ liệu panel không còn được sử dụng. Không thay đổi thuật toán toán học hoặc trộn OpenMP/CUDA. Mở rộng kiểm thử cho nhánh dừng sớm, đạt giới hạn vòng lặp và rank không sở hữu hàng; chỉ ghi nhận hiệu năng khi có bản chạy thực tế.
+- **Kết quả** — Tích vô hướng dùng bốn biến tổng cục bộ độc lập. Jacobi ghi đoạn nghiệm trực tiếp vào buffer `Allgatherv`, bỏ reduction cờ hữu hạn, chỉ tính chuẩn vế phải một lần và dùng lại phần dư vòng cuối. CG dùng một buffer hướng tìm kiếm, ghép tại chỗ, gộp các đại lượng độc lập vào reduction hai phần tử và bỏ việc tạo hướng không còn sử dụng. Blocked Cholesky tái sử dụng buffer, chỉ ghép các hàng panel bên dưới khối đường chéo và bỏ collective của panel cuối. Test MPI mở rộng sang 8 rank và thêm các nhánh tối ưu. Viết lại bốn tài liệu `human-doc/mpi-*.md`, cập nhật README và metadata Lightning.
+- **Phần đã sử dụng** — Lớp hỗ trợ MPI trong `include/pls/common/mpi_support.hpp` và `src/common/backends/mpi/mpi_support.cpp`; bốn backend trong `src/*/mpi/`; `tests/mpi_algorithms_test.cpp`, `tests/CMakeLists.txt`; README; metadata môi trường và bốn tài liệu `human-doc/mpi-dot-product.md`, `mpi-jacobi.md`, `mpi-cg.md`, `mpi-cholesky.md`.
+- **Chỉnh sửa của nhóm** — Người dùng yêu cầu không chỉ tối ưu mã mà còn phải ghi cả các tối ưu đã có, giải thích song song MPI đúng, điểm chưa tối ưu, cách cải thiện và trạng thái tối ưu cuối cho từng thuật toán. MPI CPU vẫn là một backend riêng; MPI + CUDA và benchmark scaling trên máy nhiều core chưa thuộc lượt này.
+- **Kiểm chứng** — Local chỉ chạy `git diff --check`, kiểm tra cú pháp JSON/Python và rà soát tĩnh; không build hoặc chạy thuật toán. Trong thư mục tạm tách biệt trên Lightning AI, preset `cpu-mpi-debug` và `cpu-mpi-native-release` đều build đủ 30/30 target, không có cảnh báo compiler và đạt 6/6 CTest. MPI test đạt 1, 2, 4 và 8 rank; ca 8 rank với `n=7` kiểm tra rank rỗng và chỉ có giá trị đúng đắn. Smoke 2 rank trên dữ liệu chuẩn `n=1024` đạt 3/3, giữ nguyên 130 vòng Jacobi, 31 vòng CG và phần dư tương đối lần lượt khoảng `2,322e-11`, `5,130e-11`, `5,953e-16`. Thời gian smoke một lượt được lưu trong metadata nhưng không dùng làm bằng chứng speedup hay benchmark.
+- **Commit/issue liên quan** — lastest commit - optimize MPI CPU backends
 
 
 

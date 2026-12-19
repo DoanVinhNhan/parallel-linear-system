@@ -45,7 +45,8 @@ cmake --preset cpu-mpi-native-release
 cmake --build --preset cpu-mpi-native-release
 ```
 
-CTest chạy tích vô hướng và ba bộ giải bằng 1, 2 và 4 rank. CLI chỉ để rank 0
+CTest chạy tích vô hướng và ba bộ giải bằng 1, 2, 4 và 8 rank. Ca 8 rank dùng
+ma trận 7 hàng để kiểm tra cả rank nhận dải rỗng. CLI chỉ để rank 0
 đọc dữ liệu và in đúng một JSON; runner thêm tiền tố `mpiexec`, lưu số rank và
 thời gian giao tiếp. Cấu hình validation ban đầu:
 
@@ -54,7 +55,7 @@ python3 benchmarks/runner/run.py \
   configs/benchmark/mpi-lightning-validation.json
 ```
 
-Build Debug/native Release, CTest 1/2/4 rank và smoke 2 rank trên dữ liệu chuẩn
+Build Debug/native Release, CTest 1/2/4/8 rank và smoke 2 rank trên dữ liệu chuẩn
 đã đạt ở Lightning CPU Studio miễn phí. Máy này chỉ có 2 core vật lý, nên kết
 quả đó xác nhận tính đúng chứ chưa chứng minh scaling. Máy local không có MPI
 và không được dùng để chạy thuật toán. Thiết kế từng thuật toán được ghi tại:

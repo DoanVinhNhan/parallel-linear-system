@@ -18,6 +18,35 @@
 namespace pls::cholesky {
 namespace {
 
+int checked_mpi_product(const std::size_t left, const std::size_t right,
+                        const char* const label) {
+  if (right != 0 && left > static_cast<std::size_t>(INT_MAX) / right) {
+    throw std::overflow_error(std::string(label) + " exceeds MPI int range");
+  }
+  return static_cast<int>(left * right);
+}
+
+void trailing_panel_layout(const mpi_support::Partition& partition,
+                           const std::size_t panel_end,
+                           const std::size_t width,
+                           std::vector<int>& counts,
+                           std::vector<int>& displacements) {
+  for (std::size_t process = 0; process < partition.counts.size(); ++process) {
+    const std::size_t begin =
+        static_cast<std::size_t>(partition.displacements[process]);
+    const std::size_t end =
+        begin + static_cast<std::size_t>(partition.counts[process]);
+    const std::size_t trailing_begin = std::max(begin, panel_end);
+    const std::size_t trailing_rows =
+        end > trailing_begin ? end - trailing_begin : 0U;
+    counts[process] =
+        checked_mpi_product(trailing_rows, width, "trailing panel count");
+    displacements[process] =
+        checked_mpi_product(trailing_begin, width,
+                            "trailing panel displacement");
+  }
+}
+
 bool factor_diagonal_panel(Vector& diagonal, const std::size_t width) {
   for (std::size_t column = 0; column < width; ++column) {
     double update = 0.0;
@@ -97,20 +126,32 @@ SolveResult solve_mpi(const LinearProblem& problem, const SolveConfig& config,
   communication_seconds += MPI_Wtime() - communication_start;
 
   SolveResult result;
+  const std::size_t maximum_width = std::min(n, config.block_size);
+  Vector local_diagonal(maximum_width * maximum_width, 0.0);
+  Vector diagonal(maximum_width * maximum_width, 0.0);
+  Vector local_panel;
+  local_panel.reserve(partition.local_size * maximum_width);
+  Vector full_panel;
+  full_panel.reserve(n * maximum_width);
+  std::vector<int> panel_counts(partition.counts.size(), 0);
+  std::vector<int> panel_displacements(partition.counts.size(), 0);
+
   for (std::size_t panel = 0; panel < n; panel += config.block_size) {
     const std::size_t panel_end = std::min(n, panel + config.block_size);
     const std::size_t width = panel_end - panel;
-    if (width != 0 && width > static_cast<std::size_t>(INT_MAX) / width) {
-      throw std::overflow_error("Cholesky panel exceeds MPI int range");
-    }
+    const int diagonal_count =
+        checked_mpi_product(width, width, "Cholesky diagonal panel");
 
-    Vector local_diagonal(width * width, 0.0);
-    for (std::size_t local_row = 0; local_row < partition.local_size;
-         ++local_row) {
-      const std::size_t global_row = partition.local_begin + local_row;
-      if (global_row < panel || global_row >= panel_end) {
-        continue;
-      }
+    std::fill_n(local_diagonal.begin(), static_cast<std::size_t>(diagonal_count),
+                0.0);
+    const std::size_t local_end =
+        partition.local_begin + partition.local_size;
+    const std::size_t diagonal_begin =
+        std::max(partition.local_begin, panel);
+    const std::size_t diagonal_end = std::min(local_end, panel_end);
+    for (std::size_t global_row = diagonal_begin;
+         global_row < diagonal_end; ++global_row) {
+      const std::size_t local_row = global_row - partition.local_begin;
       const std::size_t block_row = global_row - panel;
       for (std::size_t block_column = 0; block_column <= block_row;
            ++block_column) {
@@ -119,12 +160,10 @@ SolveResult solve_mpi(const LinearProblem& problem, const SolveConfig& config,
       }
     }
 
-    Vector diagonal(width * width, 0.0);
     communication_start = MPI_Wtime();
     mpi_support::check(
         MPI_Allreduce(local_diagonal.data(), diagonal.data(),
-                      static_cast<int>(width * width), MPI_DOUBLE, MPI_SUM,
-                      communicator),
+                      diagonal_count, MPI_DOUBLE, MPI_SUM, communicator),
         "MPI_Allreduce(Cholesky diagonal panel)");
     communication_seconds += MPI_Wtime() - communication_start;
     if (!factor_diagonal_panel(diagonal, width)) {
@@ -135,19 +174,21 @@ SolveResult solve_mpi(const LinearProblem& problem, const SolveConfig& config,
       return result;
     }
 
-    Vector local_panel(partition.local_size * width, 0.0);
-    for (std::size_t local_row = 0; local_row < partition.local_size;
-         ++local_row) {
-      const std::size_t global_row = partition.local_begin + local_row;
-      if (global_row < panel) {
-        continue;
-      }
+    const std::size_t active_begin =
+        std::max(partition.local_begin, panel);
+    const std::size_t active_rows =
+        local_end > active_begin ? local_end - active_begin : 0U;
+    local_panel.resize(active_rows * width);
+    std::fill(local_panel.begin(), local_panel.end(), 0.0);
+    for (std::size_t active_row = 0; active_row < active_rows; ++active_row) {
+      const std::size_t global_row = active_begin + active_row;
+      const std::size_t local_row = global_row - partition.local_begin;
       if (global_row < panel_end) {
         const std::size_t block_row = global_row - panel;
         for (std::size_t block_column = 0; block_column <= block_row;
              ++block_column) {
           const double value = diagonal[block_row * width + block_column];
-          local_panel[local_row * width + block_column] = value;
+          local_panel[active_row * width + block_column] = value;
           local_factor[local_row * n + panel + block_column] = value;
         }
         continue;
@@ -157,7 +198,7 @@ SolveResult solve_mpi(const LinearProblem& problem, const SolveConfig& config,
            ++block_column) {
         double update = 0.0;
         for (std::size_t inner = 0; inner < block_column; ++inner) {
-          update += local_panel[local_row * width + inner] *
+          update += local_panel[active_row * width + inner] *
                     diagonal[block_column * width + inner];
         }
         const std::size_t matrix_index =
@@ -165,20 +206,29 @@ SolveResult solve_mpi(const LinearProblem& problem, const SolveConfig& config,
         const double value =
             (local_factor[matrix_index] - update) /
             diagonal[block_column * width + block_column];
-        local_panel[local_row * width + block_column] = value;
+        local_panel[active_row * width + block_column] = value;
         local_factor[matrix_index] = value;
       }
     }
 
-    const std::vector<int> panel_counts =
-        mpi_support::scaled_counts(partition, width);
-    const std::vector<int> panel_displacements =
-        mpi_support::scaled_displacements(partition, width);
-    Vector full_panel(n * width, 0.0);
+    if (panel_end == n) {
+      continue;
+    }
+    trailing_panel_layout(partition, panel_end, width, panel_counts,
+                          panel_displacements);
+    full_panel.resize(n * width);
+    const std::size_t trailing_begin =
+        std::max(partition.local_begin, panel_end);
+    const std::size_t trailing_rows =
+        local_end > trailing_begin ? local_end - trailing_begin : 0U;
+    const std::size_t local_panel_offset =
+        (trailing_begin - active_begin) * width;
+    const double* const send_panel =
+        trailing_rows == 0 ? nullptr : local_panel.data() + local_panel_offset;
     communication_start = MPI_Wtime();
     mpi_support::check(
         MPI_Allgatherv(
-            local_panel.data(),
+            send_panel,
             panel_counts[static_cast<std::size_t>(process_rank)], MPI_DOUBLE,
             full_panel.data(), panel_counts.data(), panel_displacements.data(),
             MPI_DOUBLE, communicator),

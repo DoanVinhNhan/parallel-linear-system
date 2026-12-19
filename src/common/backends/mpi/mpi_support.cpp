@@ -185,6 +185,19 @@ double allreduce_sum(const double local_value, const MPI_Comm communicator,
   return global_value;
 }
 
+std::array<double, 2> allreduce_sum_pair(
+    const std::array<double, 2>& local_values,
+    const MPI_Comm communicator, double* const communication_seconds) {
+  std::array<double, 2> global_values{};
+  const double start = MPI_Wtime();
+  check(MPI_Allreduce(local_values.data(), global_values.data(),
+                      static_cast<int>(global_values.size()), MPI_DOUBLE,
+                      MPI_SUM, communicator),
+        "MPI_Allreduce(sum pair)");
+  add_elapsed(start, communication_seconds);
+  return global_values;
+}
+
 double allreduce_max(const double local_value, const MPI_Comm communicator,
                      double* const communication_seconds) {
   double global_value = 0.0;
@@ -192,17 +205,6 @@ double allreduce_max(const double local_value, const MPI_Comm communicator,
   check(MPI_Allreduce(&local_value, &global_value, 1, MPI_DOUBLE, MPI_MAX,
                       communicator),
         "MPI_Allreduce(max)");
-  add_elapsed(start, communication_seconds);
-  return global_value;
-}
-
-int allreduce_min(const int local_value, const MPI_Comm communicator,
-                  double* const communication_seconds) {
-  int global_value = 0;
-  const double start = MPI_Wtime();
-  check(MPI_Allreduce(&local_value, &global_value, 1, MPI_INT, MPI_MIN,
-                      communicator),
-        "MPI_Allreduce(min)");
   add_elapsed(start, communication_seconds);
   return global_value;
 }

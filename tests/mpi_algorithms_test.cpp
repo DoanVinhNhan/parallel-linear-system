@@ -106,6 +106,33 @@ int main(int argc, char** argv) {
     expect_solution(pls::cg::solve_mpi(problem, iterative), reference,
                     "MPI CG");
 
+    pls::LinearProblem exact_initial_problem;
+    if (process_rank == 0) {
+      exact_initial_problem = problem;
+      exact_initial_problem.x0 = reference;
+    }
+    const pls::SolveResult exact_initial_cg =
+        pls::cg::solve_mpi(exact_initial_problem, iterative);
+    expect_solution(exact_initial_cg, reference, "MPI CG exact initial guess");
+    expect(exact_initial_cg.iterations == 0,
+           "MPI CG should skip iterations for an exact initial guess");
+
+    pls::SolveConfig one_iteration = iterative;
+    one_iteration.relative_tolerance = 1.0e-30;
+    one_iteration.max_iterations = 1;
+    const pls::SolveResult limited_jacobi =
+        pls::jacobi::solve_mpi(problem, one_iteration);
+    expect(limited_jacobi.status == pls::SolveStatus::max_iterations &&
+               limited_jacobi.iterations == 1 &&
+               limited_jacobi.checks == 1 &&
+               std::isfinite(limited_jacobi.residual_l2),
+           "MPI Jacobi should retain the final measured residual");
+    const pls::SolveResult limited_cg =
+        pls::cg::solve_mpi(problem, one_iteration);
+    expect(limited_cg.status == pls::SolveStatus::max_iterations &&
+               limited_cg.iterations == 1 && limited_cg.checks == 1,
+           "MPI CG should stop cleanly without building an unused direction");
+
     for (const std::size_t block_size : {std::size_t{1}, std::size_t{3},
                                          std::size_t{16}}) {
       pls::SolveConfig direct = iterative;

@@ -43,7 +43,7 @@ if(PLS_ENABLE_MPI)
   target_compile_definitions(pls_mpi_tests PRIVATE PLS_HAS_MPI=1)
   pls_enable_warnings(pls_mpi_tests)
 
-  foreach(process_count IN ITEMS 1 2 4)
+  foreach(process_count IN ITEMS 1 2 4 8)
     add_test(
       NAME mpi_algorithms_${process_count}
       COMMAND

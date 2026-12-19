@@ -44,8 +44,19 @@ double mpi(const Vector& left, const Vector& right,
                    communicator),
       "MPI_Scatterv(dot right)");
 
-  double local_sum = 0.0;
-  for (std::size_t index = 0; index < partition.local_size; ++index) {
+  double sum0 = 0.0;
+  double sum1 = 0.0;
+  double sum2 = 0.0;
+  double sum3 = 0.0;
+  std::size_t index = 0;
+  for (; index + 3 < partition.local_size; index += 4) {
+    sum0 += local_left[index] * local_right[index];
+    sum1 += local_left[index + 1] * local_right[index + 1];
+    sum2 += local_left[index + 2] * local_right[index + 2];
+    sum3 += local_left[index + 3] * local_right[index + 3];
+  }
+  double local_sum = (sum0 + sum1) + (sum2 + sum3);
+  for (; index < partition.local_size; ++index) {
     local_sum += local_left[index] * local_right[index];
   }
   return mpi_support::allreduce_sum(local_sum, communicator);

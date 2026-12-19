@@ -24,10 +24,10 @@ struct ResidualValue {
 ResidualValue distributed_residual(
     const Vector& local_matrix, const Vector& local_rhs,
     const Vector& solution, const mpi_support::Partition& partition,
-    const MPI_Comm communicator, double* const communication_seconds) {
+    const double rhs_squared, const MPI_Comm communicator,
+    double* const communication_seconds) {
   const std::size_t n = partition.global_size;
   double local_residual_squared = 0.0;
-  double local_rhs_squared = 0.0;
   for (std::size_t local_row = 0; local_row < partition.local_size;
        ++local_row) {
     const std::size_t offset = local_row * n;
@@ -37,12 +37,9 @@ ResidualValue distributed_residual(
     }
     const double difference = local_rhs[local_row] - product;
     local_residual_squared += difference * difference;
-    local_rhs_squared += local_rhs[local_row] * local_rhs[local_row];
   }
   const double residual_squared = mpi_support::allreduce_sum(
       local_residual_squared, communicator, communication_seconds);
-  const double rhs_squared = mpi_support::allreduce_sum(
-      local_rhs_squared, communicator, communication_seconds);
   ResidualValue result;
   result.l2 = std::sqrt(residual_squared);
   if (rhs_squared != 0.0) {
@@ -116,12 +113,18 @@ SolveResult solve_mpi(const LinearProblem& problem, const SolveConfig& config,
   mpi_support::broadcast_vector(current, root, communicator,
                                 &communication_seconds);
 
+  double local_rhs_squared = 0.0;
+  for (const double value : local_rhs) {
+    local_rhs_squared += value * value;
+  }
+  const double rhs_squared = mpi_support::allreduce_sum(
+      local_rhs_squared, communicator, &communication_seconds);
+
   SolveResult result;
   result.status = SolveStatus::max_iterations;
-  Vector local_next(partition.local_size, 0.0);
+  ResidualValue last_measured;
   for (std::size_t iteration = 1; iteration <= config.max_iterations;
        ++iteration) {
-    int local_finite = 1;
     for (std::size_t local_row = 0; local_row < partition.local_size;
          ++local_row) {
       const std::size_t global_row = partition.local_begin + local_row;
@@ -132,25 +135,19 @@ SolveResult solve_mpi(const LinearProblem& problem, const SolveConfig& config,
           off_diagonal_sum += local_matrix[offset + column] * current[column];
         }
       }
-      local_next[local_row] =
+      next[global_row] =
           (local_rhs[local_row] - off_diagonal_sum) /
           local_matrix[offset + global_row];
-      if (!std::isfinite(local_next[local_row])) {
-        local_finite = 0;
-      }
     }
 
     communication_start = MPI_Wtime();
     mpi_support::check(
-        MPI_Allgatherv(local_next.data(),
-                       partition.counts[static_cast<std::size_t>(process_rank)],
-                       MPI_DOUBLE, next.data(), partition.counts.data(),
-                       partition.displacements.data(), MPI_DOUBLE, communicator),
+        MPI_Allgatherv(MPI_IN_PLACE, 0, MPI_DOUBLE, next.data(),
+                       partition.counts.data(), partition.displacements.data(),
+                       MPI_DOUBLE, communicator),
         "MPI_Allgatherv(Jacobi iterate)");
     communication_seconds += MPI_Wtime() - communication_start;
-    const int all_finite = mpi_support::allreduce_min(
-        local_finite, communicator, &communication_seconds);
-    if (all_finite == 0) {
+    if (!validation::all_finite(next)) {
       result.status = SolveStatus::numerical_breakdown;
       if (process_rank == root) {
         result.x = next;
@@ -165,19 +162,19 @@ SolveResult solve_mpi(const LinearProblem& problem, const SolveConfig& config,
                               iteration == config.max_iterations;
     if (should_check) {
       ++result.checks;
-      const ResidualValue measured = distributed_residual(
-          local_matrix, local_rhs, next, partition, communicator,
+      last_measured = distributed_residual(
+          local_matrix, local_rhs, next, partition, rhs_squared, communicator,
           &communication_seconds);
       const double stopping_value =
-          measured.relative_l2.value_or(measured.l2);
+          last_measured.relative_l2.value_or(last_measured.l2);
       if (stopping_value <= config.relative_tolerance) {
         result.status = SolveStatus::success;
         if (process_rank == root) {
           result.x = next;
         }
         result.iterations = iteration;
-        result.residual_l2 = measured.l2;
-        result.relative_residual_l2 = measured.relative_l2;
+        result.residual_l2 = last_measured.l2;
+        result.relative_residual_l2 = last_measured.relative_l2;
         result.message =
             "MPI Jacobi reached the configured residual tolerance";
         finish_timing(result, start, communication_seconds, communicator);
@@ -192,11 +189,8 @@ SolveResult solve_mpi(const LinearProblem& problem, const SolveConfig& config,
   }
   result.iterations = config.max_iterations;
   result.message = "MPI Jacobi reached the maximum iteration count";
-  const ResidualValue measured = distributed_residual(
-      local_matrix, local_rhs, current, partition, communicator,
-      &communication_seconds);
-  result.residual_l2 = measured.l2;
-  result.relative_residual_l2 = measured.relative_l2;
+  result.residual_l2 = last_measured.l2;
+  result.relative_residual_l2 = last_measured.relative_l2;
   finish_timing(result, start, communication_seconds, communicator);
   return result;
 }

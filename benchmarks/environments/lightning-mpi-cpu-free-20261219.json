@@ -88,9 +88,73 @@
       }
     }
   },
+  "optimization_validation": {
+    "validation_snapshot_commit": "37dc927d758038b2fa81a17ce41b560af26c9b22",
+    "snapshot_location": "temporary isolated Lightning directory",
+    "source_base_commit": "4647f101587b518aadca6341d30822754a1af3ee",
+    "builds": {
+      "cpu_mpi_debug": "30/30 targets built from a fresh configure",
+      "cpu_mpi_native_release": "30/30 targets built with -march=native and interprocedural optimization",
+      "strict_compiler_warnings": "enabled; no warning emitted"
+    },
+    "tests": {
+      "cpu_mpi_debug": "6/6 CTest passed",
+      "cpu_mpi_native_release": "6/6 CTest passed",
+      "mpi_rank_counts": [
+        1,
+        2,
+        4,
+        8
+      ],
+      "rank_8_policy": "oversubscribed correctness test; n=7 deliberately leaves one rank with zero rows",
+      "optimized_paths": [
+        "CG exact initial guess",
+        "Jacobi one-iteration limit with retained residual",
+        "CG one-iteration limit without an unused direction update",
+        "Cholesky final panel without an unused Allgatherv"
+      ]
+    },
+    "runner_smoke": {
+      "campaign_id": "mpi-optimized-runner-smoke",
+      "dataset_id": "ss-norris-fv1-principal-1024",
+      "n": 1024,
+      "ranks": 2,
+      "warmups": 0,
+      "repetitions": 1,
+      "passed_measurements": 3,
+      "total_measurements": 3,
+      "classification": "diagnostic correctness smoke; timings are not benchmark or speedup evidence",
+      "results": {
+        "jacobi": {
+          "status": "success",
+          "iterations": 130,
+          "relative_residual_l2": 2.3215407184896525e-11,
+          "relative_solution_error_l2": 4.3770743369317206e-11,
+          "solve_ms": 97.08775099999995,
+          "communication_ms": 4.751135000000149
+        },
+        "cg": {
+          "status": "success",
+          "iterations": 31,
+          "relative_residual_l2": 5.129531755148078e-11,
+          "relative_solution_error_l2": 4.2615334207189555e-11,
+          "solve_ms": 18.075788,
+          "communication_ms": 3.6888149999999946
+        },
+        "cholesky": {
+          "status": "success",
+          "iterations": 1,
+          "relative_residual_l2": 5.953036654947313e-16,
+          "relative_solution_error_l2": 2.8821648907059694e-16,
+          "solve_ms": 100.502022,
+          "communication_ms": 77.33992599999999
+        }
+      }
+    }
+  },
   "limitations": [
     "This machine has only two physical cores and cannot provide meaningful MPI scaling beyond two ranks.",
-    "The rank-4 CTest result validates collective ordering and uneven partitions only; it is not a performance result.",
+    "The rank-4 and rank-8 CTest results validate collective ordering, uneven partitions and empty partitions only; they are not performance results.",
     "No verified campaign with three sizes and five repetitions has been run.",
     "MPI plus CUDA is outside this validation."
   ]
