@@ -146,6 +146,13 @@ Sau khi A100 qua preflight, lần lượt dùng ba cấu hình
 so sánh phần cứng có kiểm soát; cấu hình tuning tốt hơn, nếu có, phải nằm trong
 chiến dịch A100 tối ưu riêng.
 
+Hai preset A100 đã build đủ 40/40 target trên Lightning CPU Studio bằng
+`nvcc 12.0.140`; fatbin Release chứa `sm_80`, các test không cần GPU đạt 2/2 và
+ba ma trận đã có trong cache persistent. Bằng chứng nằm tại
+[`benchmarks/environments/lightning-cpu-a100-build-20261219.json`](benchmarks/environments/lightning-cpu-a100-build-20261219.json).
+CTest CUDA, Compute Sanitizer và validation chỉ được chạy sau khi A100 thật qua
+preflight.
+
 ## Thiết kế và tối ưu OpenMP
 
 Quá trình từ bản OpenMP ban đầu đến cấu trúc hiện tại, điều kiện song song

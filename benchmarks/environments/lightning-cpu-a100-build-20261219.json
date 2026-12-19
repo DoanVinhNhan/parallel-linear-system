@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "captured_at_utc": "2026-12-19T10:02:39Z",
+  "environment_id": "lightning-cpu-a100-build-20261219",
+  "evidence_level": "measured_compile_only",
+  "provider": "lightning-ai",
+  "platform": "Studio",
+  "machine": {
+    "accelerator": "none",
+    "cpu_model": "AMD EPYC 7B13",
+    "logical_cpus": 4,
+    "physical_cores": 2,
+    "threads_per_core": 2,
+    "memory_bytes": 16767131648,
+    "operating_system": "Ubuntu 24.04.5 LTS"
+  },
+  "source": {
+    "commit": "3c78934a5441a7e3b7d5dc0d5b266d68b27f380c",
+    "branch": "main",
+    "dirty": false,
+    "clone_path": "/teamspace/studios/this_studio/parallel-linear-system-a100-3c78934"
+  },
+  "toolchain": {
+    "cmake": "3.28.3",
+    "ninja": "1.11.1",
+    "cxx": "g++-12 12.4.0",
+    "nvcc": "12.0.140",
+    "compute_sanitizer": "2022.4.1"
+  },
+  "build": {
+    "cuda_architectures": 80,
+    "presets": {
+      "cuda-a100-debug": {
+        "targets_built": "40/40",
+        "non_gpu_ctest": "2/2 passed",
+        "pls_solve_sha256": "e854f59e2b8770e09325f9db97bea22ef01e7a5b690378233dfe706d39653b14",
+        "pls_cuda_tests_sha256": "344a4ebc4bf721b83ce26e7551c4ab682e11e0854a961a228bf24e2a474b7396"
+      },
+      "cuda-a100-release": {
+        "targets_built": "40/40",
+        "non_gpu_ctest": "2/2 passed",
+        "pls_solve_sha256": "d6f6777d88facb3759f0c2646ea0ba54fb1043221d6809677172eeed1a0e7899",
+        "pls_cuda_tests_sha256": "e1b0c36a92b58bfdd7479d9e9cc2432f242b150fd0449065a7c5119853f54f53"
+      }
+    },
+    "fatbin_inspection": {
+      "tool": "cuobjdump --list-elf",
+      "release_pls_solve_cubin_count": 4,
+      "target": "sm_80",
+      "status": "passed"
+    }
+  },
+  "data_cache": {
+    "status": "materialized_and_checksum_verified",
+    "total_size_approximate": "840 MiB",
+    "matrices": [
+      {
+        "dataset_id": "ss-norris-fv1-principal-1024",
+        "n": 1024,
+        "bytes": 8388608,
+        "sha256": "40095f9a9d03362c9081159a7cea807bbaec32db68c381fcb352860f9df180f0"
+      },
+      {
+        "dataset_id": "ss-norris-fv1-principal-4096",
+        "n": 4096,
+        "bytes": 134217728,
+        "sha256": "af8da5d72243fdd5ddb4371bdca75718ccbc4d78465bbc625139a9f90f1bfea8"
+      },
+      {
+        "dataset_id": "ss-norris-fv1-original",
+        "n": 9604,
+        "bytes": 737894528,
+        "sha256": "c238d14f749041e976c17e497402c5ef3246d1f154af5a494ae58e9c3c434bd7"
+      }
+    ]
+  },
+  "runtime_validation": {
+    "cuda_ctest": "deferred_until_A100_is_visible",
+    "compute_sanitizer": "deferred_until_A100_is_visible",
+    "solver_validation": "deferred_until_A100_is_visible"
+  },
+  "privacy": {
+    "excluded": [
+      "account identifiers",
+      "access tokens",
+      "SSH key material",
+      "GPU UUID",
+      "unlisted environment variables"
+    ]
+  }
+}

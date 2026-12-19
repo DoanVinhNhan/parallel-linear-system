@@ -270,8 +270,8 @@ Nhật ký ghi nhận các lượt trao đổi về chọn đề tài và lập 
 - **Kết quả** — Thêm preset `cuda-a100-debug`/`cuda-a100-release` với thư mục build riêng; tổng quát hóa script capture GPU nhưng giữ mặc định L4 để tương thích; thêm ba chiến dịch A100 gồm 3 cấu hình validation, 40 cấu hình tuning và 27 cấu hình main; thêm metadata kế hoạch, ngân sách, điều kiện dừng và runbook A100. Chiến dịch main giữ launch parameter L4 làm đối chứng phần cứng; kết quả tuning A100 tốt hơn phải dùng campaign riêng.
 - **Phần đã sử dụng** — `CMakePresets.json`, `benchmarks/runner/capture_gpu_environment.py`, `tests/benchmark_runner_test.py`, ba tệp `configs/benchmark/gpu-lightning-a100-*.json`, `configs/environments/lightning-a100.json`, README và `human-doc/ke-hoach-gpu-lightning-a100.md`.
 - **Chỉnh sửa của nhóm** — Người dùng chọn thử một A100 sau chiến dịch L4 và yêu cầu chuẩn bị sẵn trước khi bật để tiết kiệm credit. Số dư và giá chỉ được ghi là quan sát của người dùng, phải xác nhận lại khi preflight.
-- **Kiểm chứng** — Local chỉ kiểm tra tĩnh: JSON hợp lệ, CMake liệt kê đủ configure/build/test preset A100, script Python compile được, `git diff --check` đạt và test runner đạt. Ba cấu hình mở đúng 3/40/27 case. Studio được quan sát đang chạy máy CPU; build compile-only `sm_80` sẽ thực hiện sau khi commit này có trên remote, chưa được ghi là đã đạt trong mục này.
-- **Commit/issue liên quan** — lastest commit - prepare A100 benchmark
+- **Kiểm chứng** — Local chỉ kiểm tra tĩnh: JSON hợp lệ, CMake liệt kê đủ configure/build/test preset A100, script Python compile được, `git diff --check` đạt và test runner đạt; ba cấu hình mở đúng 3/40/27 case. Trên Lightning CPU Studio ở clone sạch `3c78934`, `nvcc 12.0.140` và `g++-12 12.4.0` build đủ 40/40 target cho cả Debug và Release `sm_80`; `cuobjdump` xác nhận bốn cubin `sm_80` trong binary Release. Hai test không cần GPU đạt 2/2 ở mỗi preset. Ba ma trận 1024/4096/9604 được materialize và kiểm checksum, tổng cache khoảng 840 MiB. CUDA runtime, sanitizer và solver validation vẫn chờ A100 thật.
+- **Commit/issue liên quan** — `3c78934` (prepare A100 benchmark); lastest commit - verify A100 build
 
 
 

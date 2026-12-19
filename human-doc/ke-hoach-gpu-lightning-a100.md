@@ -43,15 +43,17 @@ lại dữ liệu từ đầu. Khi chưa qua cổng sẵn sàng thì dừng, kh�
 
 ## 3. Cổng trước khi bật A100
 
-- [ ] Commit chuẩn bị đã nằm trên `origin/main`, worktree local sạch.
-- [ ] Preset `cuda-a100-debug` và `cuda-a100-release` build đủ target bằng
+- [x] Commit chuẩn bị `3c78934` đã nằm trên `origin/main`.
+- [x] Preset `cuda-a100-debug` và `cuda-a100-release` build đủ target bằng
   `nvcc` cho `sm_80` trên CPU Studio.
-- [ ] JSON validation, tuning và main mở đúng số cấu hình: 3, 40 và 27.
-- [ ] Data-manifest và các tệp chuẩn hóa đã có trong persistent storage.
+- [x] JSON validation, tuning và main mở đúng số cấu hình: 3, 40 và 27.
+- [x] Ba ma trận đã được materialize và kiểm checksum trong persistent cache.
 - [ ] Người dùng xác nhận lại số dư, giá A100 và tắt auto-reload credit.
-- [ ] Không có tiến trình benchmark cũ; thư mục kết quả A100 chưa tồn tại.
+- [x] Clone A100 sạch, chưa có thư mục kết quả A100.
 
 Cổng này chỉ xác nhận compile. CTest CUDA và sanitizer phải chờ A100 thật.
+Bằng chứng compile-only nằm tại
+`benchmarks/environments/lightning-cpu-a100-build-20261219.json`.
 
 ## 4. Cổng sau khi A100 sẵn sàng
 
