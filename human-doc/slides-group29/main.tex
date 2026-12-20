@@ -101,6 +101,8 @@
 \newtcolorbox{propertyblock}[1]{semanticblock,title={#1},colframe=deepgold,colback=softgold,colbacktitle=deepgold}
 \newtcolorbox{conclusionblock}[1]{semanticblock,title={#1},colframe=deepred,colback=softred,colbacktitle=deepred}
 \newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcommand{\runtime}[2]{\ensuremath{#1\times 10^{#2}}}
+\newcommand{\bestruntime}[2]{\mbox{\color{UBCblue}\boldmath\runtime{#1}{#2}}}
 \newenvironment{splitresulttable}
   {\begin{table}\centering\begin{minipage}{11.45cm}%
    \setlength{\tabcolsep}{4.5pt}\raggedright}

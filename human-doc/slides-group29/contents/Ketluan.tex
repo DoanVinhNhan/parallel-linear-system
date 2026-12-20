@@ -3,14 +3,15 @@
   \small
   \begin{table}
     \centering
-    \begin{tabularx}{\textwidth}{@{}lXXX@{}}
+    \renewcommand{\arraystretch}{1.16}
+    \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}*{3}{>{\raggedright\arraybackslash}X}@{}}
       \toprule
       & \textbf{Jacobi} & \textbf{CG} & \textbf{Blocked Cholesky} \\
       \midrule
-      Thời gian tuyệt đối & Trung bình, nhiều vòng & \best{Nhanh nhất trên bộ dữ liệu đã đo} & Chậm nhất cho một vế phải \\
-      Khả năng song song & Đều theo hàng & Đều ở nhân ma trận--vector, bị reduction khóa & Tốt ở cập nhật ma trận còn lại \\
+      Thời gian giải hệ & Nhanh nhất trên A100 ở $n=1\,024$ & \best{Nhanh nhất ở $n=4\,096$ và $9\,604$} & Chậm nhất ở $n=4\,096$ và $9\,604$ \\
+      Tính song song & Cập nhật độc lập từng $x_i$ & Nhân ma trận với vector, cần hai lần reduction & Cập nhật đồng thời các khối của $S$ \\
       Khả năng mở rộng trên CPU & Bị băng thông giới hạn & Bị băng thông và reduction & \best{Tốt nhất với OpenMP} \\
-      Lợi ích GPU & Cao khi bài đủ lớn & Cao ở phần giải; tổng thời gian chịu chi phí đồng bộ & \best{Speedup phần giải L4 lớn nhất} \\
+      Lợi ích GPU & Cao khi bài đủ lớn & Giải hệ nhanh, cần đồng bộ sau mỗi tích vô hướng & \best{Tăng tốc nhiều nhất trên L4 ở $n=9\,604$} \\
       Khi nên dùng & Cần thuật toán đơn giản, dễ phân phối & Hệ SPD, cần nghiệm nhanh & Nhiều vế phải hoặc cần phân rã trực tiếp \\
       \bottomrule
     \end{tabularx}
@@ -59,9 +60,9 @@
       xạ sang thread OpenMP, rank MPI và block/thread CUDA.
       \item Trên một máy CPU, OpenMP là lựa chọn thực dụng hơn MPI về thời gian
       tuyệt đối. MPI vẫn có giá trị cho thiết kế phân tán và bước tiến tới nhiều máy.
-      \item Ở $n=9.604$, A100 giải nhanh hơn L4 khoảng $6{,}57$ lần với Jacobi,
-      $5{,}93$ lần với CG và $1{,}42$ lần với Cholesky.
-      \item CG nhanh nhất trên ba bộ dữ liệu đã đo. Ở $n=9.604$, Cholesky
+      \item Ở $n=9\,604$, A100 giải nhanh hơn L4 khoảng $6.57$ lần với Jacobi,
+      $5.93$ lần với CG và $1.42$ lần với Cholesky.
+      \item CG giải hệ nhanh nhất ở $n=4\,096$ và $9\,604$. Ở $n=9\,604$, Cholesky
       tăng tốc tốt nhất với OpenMP, còn Jacobi tăng tốc tốt nhất với MPI.
     \end{enumerate}
   \end{conclusionblock}

@@ -453,9 +453,20 @@ Nhật ký ghi nhận các lượt trao đổi về chọn đề tài và lập 
 - **Phần đã sử dụng** — Nguồn LaTeX, biểu đồ và hai bản PDF trong `human-doc/slides-group29/`.
 - **Chỉnh sửa của nhóm** — Nhóm chọn ký hiệu p cho kích thước khối, yêu cầu trình bày Cholesky tuần tự trước Blocked Cholesky và phân biệt các bước phân rã với thế tiến, thế lùi.
 - **Kiểm chứng** — Đối chiếu bảng PCAM và cách xử lý phần bù Schur với `human-doc/cholesky_pcam.md` và ba phiên bản trong `src/cholesky/`. Biên dịch bằng `latexmk`, kiểm tra hình ảnh các trang đã sửa và đối chiếu văn bản trước, sau lần sửa cuối. Chỉ trang 30 và 31 thay đổi trong lần sửa này. Hai bản PDF trùng khớp theo `cmp`.
-- **Commit/issue liên quan** — lastest commit - update group 29 slides with dot product results and blocked Cholesky recursion
+- **Commit/issue liên quan** — `31551fa` (update group 29 slides with dot product results and blocked Cholesky recursion).
 
+## 35. Phân tích hiệu suất của ba bộ giải trong slide Nhóm 29
 
+- **Thời gian** — 20–21/12/2026.
+- **Người sử dụng** — Đoàn Vĩnh Nhân.
+- **Công cụ/mô hình** — Codex.
+- **Mục đích** — Làm rõ các phép tính độc lập trong CG và giải thích sự khác biệt về hiệu suất giữa các mô hình song song.
+- **Prompt chính hoặc bản tóm tắt** — Vẽ các nhánh tính song song trong một lần lặp CG, thống nhất cách ghi thời gian và dành một trang cho từng bộ giải để phân tích thuận lợi, nút thắt và nguyên nhân giới hạn hiệu suất.
+- **Kết quả** — Bản trình chiếu 72 trang có sơ đồ CG, mô tả dữ liệu và phạm vi đo, bảng kiểm chứng nghiệm, biểu đồ cập nhật và các trang nhận xét 48, 52, 56. Đã điều chỉnh kết luận theo trường hợp Jacobi nhanh hơn CG trên A100 ở n = 1 024.
+- **Phần đã sử dụng** — Nguồn Beamer, tám biểu đồ và hai bản PDF trong `human-doc/slides-group29/`. Phần giải thích Jacobi dựa trên các phiên bản tuần tự, OpenMP, MPI và CUDA hiện có trong kho mã.
+- **Chỉnh sửa của nhóm** — Giữ riêng bảng OpenMP và MPI, ghi thời gian theo ký hiệu khoa học và phân tích ảnh hưởng của băng thông bộ nhớ, đồng bộ, phân bố công việc. Các nhận định về giới hạn phần cứng dựa trên cấu trúc thuật toán và kết quả đã đo.
+- **Kiểm chứng** — Đối chiếu 339 giá trị trong bảng với `results/verified/`, kiểm tra số lần lặp trong `raw.jsonl` và xem các trang đã sửa. `latexmk` xác nhận PDF cập nhật, `cmp` xác nhận hai bản PDF giống nhau. Không chạy lại benchmark.
+- **Commit/issue liên quan** — lastest commit - refine group 29 slides on parallel CG and solver efficiency
 
 ## Mẫu cho phiên tiếp theo
 

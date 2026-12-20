@@ -1,37 +1,38 @@
 \begin{frame}{Dữ liệu}
   \hidelogo
   \small
-  Với ma trận vuông cấp $n$, chọn nghiệm tham chiếu $x^*$ rồi tạo vế phải
-  $b=Ax^*$. Jacobi và CG bắt đầu từ $x_0=0$. Cholesky giải trực tiếp từ $A$ và $b$.
+  Cả ba bộ giải dùng chung \textbf{3 cặp $(A,b)$, mỗi kích thước một cặp.}
+  Trên mỗi cặp, ta đo 5 lần cho từng cấu hình CPU và GPU.
+
   \begin{table}
     \centering
-    \begin{tabular}{@{}rrr@{}}
+    \renewcommand{\arraystretch}{1.23}
+    \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}rlrr@{}}
       \toprule
-      $n$ & Số phần tử $A$ & Dung lượng $A$ FP64 \\
+      $n$ & \textbf{Ma trận $A$ lấy từ Norris/fv1} & \textbf{Số phần tử} & \textbf{Dung lượng $A$} \\
       \midrule
-      1.024 & 1.048.576 & 8 MiB \\
-      4.096 & 16.777.216 & 128 MiB \\
-      9.604 & 92.236.816 & 703,7 MiB \\
+      1\,024 & 1\,024 hàng đầu và 1\,024 cột đầu & 1\,048\,576 & 8 MiB \\
+      4\,096 & 4\,096 hàng đầu và 4\,096 cột đầu & 16\,777\,216 & 128 MiB \\
+      9\,604 & Toàn bộ ma trận gốc & 92\,236\,816 & 703.7 MiB \\
       \bottomrule
-    \end{tabular}
+    \end{tabular*}
   \end{table}
 
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.48\textwidth}
-      \textbf{Đầu vào dùng chung}
+      \textbf{Chuẩn bị dữ liệu}
       \begin{itemize}
-        \item Ma trận đặc lưu theo hàng, kiểu FP64.
-        \item Mọi phiên bản dùng cùng ma trận $A$, vế phải $b$
-          và nghiệm tham chiếu $x^*$.
-        \item Ba kích thước phủ từ kiểm thử nhỏ đến tải lớn.
+        \item Lưu $A$ theo hàng, dùng kiểu FP64.
+        \item Với mỗi $A$, chọn một nghiệm tham chiếu $x^*$ rồi tính $b=Ax^*$.
+        \item Dùng $x^*$ để kiểm tra sai số nghiệm.
       \end{itemize}
     \end{column}
     \begin{column}{0.48\textwidth}
-      \textbf{Điều kiện bài toán}
+      \textbf{Điều kiện áp dụng và khởi tạo}
       \begin{itemize}
-        \item $A$ đối xứng xác định dương, phù hợp với CG và Cholesky.
-        \item $A$ chéo trội ngặt theo hàng, bảo đảm Jacobi hội tụ.
-        \item $x^*$ dùng để kiểm tra sai số nghiệm.
+        \item $A$ đối xứng xác định dương nên có thể dùng CG và Cholesky.
+        \item $A$ chéo trội ngặt nên Jacobi hội tụ.
+        \item Jacobi và CG bắt đầu từ $x_0=0$.
       \end{itemize}
     \end{column}
   \end{columns}
@@ -43,13 +44,14 @@
   \begin{table}
     \centering
     \renewcommand{\arraystretch}{1.22}
-    \begin{tabularx}{\textwidth}{@{}lXXX@{}}
+    \begin{tabularx}{\textwidth}{@{}l*{3}{>{\raggedright\arraybackslash}X}@{}}
       \toprule
       & \textbf{CPU OpenMP/MPI} & \textbf{GPU L4} & \textbf{GPU A100} \\
       \midrule
-      CPU & AMD EPYC 7B13, 16 core & Intel Xeon, 4 core & Intel Xeon, 6 core \\
-      Bộ nhớ & 125 GiB RAM & L4 23 GiB, 31,3 GiB RAM & A100 80 GiB, 167 GiB RAM \\
-      Cấu hình chính & 1--16 thread/rank & 64 thread/block cho tích vô hướng; 128 cho bộ giải & 128 thread/block \\
+      CPU & AMD EPYC 7B13, 16~lõi & Intel Xeon, 4~lõi & Intel Xeon, 6~lõi \\
+      RAM & 125 GiB & 31.3 GiB & 167 GiB \\
+      Bộ nhớ GPU & --- & 23 GiB & 80 GiB \\
+      Cấu hình chính & 1--16 luồng hoặc tiến trình & 128 luồng/block & 128 luồng/block \\
       Công cụ & G++ 13.3, Open MPI 4.1.6 & CUDA, Release, FP64 & CUDA 13.0, Release, FP64 \\
       \bottomrule
     \end{tabularx}
@@ -59,15 +61,16 @@
 
 \begin{frame}{Quy trình đo}
   \hidelogo
+  \small
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.49\textwidth}
-      \textbf{Quy trình đo}
+      \textbf{Các lượt đo}
       \begin{enumerate}
-        \item Một lượt làm nóng.
-        \item Năm lượt đo độc lập.
+        \item Khảo sát tham số trước đợt đo chính.
+        \item Chạy một lượt làm nóng.
+        \item Đo 5 lần trên cùng cặp $(A,b)$.
         \item Lấy trung vị làm thời gian đại diện.
         \item Giữ giá trị nhỏ nhất--lớn nhất để nhận biết độ phân tán.
-        \item Tách rõ speedup ứng dụng và strong scaling.
       \end{enumerate}
     \end{column}
     \begin{column}{0.47\textwidth}
@@ -76,11 +79,17 @@
         \item Nghiệm cuối được kiểm tra lại bằng $b-Ax$.
         \item Số vòng Jacobi và CG phải nhất quán giữa các phiên bản.
         \item Bản CUDA qua memcheck, initcheck, synccheck và racecheck.
-        \item Đợt khảo sát tham số tách khỏi đợt đo chính.
       \end{itemize}
     \end{column}
   \end{columns}
 
+  \medskip
+  \textbf{Thời gian giải hệ} gồm thời gian tính nghiệm $x$, đồng bộ và trao đổi
+  dữ liệu trong thuật toán. Với Cholesky trên MPI, phép đo còn gồm bước tính phần dư cuối.
+
+  \smallskip
+  \textbf{Tổng thời gian chạy} tính từ lúc đọc dữ liệu đến khi kiểm tra xong nghiệm,
+  bao gồm cả khởi tạo, cấp phát bộ nhớ và truyền dữ liệu giữa CPU và GPU khi dùng CUDA.
 \end{frame}
 
 \begin{frame}{Cách tính speedup và efficiency}
@@ -103,42 +112,39 @@
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Kiểm chứng độ đúng}
+\begin{frame}{Kiểm chứng nghiệm của ba bộ giải}
   \hidelogo
   \small
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.49\textwidth}
-      \textbf{Kết quả kiểm chứng}
-      \begin{itemize}
-        \item Tích vô hướng có sai số 0 ở cả 255 lượt CPU và 75 lượt CUDA L4.
-        \item Ba bộ giải đạt 405/405 lượt trên mỗi bản OpenMP, MPI và
-          135/135 lượt trên mỗi GPU.
-        \item Phần dư tương đối lớn nhất là $9{,}243\times10^{-11}$.
-          Sai số nghiệm tương đối lớn nhất là $1{,}747\times10^{-10}$.
-      \end{itemize}
-      \begin{center}
-      \begin{tabular}{@{}rrr@{}}
-        \toprule
-        $n$ & Jacobi & CG \\
-        \midrule
-        1.024 & 130 vòng & 31 vòng \\
-        4.096 & 140 vòng & 33 vòng \\
-        9.604 & 150 vòng & 33 vòng \\
-        \bottomrule
-      \end{tabular}
-      \end{center}
-    \end{column}
-    \begin{column}{0.47\textwidth}
-      \textbf{Ý nghĩa}
-      \begin{itemize}
-        \item Các phiên bản dùng cùng ngưỡng sai số.
-        \item Thứ tự reduction FP64 khác nhau chỉ tạo sai khác làm tròn nhỏ.
-        \item Số vòng Jacobi và CG không đổi giữa các phiên bản.
-        \item Với Cholesky, kiểm tra phần dư $b-Ax$ sau khi thế lùi.
-      \end{itemize}
-      \medskip
-      \textbf{Phạm vi.} Ba kích thước ma trận SPD. Mỗi lần đo chạy trên một máy
-      với tối đa một GPU.
-    \end{column}
-  \end{columns}
+  Trong bốn đợt đo chính, \textbf{cả 1\,080 lượt giải} đều có phần dư tương đối
+  dưới $10^{-10}$. Mỗi bộ giải có 360 lượt đo, kể cả các lượt chạy tuần tự.
+
+  \begin{table}
+    \centering
+    \renewcommand{\arraystretch}{1.34}
+    \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccc@{}}
+      \toprule
+      \textbf{Giá trị lớn nhất} & \textbf{Jacobi} & \textbf{Cholesky} & \textbf{CG} \\
+      \midrule
+      Phần dư $\frac{\|b-Ax\|_2}{\|b\|_2}$
+        & $9.243\times10^{-11}$ & $6.445\times10^{-16}$ & $6.970\times10^{-11}$ \\
+      Sai số nghiệm $\frac{\|x-x^*\|_2}{\|x^*\|_2}$
+        & $1.747\times10^{-10}$ & $3.026\times10^{-16}$ & $5.579\times10^{-11}$ \\
+      \bottomrule
+    \end{tabular*}
+  \end{table}
+
+  \medskip
+  \textbf{Số vòng lặp.} Với mỗi phương pháp và mỗi cặp $(A,b)$, số vòng lặp trên CPU và GPU bằng nhau.
+  \begin{table}
+    \centering
+    \renewcommand{\arraystretch}{1.14}
+    \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrr@{}}
+      \toprule
+      \textbf{Bộ giải} & $n=1\,024$ & $n=4\,096$ & $n=9\,604$ \\
+      \midrule
+      Jacobi & 130 & 140 & 150 \\
+      CG & 31 & 33 & 33 \\
+      \bottomrule
+    \end{tabular*}
+  \end{table}
 \end{frame}

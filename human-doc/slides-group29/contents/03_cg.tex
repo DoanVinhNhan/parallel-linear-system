@@ -59,84 +59,123 @@
   $x_{K_{\max}}$ và báo chưa hội tụ.
 \end{frame}
 
-\begin{frame}{CG: Cấu trúc song song}
+\begin{frame}{CG: Thuật toán song song}
   \hidelogo
-  \begin{center}
-  \begin{tikzpicture}[
-    node distance=.50cm,
-    box/.style={draw,rounded corners,minimum height=.64cm,minimum width=2.48cm,align=center,font=\small},
-    every path/.style={-{Latex},thick}]
-    \node[box,fill=softblue] (mv) {$q_k=Ap_k$};
-    \node[box,right=of mv] (dot1) {$p_k^Tq_k$};
-    \node[box,right=of dot1,fill=softred] (alpha) {Tính $\alpha_k$};
-    \node[box,right=of alpha] (xr) {Tạo $x_{k+1},r_{k+1}$};
-    \node[box,below=of xr] (dot2) {$\rho_{k+1}=r_{k+1}^Tr_{k+1}$};
-    \node[box,left=of dot2,fill=softred] (beta) {Nếu lặp, tính $\beta_k$};
-    \node[box,left=of beta] (p) {Tạo $p_{k+1}$};
-    \draw (mv)--(dot1); \draw (dot1)--(alpha); \draw (alpha)--(xr);
-    \draw (xr)--(dot2); \draw (dot2)--(beta); \draw (beta)--(p);
-  \end{tikzpicture}
-  \end{center}
-  \begin{itemize}
-    \item Tính đồng thời các thành phần $q_{k,i}$ của $q_k$ bằng cách nhân
-      từng hàng của $A$ với cùng hướng $p_k$.
-    \item Tính $p_k^Tq_k$ bằng reduction để có $\alpha_k$. Khi đó có thể
-      cập nhật đồng thời từng cặp $x_{k+1,i}$ và $r_{k+1,i}$.
-    \item Tính $\rho_{k+1}$ bằng reduction để kiểm tra dừng. Nếu tiếp tục,
-      dùng $\beta_k$ để tính đồng thời các thành phần của $p_{k+1}$.
-  \end{itemize}
+  \centering
+  Trong một lần lặp, ta tính song song theo chỉ số $i=1,\ldots,n$.
 
   \medskip
-  Hai phép reduction phải diễn ra lần lượt vì phần dư mới phụ thuộc vào $\alpha_k$.
+  \begin{tikzpicture}[
+    stage/.style={text=UBCblue,font=\small\bfseries,anchor=west,inner sep=0pt},
+    part/.style={draw=UBCblue!75!black,rounded corners=2pt,fill=softblue,
+      font=\fontsize{9.5}{11}\selectfont,minimum width=3.87cm,minimum height=.73cm,align=center,inner sep=2.2pt},
+    value/.style={part,fill=softgold,minimum width=7.42cm},
+    dep/.style={line width=.6pt,draw=UBCblue!72!black,-{Latex[length=4pt]}}]
+    \node[stage] at (0,0) {Tính $q_k=Ap_k$};
+    \node[stage] at (0,-1.18) {Reduction};
+    \node[stage] at (0,-2.52) {Cập nhật $x,r$};
+    \node[stage] at (0,-3.86) {Reduction};
+    \node[stage] at (0,-5.04) {Cập nhật $p$};
+
+    \node[value] (alpha) at (8.70,-1.18)
+      {$p_k^Tq_k=\sum_{i=1}^n p_{k,i}q_{k,i}
+        \quad\Longrightarrow\quad\alpha_k=\rho_k/(p_k^Tq_k)$};
+    \node[value] (rho) at (8.70,-3.86)
+      {$\rho_{k+1}=\sum_{i=1}^n r_{k+1,i}^2
+        \quad\Longrightarrow\quad\beta_k=\rho_{k+1}/\rho_k$};
+
+    \foreach \idx/\x/\offset in {1/4.60/-2.75,i/8.70/0,n/12.80/2.75}{
+      \node[part] (q\idx) at (\x,0)
+        {$q_{k,\idx}=\sum_{j=1}^n a_{\idx j}p_{k,j}$};
+      \node[part,fill=softgreen,minimum height=1.01cm] (pair\idx) at (\x,-2.52)
+        {$x_{k+1,\idx}=x_{k,\idx}+\alpha_k p_{k,\idx}$\\[2pt]
+         $r_{k+1,\idx}=r_{k,\idx}-\alpha_k q_{k,\idx}$};
+      \node[part] (p\idx) at (\x,-5.04)
+        {$p_{k+1,\idx}=r_{k+1,\idx}+\beta_k p_{k,\idx}$};
+      \draw[dep] (q\idx.south) -- ([xshift=\offset cm]alpha.north);
+      \draw[dep] ([xshift=\offset cm]alpha.south) -- (pair\idx.north);
+      \draw[dep] (pair\idx.south) -- ([xshift=\offset cm]rho.north);
+      \draw[dep] ([xshift=\offset cm]rho.south) -- (p\idx.north);
+    }
+  \end{tikzpicture}
+
+  \medskip
+  \small
+  Nếu $\sqrt{\rho_{k+1}}\le\varepsilon\lVert b\rVert_2$, trả về $x_{k+1}$.
+  Chỉ tính $\beta_k$ và $p_{k+1}$ khi cần lặp tiếp.
 \end{frame}
 
 \begin{frame}{CG: PCAM}
   \hidelogo
-  \renewcommand{\arraystretch}{1.30}
-  \begin{tabularx}{\textwidth}{@{}p{0.22\textwidth}>{\raggedright\arraybackslash}X@{}}
+  Mỗi lần lặp cần \textbf{hai phép reduction nối tiếp}. Phép thứ nhất cho $p_k^Tq_k$ để tính $\alpha_k$.\\
+  Phép thứ hai tính $\rho_{k+1}$ từ phần dư mới $r_{k+1}=r_k-\alpha_k q_k$ nên phụ thuộc vào $\alpha_k$.
+
+  \medskip
+  \setlength{\tabcolsep}{4pt}
+  \setlength{\aboverulesep}{1.4pt}
+  \setlength{\belowrulesep}{2pt}
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabularx}{\textwidth}{@{}>{\bfseries}l*{2}{>{\raggedright\arraybackslash}X}@{}}
     \toprule
-    \textbf{P — Phân hoạch} & Chia phép nhân ma trận--vector theo hàng, ba
-    cập nhật vector theo phần tử và hai tích vô hướng thành các tổng cục bộ. \\
+    Bước & \textbf{Tính độ dài bước $\alpha_k$} & \textbf{Cập nhật nghiệm và hướng} \\
     \midrule
-    \textbf{C — Giao tiếp} & Cần đủ $p_k$ để tính $Ap_k$. Tổng $p_k^Tq_k$ dùng để tính $\alpha_k$.
-    Tổng $r_{k+1}^Tr_{k+1}$ dùng để kiểm tra dừng và tính $\beta_k$ nếu còn lặp. \\
+    P — Phân hoạch
+      & Tính riêng từng $q_{k,i}$ từ hàng $i$ của $A$, rồi tính $p_{k,i}q_{k,i}$.
+      & Tách việc cập nhật nghiệm, phần dư và hướng theo chỉ số $i$. \\
     \midrule
-    \textbf{A — Gộp} & Gộp phép tính $q_{k,i}$ với đóng góp
-    $p_{k,i}q_{k,i}$. Gộp cập nhật $x_{k+1,i},r_{k+1,i}$ với
-    $(r_{k+1,i})^2$. \\
+    C — Giao tiếp
+      & Cần đủ $p_k$ để tính $Ap_k$. Sau reduction, ta dùng chung $\alpha_k$.
+      & Dùng $\rho_{k+1}$ để kiểm tra dừng và tính $\beta_k$ nếu còn lặp. Lần lặp sau cần đủ $p_{k+1}$. \\
     \midrule
-    \textbf{M — Ánh xạ} & Phân đều các chỉ số $i$. Mỗi tác vụ tính $q_{k,i}$ và cập nhật các phần tử cùng chỉ số $i$ của nghiệm, phần dư và hướng tìm kiếm. \\
+    A — Gộp
+      & Khi có $q_{k,i}$, cộng ngay $p_{k,i}q_{k,i}$ vào tổng cục bộ.
+      & Cộng dồn $r_{k+1,i}^2$ ngay khi cập nhật nghiệm và phần dư. \\
+    \midrule
+    M — Ánh xạ
+      & Chia đều các hàng của $A$. Có thể chia tiếp theo cột $j$.
+      & Mỗi đơn vị xử lý nhận một dải chỉ số $i$ của cả ba vector. \\
     \bottomrule
   \end{tabularx}
 \end{frame}
 
 \begin{frame}{CG: OpenMP, MPI và CUDA}
+  \hidelogo
   \setlength{\tabcolsep}{3.5pt}
-  \renewcommand{\arraystretch}{1.16}
+  \setlength{\aboverulesep}{1.3pt}
+  \setlength{\belowrulesep}{1.9pt}
+  \renewcommand{\arraystretch}{1.09}
   \begin{tabularx}{\textwidth}{@{}>{\bfseries}l*{3}{>{\raggedright\arraybackslash}X}@{}}
     \toprule
     Bước & \textbf{OpenMP} & \textbf{MPI} & \textbf{CUDA} \\
     \midrule
-    $q_k$
-      & \api{omp for} chia việc tính $q_{k,i}$ và cộng dồn $p_{k,i}q_{k,i}$.
-      & Mỗi tiến trình nhân phần $A$ cục bộ với $p_k$.
-      & Mỗi block tính một $q_{k,i}$. GPU tính tiếp $p_k^Tq_k$. \\
+    $q_k=Ap_k$
+      & \mbox{\api{omp for}} chia các hàng, \mbox{\api{omp simd}} chia các cột.
+      & Nhân các hàng cục bộ của $A$ với toàn bộ $p_k$.
+      & Mỗi block tính một $q_{k,i}$ bằng reduction theo cột. \\
     \midrule
-    $\alpha_k$
-      & \api{omp single} tính $\alpha_k$ sau \api{reduction}.
-      & \api{MPI\_Allreduce} trả $p_k^Tq_k$ để tính $\alpha_k$.
-      & CPU nhận $p_k^Tq_k$ từ GPU rồi tính $\alpha_k$. \\
+    Tính $\alpha_k$
+      & Sau \api{reduction}, tính $\alpha_k$ trong \mbox{\api{omp single}}.
+      & \api{MPI\_Allreduce} trả $p_k^Tq_k$ cho mọi tiến trình.
+      & GPU tính $p_k^Tq_k$ rồi gửi về CPU để tính $\alpha_k$. \\
     \midrule
     $x_{k+1},r_{k+1}$
-      & \api{omp for simd} cập nhật $x,r$. Phép \api{reduction} cho $\rho_{k+1}$.
-      & Cập nhật $x,r$ cục bộ rồi tính $\rho_{k+1}$ bằng \api{MPI\_Allreduce}.
-      & Một kernel cập nhật $x,r$. GPU tính $\rho_{k+1}$ rồi gửi về CPU. \\
+      & \mbox{\api{omp for simd}} cập nhật từng cặp theo $i$.
+      & Mỗi tiến trình cập nhật các cặp cục bộ.
+      & Trong cùng một kernel, mỗi luồng xử lý một cặp. \\
     \midrule
-    $p_{k+1}$
-      & Sau \api{omp single}, các luồng cập nhật $p_{k+1}$.
-      & \api{MPI\_Allgatherv} ghép các phần của $p_{k+1}$.
-      & CPU tính $\beta_k$. GPU cập nhật $p_{k+1}$. \\
+    Kiểm tra
+      & Một luồng kiểm tra $\rho_{k+1}$ sau \api{reduction}.
+      & \api{MPI\_Allreduce} trả $\rho_{k+1}$ cho mọi tiến trình.
+      & GPU tính $\rho_{k+1}$. CPU kiểm tra ngưỡng. \\
+    \midrule
+    Lặp tiếp
+      & Một luồng tính $\beta_k$. Các luồng cập nhật $p_{k+1}$.
+      & \api{MPI\_Allgatherv} ghép đủ $p_{k+1}$ ở mỗi tiến trình.
+      & CPU tính $\beta_k$. GPU cập nhật $p_{k+1}$ theo $i$. \\
     \bottomrule
   \end{tabularx}
+
+  \medskip
+  \textbf{Trả $x$.} OpenMP dùng bộ nhớ chung. MPI dùng \api{MPI\_Gatherv}. CUDA chép $x$ về CPU.
 \end{frame}
 
