@@ -68,3 +68,12 @@ CTest chạy cùng bài kiểm tra với 1, 2, 4 và 8 rank. Dữ liệu có kí
 kiểm tra phân hoạch không đều; ca 8 rank còn kiểm tra rank không có phần tử.
 Các ca oversubscribe chỉ chứng minh tính đúng, không được dùng làm số liệu
 khả năng mở rộng.
+
+## Kết quả trên 16 core vật lý
+
+Chiến dịch Lightning AI đã đo `{1,2,4,6,8,10,12,16}` rank trên ba độ dài
+`2^20`, `2^24`, `2^26`, mỗi cấu hình có một warm-up và năm measurement. MPI
+đạt strong-scaling speedup tốt nhất lần lượt 2,708; 3,625 và 3,383 so với MPI
+một rank, nhưng không nhanh hơn binary tuần tự vì vùng đo gồm cả hai
+`MPI_Scatterv` và `MPI_Allreduce`. Toàn bộ bảng, biểu đồ và phạm vi so sánh nằm
+trong [`dot_product_benchmark.md`](dot_product_benchmark.md).

@@ -1,0 +1,1 @@
+{"dataset_id":"periodic-positive-int-v1-n16777216","solver":"dot_product","backend":"openmp","input_generator":"periodic-positive-int-v1","n":16777216,"threads":2,"mpi_ranks":1,"status":"success","result":402653081,"expected":402653081,"absolute_error":0,"input_generation_ms":287.187637,"solve_ms":9.6852999999999998,"validation_ms":3.0000000000000001e-05,"total_ms":296.884457}

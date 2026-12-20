@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "capture_status": "passed",
+  "captured_at_utc": "2026-12-20T07:08:07Z",
+  "provider": "lightning-ai",
+  "platform": "Studio",
+  "environment_id": "lightning-data-prep-32cpu-dot-product-20261220",
+  "evidence_level": "runtime_measured",
+  "host": {
+    "instance_type": "n2d-standard-32",
+    "cpu_model": "AMD EPYC 7B13",
+    "physical_cores": 16,
+    "logical_cpus": 32,
+    "threads_per_core": 2,
+    "sockets": 1,
+    "numa_nodes": 1,
+    "memory_gib_observed": 125.8
+  },
+  "toolchain": {
+    "operating_system": "Ubuntu 24.04",
+    "cxx": "g++ 13.3.0",
+    "cmake": "3.28.3",
+    "ninja": "1.11.1",
+    "openmp": "4.5",
+    "openmpi": "4.1.6"
+  },
+  "git": {
+    "commit": "81ebcebfad432f939aecdb790ccee803e86d134c",
+    "dirty": false
+  },
+  "build": {
+    "presets": [
+      "cpu-sequential-native-release",
+      "cpu-openmp-native-release",
+      "cpu-mpi-native-release"
+    ],
+    "sequential_native_release_ctest": "2/2 passed",
+    "openmp_native_release_ctest": "2/2 passed",
+    "mpi_native_release_ctest": "6/6 passed"
+  },
+  "execution": {
+    "validation": {
+      "configurations": 10,
+      "warmups_passed": 10,
+      "measurements_passed": 10,
+      "measurements_failed": 0,
+      "raw_jsonl_sha256": "ef2ce141e44010905ff395a43d46385c2d31e7ba717b76f640579dc2d4e55488"
+    },
+    "main": {
+      "campaign_id": "dot-product-lightning-16core-main-v1",
+      "configurations": 51,
+      "warmups_passed": 51,
+      "measurements_passed": 255,
+      "measurements_failed": 0,
+      "unique_run_ids": 306,
+      "raw_jsonl_sha256": "2c49c802a5accc774a6c0cc27a991c42accbb6f153cb2a142200fc6b8e91ecf0"
+    },
+    "correctness": {
+      "maximum_absolute_error": 0,
+      "nonempty_stderr_logs": 0
+    },
+    "download": {
+      "archive_sha256_source_and_local": "afd784af75d1f99553697b3dedb2519ef8b6440bf01f7130151e7cdc573c63e8",
+      "checksum_verified": true
+    },
+    "studio_stopped_after_sync": true,
+    "studio_stopped_confirmed_at_utc": "2026-12-20T07:16:28Z"
+  },
+  "billing": {
+    "listed_credits_per_hour_user_observed": 2.22,
+    "starting_credits_user_observed": null,
+    "ending_credits_user_observed": null,
+    "note": "No balance was read during this run, so actual billing was not inferred."
+  },
+  "evidence": {
+    "environment": "results/verified/lightning-dot-product-cpu/lightning-data-prep-32cpu/81ebcebfad432f939aecdb790ccee803e86d134c/dot-product-lightning-16core-main-v1/environment.json",
+    "report": "human-doc/dot_product_benchmark.md"
+  }
+}

@@ -1,25 +1,60 @@
-\begin{frame}{Tích vô hướng: Cấu hình và kết quả}
+\begin{frame}{Tích vô hướng: Thời gian OpenMP và MPI}
   \hidelogo
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.48\textwidth}
-      \textbf{PLACEHOLDER: Cấu hình đo}
-        \begin{itemize}
-          \item Kích thước vector: \texttt{<bổ sung>}.
-          \item Số thread/rank: \texttt{<bổ sung>}.
-          \item Số thread/block CUDA: \texttt{<bổ sung>}.
-          \item Số lượt làm nóng và số lượt đo: \texttt{<bổ sung>}.
-        \end{itemize}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \textbf{PLACEHOLDER: Kết quả}
-        \begin{itemize}
-          \item Bảng kích thước $\times$ thread/rank.
-          \item Thời gian tuần tự, OpenMP, MPI và CUDA.
-          \item Biểu đồ speedup và efficiency.
-          \item Phân tích chi phí reduction và điểm hòa vốn CPU--GPU.
-        \end{itemize}
-    \end{column}
-  \end{columns}
+  \footnotesize
+  {\centering\textit{FP64; một warm-up và năm lượt đo; thời gian là trung vị \texttt{solve\_ms}.}\par}
+  \vspace{0.12cm}
+  {\centering
+    $n\in\{2^{20},2^{24},2^{26}\}$,
+    số luồng/rank $\in\{1,2,4,6,8,10,12,16\}$.
+    MPI tính cả hai \api{Scatterv} và \api{Allreduce}.\par}
+  \vspace{0.18cm}
+  \setlength{\tabcolsep}{3.6pt}
+  \renewcommand{\arraystretch}{1.16}
+  {\centering\textbf{OpenMP}\par}
+  \begin{table}
+    \centering
+    \begin{tabular}{@{}r|*{9}{r}@{}}
+      \toprule
+      $n$ & Seq. & 1 & 2 & 4 & 6 & 8 & 10 & 12 & 16 \\
+      \midrule
+      $2^{20}$ & 1,017 & 1,030 & 0,709 & \best{0,597} & 0,853 & 1,467 & 0,978 & 2,614 & 1,923 \\
+      $2^{24}$ & 17,952 & 16,896 & 9,615 & 7,350 & 6,772 & 6,892 & 6,130 & \best{5,446} & 6,507 \\
+      $2^{26}$ & 74,955 & 67,047 & 36,471 & 28,655 & 24,812 & 26,582 & 20,484 & 18,570 & \best{16,523} \\
+      \bottomrule
+    \end{tabular}
+  \end{table}
+  \vspace{-0.05cm}
+  {\centering\textbf{MPI}\par}
+  \begin{table}
+    \centering
+    \begin{tabular}{@{}r|*{9}{r}@{}}
+      \toprule
+      $n$ & Seq. & 1 & 2 & 4 & 6 & 8 & 10 & 12 & 16 \\
+      \midrule
+      $2^{20}$ & 1,017 & 11,768 & 7,852 & 5,673 & 5,301 & 4,814 & 4,676 & \best{4,345} & 4,665 \\
+      $2^{24}$ & 17,952 & 223,293 & 131,464 & 87,866 & 74,624 & 71,863 & 63,120 & 70,331 & \best{61,600} \\
+      $2^{26}$ & 74,955 & 863,586 & 538,992 & 370,914 & 310,275 & 280,495 & 264,010 & \best{255,298} & 267,521 \\
+      \bottomrule
+    \end{tabular}
+  \end{table}
+\end{frame}
+
+\begin{frame}{Tích vô hướng: Speedup}
+  \hidelogo
+  \centering
+  \includegraphics[width=.94\textwidth,height=6.15cm,keepaspectratio]{dot-product-scaling-speedup.pdf}
+  \par\footnotesize
+  Ở $2^{26}$, OpenMP đạt $4,058\times$ tại 16 luồng; MPI đạt
+  $3,383\times$ tại 12 rank so với chính MPI một rank.
+\end{frame}
+
+\begin{frame}{Tích vô hướng: Efficiency}
+  \hidelogo
+  \centering
+  \includegraphics[width=.94\textwidth,height=6.15cm,keepaspectratio]{dot-product-scaling-efficiency.pdf}
+  \par\footnotesize
+  Tải lớn giảm chi phí cố định nhưng efficiency vẫn hạ vì băng thông bộ nhớ;
+  MPI còn phải phân phối lại cả hai vector trong mỗi lời gọi.
 \end{frame}
 
 \begin{frame}{OpenMP: Jacobi}

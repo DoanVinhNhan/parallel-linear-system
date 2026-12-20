@@ -85,3 +85,11 @@ Campaign chính có 51 cấu hình, 51 warm-up và 255 measurement. Kết quả 
   worktree không sạch.
 - Speedup thấp không phải lỗi: tích vô hướng có cường độ tính toán thấp và có
   thể bão hòa băng thông bộ nhớ sớm.
+
+## Trạng thái thực hiện
+
+Chiến dịch đã hoàn tất trên commit `81ebceb`: ba preset native Release build
+thành công; CTest đạt 2/2 cho tuần tự, 2/2 cho OpenMP và 6/6 cho MPI;
+validation đạt 10/10; main đạt 255/255 measurement. Archive tải về khớp
+checksum và Studio đã được xác nhận `Stopped`. Kết quả và phân tích nằm trong
+[`dot_product_benchmark.md`](dot_product_benchmark.md).

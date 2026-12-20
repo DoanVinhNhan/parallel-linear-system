@@ -401,7 +401,20 @@ Nhật ký ghi nhận các lượt trao đổi về chọn đề tài và lập 
 - **Phần đã sử dụng** — `apps/dot_product/main.cpp`, `apps/CMakeLists.txt`, `benchmarks/runner/run_dot_product.py`, `plot_dot_product_results.py`, hai campaign `configs/benchmark/dot-product-lightning-16core-*.json`, test runner, README và `human-doc/ke-hoach-dot-product-lightning-16core.md`.
 - **Chỉnh sửa của nhóm** — Benchmark chính chỉ dùng 16 core vật lý đã xác nhận ở phiên trước; không dùng 32 hardware thread. Đầu vào tự sinh thay vì lưu tệp vector lớn, nhưng công thức sinh và tổng tham chiếu được ghi trong campaign/runbook. Thời gian sinh dữ liệu và khởi động tiến trình không được tính vào `solve_ms`.
 - **Kiểm chứng** — Local chạy `py_compile`, `json.tool`, `tests/benchmark_runner_test.py` và `git diff --check`; test xác nhận đúng 10/51 cấu hình, config ID duy nhất và lệnh MPI giữ binding theo core. Vì local thiếu Ninja, dùng `clang++` biên dịch trực tiếp bản tuần tự với cảnh báo ở mức lỗi; smoke test `n=17` và `n=2^20` đều trả `success`, sai số tuyệt đối bằng 0. Không chạy benchmark hiệu năng trên local; OpenMP/MPI runtime, build preset và số liệu chính chờ Lightning.
-- **Commit/issue liên quan** — lastest commit - prepare dot product benchmark
+- **Commit/issue liên quan** — `81ebceb` (prepare dot product benchmark).
+
+## 31. Chạy và báo cáo benchmark tích vô hướng OpenMP/MPI
+
+- **Thời gian** — 20/12/2026.
+- **Người sử dụng** — Đoàn Vĩnh Nhân.
+- **Công cụ/mô hình** — Codex.
+- **Mục đích** — Tự khởi động Lightning AI sau khi mã đã sẵn sàng, kiểm chứng và chạy chiến dịch tích vô hướng OpenMP/MPI, đồng bộ toàn bộ bằng chứng, dừng máy rồi phân tích kết quả.
+- **Prompt chính hoặc bản tóm tắt** — Sau khi chuẩn bị xong, có thể tự bật Lightning và chạy kết quả. Chỉ dùng đúng máy Data prep đã biết, build từ clone sạch, chạy validation trước main, lưu metadata từng nền tảng và không lấy số hiệu năng từ local.
+- **Kết quả** — Khởi động Studio `parallel-linear-system` trên `n2d-standard-32`; API chạy lệnh trả 403 nên dùng SSH key đã cấu hình sẵn. Preflight xác nhận AMD EPYC 7B13, 16 core vật lý/32 hardware thread, một NUMA node và 125,8 GiB RAM. Ba preset native Release build thành công; CTest đạt 2/2 tuần tự, 2/2 OpenMP và 6/6 MPI. Validation đạt 10/10; main đạt 255/255 measurement trong 51 cấu hình, tổng 306 bản ghi. Mọi kết quả có sai số tuyệt đối bằng 0 và stderr rỗng. OpenMP đạt speedup tốt nhất 1,703; 3,297; 4,536 ở `2^20`, `2^24`, `2^26`. MPI đạt strong-scaling speedup tốt nhất 2,708; 3,625; 3,383 so với MPI một rank nhưng không vượt binary tuần tự vì vùng đo gồm hai `Scatterv` và `Allreduce`. Viết báo cáo, metadata và ba biểu đồ SVG; tải archive về, kiểm tra checksum rồi xác nhận Studio `Stopped`.
+- **Phần đã sử dụng** — Kết quả verified `results/verified/lightning-dot-product-cpu/`, metadata `benchmarks/environments/lightning-dot-product-cpu-16-20261220.json`, `human-doc/dot_product_benchmark.md`, ba hình `human-doc/figures/dot-product-*.svg`, tài liệu OpenMP/MPI tích vô hướng, runbook và README.
+- **Chỉnh sửa của nhóm** — `solve_ms` MPI giữ đúng phạm vi end-to-end của API hiện tại: phát kích thước, cấp phát đoạn cục bộ, hai `Scatterv`, tính cục bộ và `Allreduce`; khởi động tiến trình và sinh dữ liệu nằm ngoài. Báo cáo tách speedup so với tuần tự khỏi strong scaling theo mốc một đơn vị xử lý để tránh kết luận sai. Không suy đoán credit vì không đọc số dư đầu/cuối phiên.
+- **Kiểm chứng** — Remote: topology/toolchain đạt preflight; ba preset build và CTest đạt; validation 10/10; main có 51 warm-up, 255 measurement, 306 `run_id` duy nhất, mọi record `success`, sai số tuyệt đối lớn nhất 0, stderr khác rỗng bằng 0. `raw.jsonl` main có SHA-256 `2c49c802...1ecf0`; archive remote/local cùng SHA-256 `afd784af...c63e8`. Local: kiểm tra lại toàn bộ JSONL, JSON metadata, `git diff --check`; ba SVG được tạo lại hai lần với checksum không đổi. SDK xác nhận Studio `Stopped` sau khi đồng bộ.
+- **Commit/issue liên quan** — lastest commit - complete dot product benchmark
 
 
 

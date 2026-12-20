@@ -1,0 +1,713 @@
+{
+  "campaign_id": "dot-product-lightning-16core-main-v1",
+  "cases": [
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "sequential",
+      "block_size": 0,
+      "config_id": "8bb1bfc922f85aa3",
+      "dataset_id": "periodic-positive-int-v1-n1048576",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 1048576,
+      "solver": "dot_product",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 0,
+      "config_id": "63132c462cd85f83",
+      "dataset_id": "periodic-positive-int-v1-n1048576",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 1048576,
+      "solver": "dot_product",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 0,
+      "config_id": "0042807e1e583f82",
+      "dataset_id": "periodic-positive-int-v1-n1048576",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 1048576,
+      "solver": "dot_product",
+      "threads": 2
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 0,
+      "config_id": "5dbca6be52eca460",
+      "dataset_id": "periodic-positive-int-v1-n1048576",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 1048576,
+      "solver": "dot_product",
+      "threads": 4
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 0,
+      "config_id": "3f50dd89a9446f1b",
+      "dataset_id": "periodic-positive-int-v1-n1048576",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 1048576,
+      "solver": "dot_product",
+      "threads": 6
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 0,
+      "config_id": "b8632e9ee1a33321",
+      "dataset_id": "periodic-positive-int-v1-n1048576",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 1048576,
+      "solver": "dot_product",
+      "threads": 8
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 0,
+      "config_id": "c3900a93fb347183",
+      "dataset_id": "periodic-positive-int-v1-n1048576",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 1048576,
+      "solver": "dot_product",
+      "threads": 10
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 0,
+      "config_id": "8d359a0bcb15c254",
+      "dataset_id": "periodic-positive-int-v1-n1048576",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 1048576,
+      "solver": "dot_product",
+      "threads": 12
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 0,
+      "config_id": "3e8665f9a057f9ca",
+      "dataset_id": "periodic-positive-int-v1-n1048576",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 1048576,
+      "solver": "dot_product",
+      "threads": 16
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 0,
+      "config_id": "c9a84683af46ace7",
+      "dataset_id": "periodic-positive-int-v1-n1048576",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 1048576,
+      "ranks": 1,
+      "solver": "dot_product",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 0,
+      "config_id": "89f04aa89d2c13cc",
+      "dataset_id": "periodic-positive-int-v1-n1048576",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 1048576,
+      "ranks": 2,
+      "solver": "dot_product",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 0,
+      "config_id": "ed04ade5fac9100f",
+      "dataset_id": "periodic-positive-int-v1-n1048576",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 1048576,
+      "ranks": 4,
+      "solver": "dot_product",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 0,
+      "config_id": "886e5a2c73845aef",
+      "dataset_id": "periodic-positive-int-v1-n1048576",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 1048576,
+      "ranks": 6,
+      "solver": "dot_product",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 0,
+      "config_id": "8590409ed81f9cac",
+      "dataset_id": "periodic-positive-int-v1-n1048576",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 1048576,
+      "ranks": 8,
+      "solver": "dot_product",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 0,
+      "config_id": "368e10c808eac6eb",
+      "dataset_id": "periodic-positive-int-v1-n1048576",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 1048576,
+      "ranks": 10,
+      "solver": "dot_product",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 0,
+      "config_id": "148614b5d1f0614c",
+      "dataset_id": "periodic-positive-int-v1-n1048576",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 1048576,
+      "ranks": 12,
+      "solver": "dot_product",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 0,
+      "config_id": "17011621da89bf67",
+      "dataset_id": "periodic-positive-int-v1-n1048576",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 1048576,
+      "ranks": 16,
+      "solver": "dot_product",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "sequential",
+      "block_size": 0,
+      "config_id": "3a09e0da29f54fb0",
+      "dataset_id": "periodic-positive-int-v1-n16777216",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 16777216,
+      "solver": "dot_product",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 0,
+      "config_id": "847b9ba17db77525",
+      "dataset_id": "periodic-positive-int-v1-n16777216",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 16777216,
+      "solver": "dot_product",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 0,
+      "config_id": "057dcebf1b25b5e6",
+      "dataset_id": "periodic-positive-int-v1-n16777216",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 16777216,
+      "solver": "dot_product",
+      "threads": 2
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 0,
+      "config_id": "0a5593f26a897f5a",
+      "dataset_id": "periodic-positive-int-v1-n16777216",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 16777216,
+      "solver": "dot_product",
+      "threads": 4
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 0,
+      "config_id": "f816b3c0d0dcf487",
+      "dataset_id": "periodic-positive-int-v1-n16777216",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 16777216,
+      "solver": "dot_product",
+      "threads": 6
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 0,
+      "config_id": "fd782ae58a5ed5fb",
+      "dataset_id": "periodic-positive-int-v1-n16777216",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 16777216,
+      "solver": "dot_product",
+      "threads": 8
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 0,
+      "config_id": "db1b8c54bbb51ff4",
+      "dataset_id": "periodic-positive-int-v1-n16777216",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 16777216,
+      "solver": "dot_product",
+      "threads": 10
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 0,
+      "config_id": "ccd60a52fe8a6094",
+      "dataset_id": "periodic-positive-int-v1-n16777216",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 16777216,
+      "solver": "dot_product",
+      "threads": 12
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 0,
+      "config_id": "28482c727262898a",
+      "dataset_id": "periodic-positive-int-v1-n16777216",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 16777216,
+      "solver": "dot_product",
+      "threads": 16
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 0,
+      "config_id": "7ec1154010df8dd2",
+      "dataset_id": "periodic-positive-int-v1-n16777216",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 16777216,
+      "ranks": 1,
+      "solver": "dot_product",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 0,
+      "config_id": "85d85459c3f75925",
+      "dataset_id": "periodic-positive-int-v1-n16777216",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 16777216,
+      "ranks": 2,
+      "solver": "dot_product",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 0,
+      "config_id": "622eab5bb66bbd30",
+      "dataset_id": "periodic-positive-int-v1-n16777216",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 16777216,
+      "ranks": 4,
+      "solver": "dot_product",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 0,
+      "config_id": "fda99a086a9c0768",
+      "dataset_id": "periodic-positive-int-v1-n16777216",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 16777216,
+      "ranks": 6,
+      "solver": "dot_product",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 0,
+      "config_id": "bb6073e155c15a10",
+      "dataset_id": "periodic-positive-int-v1-n16777216",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 16777216,
+      "ranks": 8,
+      "solver": "dot_product",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 0,
+      "config_id": "3c3214c112c4b8da",
+      "dataset_id": "periodic-positive-int-v1-n16777216",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 16777216,
+      "ranks": 10,
+      "solver": "dot_product",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 0,
+      "config_id": "98dc0c0bfbf0dc3b",
+      "dataset_id": "periodic-positive-int-v1-n16777216",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 16777216,
+      "ranks": 12,
+      "solver": "dot_product",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 0,
+      "config_id": "506fbbc056554a77",
+      "dataset_id": "periodic-positive-int-v1-n16777216",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 16777216,
+      "ranks": 16,
+      "solver": "dot_product",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "sequential",
+      "block_size": 0,
+      "config_id": "19f1ec3846a1854a",
+      "dataset_id": "periodic-positive-int-v1-n67108864",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 67108864,
+      "solver": "dot_product",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 0,
+      "config_id": "f8b7ca49dbfd6011",
+      "dataset_id": "periodic-positive-int-v1-n67108864",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 67108864,
+      "solver": "dot_product",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 0,
+      "config_id": "22ad9274bc2df064",
+      "dataset_id": "periodic-positive-int-v1-n67108864",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 67108864,
+      "solver": "dot_product",
+      "threads": 2
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 0,
+      "config_id": "427d40f72f9ac415",
+      "dataset_id": "periodic-positive-int-v1-n67108864",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 67108864,
+      "solver": "dot_product",
+      "threads": 4
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 0,
+      "config_id": "866616ce8756d2a3",
+      "dataset_id": "periodic-positive-int-v1-n67108864",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 67108864,
+      "solver": "dot_product",
+      "threads": 6
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 0,
+      "config_id": "8fc571e89b5effce",
+      "dataset_id": "periodic-positive-int-v1-n67108864",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 67108864,
+      "solver": "dot_product",
+      "threads": 8
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 0,
+      "config_id": "ce18bdfac4454573",
+      "dataset_id": "periodic-positive-int-v1-n67108864",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 67108864,
+      "solver": "dot_product",
+      "threads": 10
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 0,
+      "config_id": "06287d26556ccac8",
+      "dataset_id": "periodic-positive-int-v1-n67108864",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 67108864,
+      "solver": "dot_product",
+      "threads": 12
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "openmp",
+      "block_size": 0,
+      "config_id": "74398101276f5e20",
+      "dataset_id": "periodic-positive-int-v1-n67108864",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 67108864,
+      "solver": "dot_product",
+      "threads": 16
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 0,
+      "config_id": "05e3ea7d4a25f814",
+      "dataset_id": "periodic-positive-int-v1-n67108864",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 67108864,
+      "ranks": 1,
+      "solver": "dot_product",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 0,
+      "config_id": "1ec72e6a2dde6b76",
+      "dataset_id": "periodic-positive-int-v1-n67108864",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 67108864,
+      "ranks": 2,
+      "solver": "dot_product",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 0,
+      "config_id": "9770876dcf9b723e",
+      "dataset_id": "periodic-positive-int-v1-n67108864",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 67108864,
+      "ranks": 4,
+      "solver": "dot_product",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 0,
+      "config_id": "6d5532be4855110e",
+      "dataset_id": "periodic-positive-int-v1-n67108864",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 67108864,
+      "ranks": 6,
+      "solver": "dot_product",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 0,
+      "config_id": "e31e925a67979cdc",
+      "dataset_id": "periodic-positive-int-v1-n67108864",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 67108864,
+      "ranks": 8,
+      "solver": "dot_product",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 0,
+      "config_id": "27e72094df3842eb",
+      "dataset_id": "periodic-positive-int-v1-n67108864",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 67108864,
+      "ranks": 10,
+      "solver": "dot_product",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 0,
+      "config_id": "57f3e1c4df0adbf6",
+      "dataset_id": "periodic-positive-int-v1-n67108864",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 67108864,
+      "ranks": 12,
+      "solver": "dot_product",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "mpi",
+      "block_size": 0,
+      "config_id": "e176f0a13013efc0",
+      "dataset_id": "periodic-positive-int-v1-n67108864",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 67108864,
+      "ranks": 16,
+      "solver": "dot_product",
+      "threads": 1
+    }
+  ],
+  "config_path": "/teamspace/studios/this_studio/parallel-linear-system-dot-81ebceb/configs/benchmark/dot-product-lightning-16core-main.json",
+  "config_sha256": "28270021679957a7998f2548061e3c2f5b3c47541c7ea4573927886c8bbf1a14",
+  "created_at_utc": "2026-12-20T07:08:07Z",
+  "input_generator": "periodic-positive-int-v1",
+  "mpi_launcher": {
+    "executable": "mpiexec",
+    "extra_args": [
+      "--bind-to",
+      "core",
+      "--map-by",
+      "core"
+    ],
+    "process_count_flag": "-n"
+  },
+  "repetitions": 5,
+  "result_class": "verified",
+  "schema_version": 1,
+  "source_commit": "81ebcebfad432f939aecdb790ccee803e86d134c",
+  "source_dirty": false,
+  "warmups": 1,
+  "workload": "dot_product"
+}

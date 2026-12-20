@@ -80,4 +80,9 @@ Không có giao tiếp giữa các luồng trong lúc xử lý từng phần t�
 
 ## 8. Trạng thái kiểm chứng hiện tại
 
-Trên Lightning AI CPU 4 luồng, bản Release, sanitizer và native Release đều build thành công và đạt 2/2 CTest. Unit test tích vô hướng đạt với 1, 2 và 4 luồng, đồng thời ca sai kích thước vẫn bị từ chối. Chưa có chiến dịch benchmark riêng đủ dài cho tích vô hướng, vì vậy tài liệu chưa khẳng định một hệ số tăng tốc cho bài toán này.
+Chiến dịch riêng trên Lightning AI 16 core vật lý đã hoàn tất 255/255
+measurement OpenMP/MPI ở ba độ dài `2^20`, `2^24`, `2^26`. Với OpenMP, điểm
+tốt nhất lần lượt dùng 4, 12 và 16 luồng; speedup so với binary tuần tự là
+1,703; 3,297 và 4,536. Sai số tuyệt đối của mọi lượt chạy bằng 0. Bảng đầy đủ,
+biểu đồ và phân tích băng thông bộ nhớ nằm trong
+[`dot_product_benchmark.md`](dot_product_benchmark.md).

@@ -132,6 +132,9 @@ Benchmark độc lập cho tích vô hướng OpenMP/MPI dùng vector tự sinh,
 thước từ `2^20` đến `2^26` và cùng dải 1--16 core. Chương trình đo, campaign và
 phạm vi thời gian được mô tả trong
 [`human-doc/ke-hoach-dot-product-lightning-16core.md`](human-doc/ke-hoach-dot-product-lightning-16core.md).
+Chiến dịch đã hoàn tất 255/255 measurement; bảng thời gian, speedup,
+efficiency và phân tích giới hạn nằm trong
+[`human-doc/dot_product_benchmark.md`](human-doc/dot_product_benchmark.md).
 
 ## Build và kiểm thử CUDA trên Lightning AI
 
