@@ -39,16 +39,16 @@
     \begin{column}{0.32\textwidth}
       \textbf{Cholesky}
         \begin{itemize}
-          \item Phân rã block chéo có phần tuần tự.
-          \item Mức song song giảm về cuối.
-          \item Kernel tự viết chưa bằng thư viện tối ưu.
+          \item POTRF tính lần lượt từng cột.
+          \item Số khối cần cập nhật giảm dần.
+          \item Mỗi phép thế phụ thuộc vào các ẩn đã tính.
         \end{itemize}
     \end{column}
   \end{columns}
 
-  \textbf{Mẫu số chung.} Phần tuần tự theo Amdahl, băng thông bộ nhớ, truyền
-  thông tập thể, khởi tạo GPU và truyền dữ liệu đặt trần cho speedup. Thuật
-  toán khác nhau ở giới hạn xuất hiện trước.
+  \bigskip
+  \textbf{Giới hạn chung.} Khi tăng số luồng, phần tuần tự, thời gian chờ dữ liệu
+  và thời gian đồng bộ chiếm tỉ lệ lớn hơn trong tổng thời gian giải.
 \end{frame}
 
 \begin{frame}{Kết luận và hướng phát triển}
@@ -59,14 +59,15 @@
       xạ sang thread OpenMP, rank MPI và block/thread CUDA.
       \item Trên một máy CPU, OpenMP là lựa chọn thực dụng hơn MPI về thời gian
       tuyệt đối. MPI vẫn có giá trị cho thiết kế phân tán và bước tiến tới nhiều máy.
-      \item CUDA đem lại lợi ích rõ khi bài toán đủ lớn. A100 vượt L4 mạnh ở
-      Jacobi và CG, còn Cholesky cần tiếp tục tối ưu các kernel.
-      \item CG nhanh nhất trên ba bộ dữ liệu hiện tại. Cholesky có khả năng mở
-      rộng trên CPU tốt nhất ở bài lớn. Jacobi minh họa rõ nhất cách song song theo hàng.
+      \item Ở $n=9.604$, A100 giải nhanh hơn L4 khoảng $6{,}57$ lần với Jacobi,
+      $5{,}93$ lần với CG và $1{,}42$ lần với Cholesky.
+      \item CG nhanh nhất trên ba bộ dữ liệu đã đo. Ở $n=9.604$, Cholesky
+      tăng tốc tốt nhất với OpenMP, còn Jacobi tăng tốc tốt nhất với MPI.
     \end{enumerate}
   \end{conclusionblock}
 
-  \textbf{Hướng tiếp theo.} Đo độc lập tích vô hướng, MPI trên nhiều máy,
-  nhiều GPU, CUDA Graph, pipelined CG và đối chứng cuBLAS/cuSOLVER. Mỗi mở
-  rộng phải giữ nguyên dữ liệu, ngưỡng đúng và phạm vi đo.
+  \par\vspace{0.35cm}
+  \textbf{Hướng tiếp theo.} Giữ vector trên GPU khi tính nhiều tích vô hướng,
+  đối chiếu với cuBLAS và cuSOLVER, thử CUDA Graph, pipelined CG,
+  MPI trên nhiều máy và tính toán trên nhiều GPU.
 \end{frame}

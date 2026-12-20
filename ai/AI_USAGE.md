@@ -440,7 +440,20 @@ Nhật ký ghi nhận các lượt trao đổi về chọn đề tài và lập 
 - **Phần đã sử dụng** — Kết quả verified `results/verified/lightning-dot-product-gpu/`, metadata `benchmarks/environments/lightning-dot-product-l4-20261220.json`, báo cáo `human-doc/dot_product_gpu_benchmark.md`, bốn hình `human-doc/figures/dot-product-cuda-*.svg`, script vẽ, tài liệu CUDA, runbook và README.
 - **Chỉnh sửa của nhóm** — Speedup chỉ dùng CPU tuần tự trên cùng host L4; không trộn số OpenMP/MPI từ máy Data prep khác. Không tính efficiency theo số CUDA thread. `scalar_sync_ms` là thời gian host chờ scalar sau khi kernel đã được đưa vào stream, nên bao gồm thời gian chờ reduction; `d2h_ms` hiện trùng giá trị này và không được cộng như pha độc lập. Số dư và giá hiện tại không có trong tiến trình remote nên metadata để `null`, không suy đoán từ phiên cũ.
 - **Kiểm chứng** — Remote: preflight đạt; 42/42 target ở hai preset; CTest 3/3 ở hai preset; `memcheck`, `initcheck`, `synccheck` 0 lỗi và `racecheck` 0 hazard; validation 4/4; main 75/75, 90 bản ghi, sai số lớn nhất 0, stderr khác rỗng bằng 0. `raw.jsonl` có SHA-256 `ee9b1137...3052c`; archive remote/local cùng SHA-256 `c4c93cb9...73ef`. Local: kiểm tra lại JSONL/JSON, test runner, `py_compile`, `git diff --check`; bốn SVG tạo lại hai lần có checksum không đổi. Lightning SDK xác nhận Studio chuyển từ `Running` sang `Stopped` sau khi đồng bộ.
-- **Commit/issue liên quan** — lastest commit - complete CUDA dot product benchmark
+- **Commit/issue liên quan** — `d98c739` (complete CUDA dot product benchmark).
+
+## 34. Cập nhật slide Nhóm 29 về thuật toán song song và kết quả thực nghiệm
+
+- **Thời gian** — 20/12/2026.
+- **Người sử dụng** — Đoàn Vĩnh Nhân.
+- **Công cụ/mô hình** — Codex.
+- **Mục đích** — Trình bày cách giải tuần tự, các phép tính độc lập, thiết kế PCAM và kết quả đo cho từng bài toán.
+- **Prompt chính hoặc bản tóm tắt** — Đưa kết quả tích vô hướng vào phần thứ nhất, sắp xếp kết quả của ba bộ giải theo bài toán và làm rõ cách phân rã tiếp phần bù Schur trong PCAM, OpenMP, MPI và CUDA.
+- **Kết quả** — Cập nhật bộ slide Beamer 69 trang, bổ sung kết quả tích vô hướng trên CPU và GPU L4 cùng ba biểu đồ CUDA. Phần Cholesky trình bày cách tìm các khối của L, điều kiện dừng và cách ba phiên bản chuyển từ GEMM sang POTRF ở vòng tiếp theo.
+- **Phần đã sử dụng** — Nguồn LaTeX, biểu đồ và hai bản PDF trong `human-doc/slides-group29/`.
+- **Chỉnh sửa của nhóm** — Nhóm chọn ký hiệu p cho kích thước khối, yêu cầu trình bày Cholesky tuần tự trước Blocked Cholesky và phân biệt các bước phân rã với thế tiến, thế lùi.
+- **Kiểm chứng** — Đối chiếu bảng PCAM và cách xử lý phần bù Schur với `human-doc/cholesky_pcam.md` và ba phiên bản trong `src/cholesky/`. Biên dịch bằng `latexmk`, kiểm tra hình ảnh các trang đã sửa và đối chiếu văn bản trước, sau lần sửa cuối. Chỉ trang 30 và 31 thay đổi trong lần sửa này. Hai bản PDF trùng khớp theo `cmp`.
+- **Commit/issue liên quan** — lastest commit - update group 29 slides with dot product results and blocked Cholesky recursion
 
 
 

@@ -1,193 +1,142 @@
 \section{Conjugate Gradient}
 
-\begin{frame}{CG: Tổng quan}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.54\textwidth}
-      \begin{problemblock}{Hệ SPD và bài toán cực tiểu tương đương}
-        Với $A$ đối xứng xác định dương (SPD), giải $Ax=b$ tương đương tìm
-        cực tiểu duy nhất của
-        \[
-          \begin{aligned}
-            Ax=b &\Longleftrightarrow \nabla f(x)=0,\\
-            f(x)&=\tfrac12x^TAx-b^Tx.
-          \end{aligned}
-        \]
-        CG tiến tới điểm cực tiểu đó theo các hướng liên hợp đối với $A$.
-      \end{problemblock}
-    \end{column}
-    \begin{column}{0.42\textwidth}
-      \textbf{Ý tưởng của CG}
-      \begin{itemize}
-        \item Phần dư $r_k=b-Ax_k$ là hướng ngược với gradient tại $x_k$.
-        \item Hướng mới được tạo sao cho liên hợp đối với $A$, nhờ đó không
-          lặp lại tiến bộ đã đạt ở các hướng trước.
-        \item Mỗi vòng chọn độ dài bước trên hướng hiện tại rồi cập nhật
-          nghiệm, phần dư và hướng kế tiếp.
-      \end{itemize}
-    \end{column}
-  \end{columns}
+\begin{frame}{CG: Bài toán}
+  \begin{problemblock}{Giải hệ $Ax=b$ bằng phương pháp gradient liên hợp}
+    Cho $A\in\mathbb{R}^{n\times n}$ đối xứng xác định dương và $b\in\mathbb{R}^n$ khác $0$.
+    Nghiệm của hệ $Ax=b$ cũng là điểm cực tiểu duy nhất của hàm
+    \[
+      f(x)=\tfrac12 x^TAx-b^Tx,\qquad \nabla f(x)=Ax-b.
+    \]
+    Tại nghiệm $x$, phần dư $r=b-Ax$ bằng $0$ \cite{saad2003,shewchuk1994}.
+  \end{problemblock}
+
+  \par\vspace{0.40cm}
+  \textbf{Phần dư.} Với nghiệm xấp xỉ $x_k$, phần dư $r_k=b-Ax_k$ chính là $-\nabla f(x_k)$.
+
+  \medskip
+  \textbf{Hướng tìm kiếm.} Từ $x_k$, CG đi một bước với hệ số
+  $\alpha_k$ theo hướng $p_k$ để được $x_{k+1}=x_k+\alpha_kp_k$.
+  Các hướng liên hợp đối với $A$ thỏa $p_i^TAp_j=0$ với $i\ne j$ trong số học chính xác.
 \end{frame}
 
-\begin{frame}{CG: Khởi tạo và một vòng tính}
-  \hidelogo
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.46\textwidth}
-      \textbf{Khởi tạo}
-      \begin{enumerate}
-        \item Nhận vế phải $b$ và chọn nghiệm ban đầu $x_0$.
-        \item Tính phần còn sai tại $x_0$: $r_0=b-Ax_0$.
-        \item Lấy hướng tìm kiếm đầu tiên $p_0=r_0$ và đặt
-          $\rho_0=r_0^Tr_0$.
-      \end{enumerate}
-    \end{column}
-    \begin{column}{0.50\textwidth}
-      \textbf{Một vòng tính}
-      \begin{enumerate}
-        \item Nhân ma trận với hướng hiện tại: $q_k=Ap_k$.
-        \item Dùng $\rho_k$ và $p_k^Tq_k$ để tính độ dài bước $\alpha_k$.
-        \item Tạo $x_{k+1}$, $r_{k+1}$ và $\rho_{k+1}=r_{k+1}^Tr_{k+1}$.
-        \item Nếu chưa dừng, tính $\beta_k=\rho_{k+1}/\rho_k$, tạo
-          $p_{k+1}$ rồi lặp.
-      \end{enumerate}
-      Đầu ra là $x_{k+1}$ đầu tiên làm phần dư nhỏ hơn ngưỡng đã chọn
-      \cite{saad2003,shewchuk1994}.
-    \end{column}
-  \end{columns}
-\end{frame}
+\begin{frame}{CG: Khởi tạo và điều kiện dừng}
+  Chọn nghiệm ban đầu $x_0$, ngưỡng sai số $\varepsilon>0$ và số lần lặp tối đa
+  $K_{\max}$. Tính phần dư $r_0=b-Ax_0$.
 
-\begin{frame}{CG: Cập nhật nghiệm}
-  \hidelogo
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.48\textwidth}
-      Ở đầu vòng $k$, thuật toán đã có nghiệm hiện tại $x_k$, phần dư
-      $r_k=b-Ax_k$, hướng tìm kiếm $p_k$ và $\rho_k=r_k^Tr_k$.
+  \bigskip
+  \textbf{Điều kiện dừng.} Chấp nhận nghiệm $x_k$ khi
+  \[
+    \frac{\lVert r_k\rVert_2}{\lVert b\rVert_2}\le\varepsilon.
+  \]
+  Nếu $x_0$ đã đạt ngưỡng, trả về $x_0$.
 
-      \medskip
-      \textbf{1. Đưa hướng qua ma trận}
-      \[
-        q_k=Ap_k.
-      \]
-
-      \textbf{2. Tính độ dài bước}
-      \[
-        \alpha_k=\frac{\rho_k}{p_k^Tq_k}.
-      \]
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \textbf{3. Tạo trạng thái mới}
-      \[
-        \boxed{x_{k+1}=x_k+\alpha_kp_k}
-      \]
-      \[
-        r_{k+1}=r_k-\alpha_kq_k.
-      \]
-      \[
-        \rho_{k+1}=r_{k+1}^Tr_{k+1}.
-      \]
-      Công thức phần dư dùng lại $q_k=Ap_k$, nên không phải nhân lại
-      $Ax_{k+1}$. Kết quả là $(x_{k+1},r_{k+1},\rho_{k+1})$; $\rho_{k+1}$
-      quyết định dừng hay tạo hướng tiếp theo.
-    \end{column}
-  \end{columns}
+  \bigskip
+  \textbf{Khởi tạo vòng lặp.} Nếu cần lặp, chọn hướng đầu tiên $p_0=r_0$.
+  Đặt $\rho_k=r_k^Tr_k=\lVert r_k\rVert_2^2$. Tính $\rho_0=r_0^Tr_0$ để xác định bước đi đầu tiên.
 \end{frame}
 
 \begin{frame}{CG: Thuật toán tuần tự}
-  \hidelogo
-  \small
-  \begin{algorithmblock}{Khởi tạo và lặp Conjugate Gradient}
+  \begin{algorithmblock}{Cập nhật nghiệm theo hướng liên hợp}
+    Bắt đầu với $x_0$, $r_0$, $p_0$ và $\rho_0$ đã tính.
+    Lặp với $k=0,\ldots,K_{\max}-1$.
     \begin{enumerate}
-      \item \textbf{Khởi tạo:}
-        chọn nghiệm ban đầu $x_0$; sai số còn lại là $r_0=b-Ax_0$.
-        Hướng tìm kiếm đầu tiên lấy chính phần dư: $p_0=r_0$, và
-        $\rho_0=r_0^Tr_0$ đo bình phương độ lớn phần dư.
-      \item \textbf{Tính bước đi ở vòng $k$:}
-        tính ảnh của hướng qua ma trận $q_k=Ap_k$, rồi
+      \item \textbf{Tính độ dài bước.} Tính $q_k=Ap_k$ rồi lấy
         $\alpha_k=\rho_k/(p_k^Tq_k)$.
-      \item \textbf{Cập nhật nghiệm và phần dư:}
+      \item \textbf{Cập nhật nghiệm và phần dư.}
         \[
-          \boxed{x_{k+1}=x_k+\alpha_kp_k},\qquad
-          r_{k+1}=r_k-\alpha_kq_k.
+          x_{k+1}=x_k+\alpha_kp_k,\qquad r_{k+1}=r_k-\alpha_kq_k.
         \]
-      \item \textbf{Quyết định dừng:}
-        tính $\rho_{k+1}=r_{k+1}^Tr_{k+1}$. Nếu
-        $\sqrt{\rho_{k+1}}/\lVert b\rVert_2\le\varepsilon$, với $\varepsilon$
-        là ngưỡng sai số, thì trả $\boxed{x=x_{k+1}}$.
-      \item \textbf{Nếu chưa dừng:}
-        hệ số $\beta_k=\rho_{k+1}/\rho_k$ giữ lại phần cần thiết của hướng cũ;
-        tạo $p_{k+1}=r_{k+1}+\beta_kp_k$, rồi tăng $k$.
+      \item \textbf{Kiểm tra dừng.} Tính $\rho_{k+1}=r_{k+1}^Tr_{k+1}$.
+        Nếu $\sqrt{\rho_{k+1}}\le\varepsilon\lVert b\rVert_2$, trả về
+        $\boxed{x=x_{k+1}}$.
+      \item \textbf{Nếu còn lặp}, tính $\beta_k=\rho_{k+1}/\rho_k$ rồi tạo hướng mới
+        $p_{k+1}=r_{k+1}+\beta_kp_k$.
     \end{enumerate}
   \end{algorithmblock}
+
+  \par\vspace{0.40cm}
+  Nếu hết $K_{\max}$ lần lặp mà chưa đạt ngưỡng, trả về xấp xỉ cuối
+  $x_{K_{\max}}$ và báo chưa hội tụ.
 \end{frame}
 
 \begin{frame}{CG: Cấu trúc song song}
   \hidelogo
   \begin{center}
   \begin{tikzpicture}[
-    node distance=.38cm,
-    box/.style={draw,rounded corners,minimum height=.5cm,minimum width=1.95cm,align=center,font=\scriptsize},
+    node distance=.50cm,
+    box/.style={draw,rounded corners,minimum height=.64cm,minimum width=2.48cm,align=center,font=\small},
     every path/.style={-{Latex},thick}]
-    \node[box,fill=softblue] (mv) {$q_k=Ap_k$ theo hàng};
+    \node[box,fill=softblue] (mv) {$q_k=Ap_k$};
     \node[box,right=of mv] (dot1) {$p_k^Tq_k$};
     \node[box,right=of dot1,fill=softred] (alpha) {Tính $\alpha_k$};
     \node[box,right=of alpha] (xr) {Tạo $x_{k+1},r_{k+1}$};
     \node[box,below=of xr] (dot2) {$\rho_{k+1}=r_{k+1}^Tr_{k+1}$};
-    \node[box,left=of dot2,fill=softred] (beta) {Tính $\beta_k$};
+    \node[box,left=of dot2,fill=softred] (beta) {Nếu lặp, tính $\beta_k$};
     \node[box,left=of beta] (p) {Tạo $p_{k+1}$};
-    \draw (mv)--(dot1)--(alpha)--(xr)--(dot2)--(beta)--(p);
+    \draw (mv)--(dot1); \draw (dot1)--(alpha); \draw (alpha)--(xr);
+    \draw (xr)--(dot2); \draw (dot2)--(beta); \draw (beta)--(p);
   \end{tikzpicture}
   \end{center}
   \begin{itemize}
-    \item Các hàng của $q_k=Ap_k$ và các phần tử của $x$, $r$, $p$ được tính đồng thời.
-    \item Tổng $p_k^Tq_k$ phải hoàn tất để tạo $\alpha_k$ trước khi cập nhật
-      $x_{k+1},r_{k+1}$; tổng $r_{k+1}^Tr_{k+1}$ tiếp tục tạo $\beta_k$.
-    \item Khi $\beta_k$ đã có, các phần tử của $p_{k+1}$ được tạo đồng thời,
-      rồi vòng kế tiếp mới bắt đầu.
+    \item Tính đồng thời các thành phần $q_{k,i}$ của $q_k$ bằng cách nhân
+      từng hàng của $A$ với cùng hướng $p_k$.
+    \item Tính $p_k^Tq_k$ bằng reduction để có $\alpha_k$. Khi đó có thể
+      cập nhật đồng thời từng cặp $x_{k+1,i}$ và $r_{k+1,i}$.
+    \item Tính $\rho_{k+1}$ bằng reduction để kiểm tra dừng. Nếu tiếp tục,
+      dùng $\beta_k$ để tính đồng thời các thành phần của $p_{k+1}$.
   \end{itemize}
-  \textbf{Đường găng.} Hai lần hợp nhất tổng nối tiếp nhau. Các phép tính
-  trong từng pha song song được, nhưng pha sau chỉ bắt đầu khi hệ số vô hướng
-  của pha trước đã có.
+
+  \medskip
+  Hai phép reduction phải diễn ra lần lượt vì phần dư mới phụ thuộc vào $\alpha_k$.
 \end{frame}
 
 \begin{frame}{CG: PCAM}
   \hidelogo
-  \small
-  \renewcommand{\arraystretch}{1.42}
-  \begin{tabularx}{\textwidth}{@{}p{0.19\textwidth}>{\raggedright\arraybackslash}X@{}}
+  \renewcommand{\arraystretch}{1.30}
+  \begin{tabularx}{\textwidth}{@{}p{0.22\textwidth}>{\raggedright\arraybackslash}X@{}}
     \toprule
     \textbf{P — Phân hoạch} & Chia phép nhân ma trận--vector theo hàng, ba
     cập nhật vector theo phần tử và hai tích vô hướng thành các tổng cục bộ. \\
     \midrule
-    \textbf{C — Giao tiếp} & Hướng $p_k$ cấp dữ liệu cho $q_k=Ap_k$; tích vô hướng
-    thứ nhất tạo $\alpha_k$, tích thứ hai tạo $\rho_{k+1}$ và từ đó $\beta_k$,
-    rồi mới tạo hướng $p_{k+1}$. \\
+    \textbf{C — Giao tiếp} & Cần đủ $p_k$ để tính $Ap_k$. Tổng $p_k^Tq_k$ dùng để tính $\alpha_k$.
+    Tổng $r_{k+1}^Tr_{k+1}$ dùng để kiểm tra dừng và tính $\beta_k$ nếu còn lặp. \\
     \midrule
     \textbf{A — Gộp} & Gộp phép tính $q_{k,i}$ với đóng góp
-    $p_{k,i}q_{k,i}$; gộp cập nhật $x_{k+1,i},r_{k+1,i}$ với
-    $(r_{k+1,i})^2$. Mỗi miền chỉ xuất một tổng cục bộ. \\
+    $p_{k,i}q_{k,i}$. Gộp cập nhật $x_{k+1,i},r_{k+1,i}$ với
+    $(r_{k+1,i})^2$. \\
     \midrule
-    \textbf{M — Ánh xạ} & Phân dải hàng gần bằng nhau; đơn vị sở hữu hàng
-    cũng cập nhật các phần tử vector tương ứng và tạo tổng cục bộ. \\
+    \textbf{M — Ánh xạ} & Phân đều các chỉ số $i$. Mỗi tác vụ tính $q_{k,i}$ và cập nhật các phần tử cùng chỉ số $i$ của nghiệm, phần dư và hướng tìm kiếm. \\
     \bottomrule
   \end{tabularx}
 \end{frame}
 
 \begin{frame}{CG: OpenMP, MPI và CUDA}
-  \hidelogo
-  \footnotesize
-  Bảng ghép luồng của một vòng CG với API tương ứng: tính $q_k$, chốt
-  $\alpha_k$, cập nhật vector, chốt $\beta_k$, rồi tạo $p_{k+1}$.
-
-  \vspace{0.15cm}
-  \renewcommand{\arraystretch}{1.27}
-  \begin{tabularx}{\textwidth}{@{}c>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+  \setlength{\tabcolsep}{3.5pt}
+  \renewcommand{\arraystretch}{1.16}
+  \begin{tabularx}{\textwidth}{@{}>{\bfseries}l*{3}{>{\raggedright\arraybackslash}X}@{}}
     \toprule
-    & \textbf{OpenMP} & \textbf{MPI} & \textbf{CUDA} \\
+    Bước & \textbf{OpenMP} & \textbf{MPI} & \textbf{CUDA} \\
     \midrule
-    \textbf{Chia việc} & \api{omp for} chia hàng của $Ap$ và các phần tử vector; SIMD tạo tổng cục bộ. & \api{MPI\_Scatterv} giao dải hàng và vế phải; rank giữ các phần tử vector cùng chỉ số. & Một CUDA block tính một hàng của $Ap$; grid một chiều cập nhật vector. \\
-    \textbf{Chốt hệ số} & Reduction tạo hai tích vô hướng; \api{single} tính $\alpha_k,\beta_k$ rồi barrier mở pha kế tiếp. & Mỗi rank tính tổng cục bộ; hai \api{MPI\_Allreduce} tạo cùng hệ số trên mọi rank. & Reduction nhiều tầng tạo tổng; CPU nhận hệ số trước khi phát kernel cập nhật tiếp theo. \\
-    \textbf{Chuẩn bị vòng sau} & Một vùng \api{omp parallel} tồn tại xuyên suốt; thread tiếp tục dùng dải hàng cũ. & \api{MPI\_Allgatherv} ghép hướng $p_{k+1}$ để mọi rank tính được $Ap_{k+1}$. & Tái sử dụng vùng nhớ reduction; kernel gộp các cập nhật vector có cùng miền chỉ số. \\
+    $q_k$
+      & \api{omp for} chia việc tính $q_{k,i}$ và cộng dồn $p_{k,i}q_{k,i}$.
+      & Mỗi tiến trình nhân phần $A$ cục bộ với $p_k$.
+      & Mỗi block tính một $q_{k,i}$. GPU tính tiếp $p_k^Tq_k$. \\
+    \midrule
+    $\alpha_k$
+      & \api{omp single} tính $\alpha_k$ sau \api{reduction}.
+      & \api{MPI\_Allreduce} trả $p_k^Tq_k$ để tính $\alpha_k$.
+      & CPU nhận $p_k^Tq_k$ từ GPU rồi tính $\alpha_k$. \\
+    \midrule
+    $x_{k+1},r_{k+1}$
+      & \api{omp for simd} cập nhật $x,r$. Phép \api{reduction} cho $\rho_{k+1}$.
+      & Cập nhật $x,r$ cục bộ rồi tính $\rho_{k+1}$ bằng \api{MPI\_Allreduce}.
+      & Một kernel cập nhật $x,r$. GPU tính $\rho_{k+1}$ rồi gửi về CPU. \\
+    \midrule
+    $p_{k+1}$
+      & Sau \api{omp single}, các luồng cập nhật $p_{k+1}$.
+      & \api{MPI\_Allgatherv} ghép các phần của $p_{k+1}$.
+      & CPU tính $\beta_k$. GPU cập nhật $p_{k+1}$. \\
     \bottomrule
   \end{tabularx}
-
 \end{frame}
 

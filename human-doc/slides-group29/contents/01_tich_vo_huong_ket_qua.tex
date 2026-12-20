@@ -1,0 +1,168 @@
+\begin{frame}{Tích vô hướng: Cấu hình và cách tính}
+  \hidelogo
+  \small
+  \setlength{\abovedisplayskip}{3pt}
+  \setlength{\belowdisplayskip}{3pt}
+  \setlength{\abovedisplayshortskip}{3pt}
+  \setlength{\belowdisplayshortskip}{3pt}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \textbf{Dữ liệu và các lượt đo}\par
+      \rule{\linewidth}{0.4pt}
+      \[
+        a_i=1+(i\bmod 7),\qquad b_i=1+(i\bmod 11).
+      \]
+      Hai vector dùng FP64, với
+      \[
+        n\in\{2^{20},2^{24},2^{26}\}.
+      \]
+      Gọi $p$ là số luồng OpenMP hoặc số MPI rank; $q$ là số CUDA
+      thread/block:
+      \[
+        \begin{aligned}
+          p&\in\{1,2,4,6,8,10,12,16\},\\
+          q&\in\{64,128,256,512\}.
+        \end{aligned}
+      \]
+      Sau một lượt làm nóng, mỗi cấu hình được đo năm lần:
+      \[
+        t_p=\operatorname{median}\bigl(t_p^{(1)},\ldots,t_p^{(5)}\bigr).
+      \]
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \textbf{Các đại lượng được báo cáo}\par
+      \rule{\linewidth}{0.4pt}
+      So với bản tuần tự và so trong cùng mô hình:
+      \[
+        S_p^{\mathrm{seq}}=\frac{t_{\mathrm{seq}}}{t_p},\qquad
+        S_p^{\mathrm{scale}}=\frac{t_1}{t_p},\qquad
+        E_p=\frac{S_p^{\mathrm{scale}}}{p}.
+      \]
+      Với CUDA, $t_{\mathrm{solve}}$ chỉ gồm reduction và nhận scalar;
+      $t_{\mathrm{call}}$ tính toàn bộ lời gọi từ dữ liệu trên host:
+      \[
+        S_{\mathrm{solve}}=\frac{t_{\mathrm{seq}}}{t_{\mathrm{solve}}},\qquad
+        S_{\mathrm{call}}=\frac{t_{\mathrm{seq}}}{t_{\mathrm{call}}}.
+      \]
+      Vì hai vector FP64 cần đọc $16n$ byte,
+      \[
+        B_{\mathrm{eff}}=\frac{16n}{t_{\mathrm{solve}}\,10^6}\ \text{GB/s},
+      \]
+      trong đó $t_{\mathrm{solve}}$ tính bằng mili giây.
+    \end{column}
+  \end{columns}
+  \vspace{0.04cm}
+  \scriptsize
+  \textbf{Phạm vi đo.} OpenMP đo vòng reduction. MPI tính hai \api{Scatterv},
+  tích cục bộ, \api{Allreduce} và lấy thời gian lớn nhất giữa các rank.
+\end{frame}
+
+\begin{frame}{Thời gian OpenMP và MPI}
+  \hidelogo
+  \footnotesize
+  \begin{minipage}{0.96\textwidth}
+  \raggedright
+  \textit{FP64, đơn vị ms, trung vị của năm lượt đo.}\par
+  \vspace{0.14cm}
+  \setlength{\tabcolsep}{3.6pt}
+  \renewcommand{\arraystretch}{1.10}
+  \textbf{OpenMP}\par
+  \begin{table}
+    \raggedright
+    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}r|*{9}{r}@{}}
+      \toprule
+      $n$ & Tuần tự & 1 & 2 & 4 & 6 & 8 & 10 & 12 & 16 \\
+      \midrule
+      $2^{20}$ & 1,017 & 1,030 & 0,709 & \best{0,597} & 0,853 & 1,467 & 0,978 & 2,614 & 1,923 \\
+      $2^{24}$ & 17,952 & 16,896 & 9,615 & 7,350 & 6,772 & 6,892 & 6,130 & \best{5,446} & 6,507 \\
+      $2^{26}$ & 74,955 & 67,047 & 36,471 & 28,655 & 24,812 & 26,582 & 20,484 & 18,570 & \best{16,523} \\
+      \bottomrule
+    \end{tabular*}
+  \end{table}
+  \vspace{-0.08cm}
+  \textbf{MPI}\par
+  \begin{table}
+    \raggedright
+    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}r|*{9}{r}@{}}
+      \toprule
+      $n$ & Tuần tự & 1 & 2 & 4 & 6 & 8 & 10 & 12 & 16 \\
+      \midrule
+      $2^{20}$ & 1,017 & 11,768 & 7,852 & 5,673 & 5,301 & 4,814 & 4,676 & \best{4,345} & 4,665 \\
+      $2^{24}$ & 17,952 & 223,293 & 131,464 & 87,866 & 74,624 & 71,863 & 63,120 & 70,331 & \best{61,600} \\
+      $2^{26}$ & 74,955 & 863,586 & 538,992 & 370,914 & 310,275 & 280,495 & 264,010 & \best{255,298} & 267,521 \\
+      \bottomrule
+    \end{tabular*}
+  \end{table}
+  \end{minipage}
+\end{frame}
+
+\begin{frame}{Tích vô hướng: Strong scaling trên CPU}
+  \hidelogo
+  \centering
+  \includegraphics[width=.94\textwidth,height=6.15cm,keepaspectratio]{dot-product-scaling-speedup.pdf}
+  \par\footnotesize
+  Ở $2^{26}$, OpenMP đạt $4,058\times$ tại 16 luồng; MPI đạt
+  $3,383\times$ tại 12 rank so với chính MPI một rank.
+\end{frame}
+
+\begin{frame}{Tích vô hướng: Hiệu suất trên CPU}
+  \hidelogo
+  \centering
+  \includegraphics[width=.94\textwidth,height=6.15cm,keepaspectratio]{dot-product-scaling-efficiency.pdf}
+  \par\footnotesize
+  Mỗi phần tử chỉ tạo hai phép toán nhưng đọc 16 byte. Băng thông bộ nhớ vì
+  thế bão hòa trước số lõi; MPI còn phân phối lại cả hai vector trong mỗi lời gọi.
+\end{frame}
+
+\begin{frame}{Tích vô hướng: CUDA trên L4}
+  \hidelogo
+  \small
+  {\centering\textit{FP64; trung vị \texttt{solve\_ms}; CPU tuần tự và CUDA chạy trên cùng Studio L4.}\par}
+  \vspace{0.18cm}
+  \begin{table}
+    \centering
+    \setlength{\tabcolsep}{6.2pt}
+    \renewcommand{\arraystretch}{1.28}
+    \begin{tabular}{@{}rrrrrrr@{}}
+      \toprule
+      $n$ & CPU tuần tự & 64 & 128 & 256 & 512 & $S_{\mathrm{solve}}$ tốt nhất \\
+      \midrule
+      $2^{20}$ & 1,769 & \best{0,236} & 0,278 & 0,260 & 0,241 & 7,512 \\
+      $2^{24}$ & 28,931 & \best{1,291} & 1,301 & 1,327 & 1,294 & 22,405 \\
+      $2^{26}$ & 117,036 & \best{4,364} & 4,408 & 4,479 & 4,424 & 26,819 \\
+      \bottomrule
+    \end{tabular}
+  \end{table}
+
+  \textbf{Kết quả.} 64 thread/block cho trung vị thấp nhất ở cả ba kích
+  thước. Tại $2^{26}$, cấu hình chậm nhất chỉ hơn cấu hình nhanh nhất khoảng
+  2,6\%; kernel đã gần vùng giới hạn bởi băng thông hơn là số thread/block.
+\end{frame}
+
+\begin{frame}{Tích vô hướng: Hai phạm vi speedup CUDA}
+  \hidelogo
+  \centering
+  \includegraphics[width=.96\textwidth,height=6.15cm,keepaspectratio]{dot-product-cuda-speedup.pdf}
+  \par\footnotesize
+  Phần reduction đạt $26{,}819\times$ ở $2^{26}$. Khi tính cả khởi tạo CUDA,
+  cấp phát và truyền dữ liệu, toàn bộ lời gọi vẫn chậm hơn CPU tuần tự.
+\end{frame}
+
+\begin{frame}{Tích vô hướng: Băng thông và chi phí lời gọi}
+  \hidelogo
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=5.35cm,keepaspectratio]{dot-product-cuda-bandwidth.pdf}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=5.35cm,keepaspectratio]{dot-product-cuda-phases.pdf}
+    \end{column}
+  \end{columns}
+  \vspace{0.05cm}
+  \footnotesize
+  Ở $2^{26}$, kernel đạt 246,0 GB/s và chạy 4,364 ms, trong khi truyền H2D
+  mất 232,489 ms. CUDA có lợi khi vector và vùng nhớ được giữ lại trên GPU
+  qua nhiều phép toán, như trong CG.
+\end{frame}

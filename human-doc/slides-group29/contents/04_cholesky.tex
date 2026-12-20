@@ -1,196 +1,276 @@
-\section{Blocked Cholesky}
+\section{Cholesky}
 
-\begin{frame}{Blocked Cholesky: Tổng quan}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.49\textwidth}
-      \begin{problemblock}{Phân rã Cholesky và hai phép thế}
-        Với ma trận $A$ đối xứng xác định dương (SPD), tìm ma trận tam giác
-        dưới $L$ sao cho
-        \[
-          A=LL^T.
-        \]
-        Sau đó giải lần lượt $Ly=b$ và $L^Tx=y$ \cite{golub2013}.
-      Phân rã chiếm $O(n^3)$; hai phép thế tam giác chiếm $O(n^2)$.
-      \end{problemblock}
-    \end{column}
-    \begin{column}{0.47\textwidth}
-      \textbf{Ý tưởng chia block}
+\begin{frame}{Cholesky: Thuật toán tuần tự}
+  \begin{problemblock}{Giải hệ $Ax=b$ bằng phân rã Cholesky}
+    Cho $A\in\mathbb{R}^{n\times n}$ và $b\in\mathbb{R}^n$. Ta tìm nghiệm $x$
+    qua ba bước \cite{golub2013}.
+    \begin{enumerate}
+      \item \textbf{Phân rã.} Từ $A$, tìm ma trận tam giác dưới $L$ có đường
+        chéo dương sao cho $A=LL^T$. Khi đó $Ax=b$ trở thành $L(L^Tx)=b$.
+      \item \textbf{Thế tiến.} Đặt $y=L^Tx$. Giải $Ly=b$ để tìm $y_1,\ldots,y_n$.
+      \item \textbf{Thế lùi.} Giải $L^Tx=y$ để tìm $x_n,\ldots,x_1$ và trả về $x$.
+    \end{enumerate}
+  \end{problemblock}
 
-        Chia $A$ thành các ma trận con kích thước $B\times B$; $B$ là kích
-        thước block được chọn khi cài đặt. Đẳng thức $A=LL^T$ vẫn đúng khi
-        viết theo ma trận con, nên có thể giải lần lượt:
-        \begin{enumerate}
-          \item phân rã block trên đường chéo;
-          \item tính cột block bên dưới;
-          \item cập nhật phần ma trận còn lại.
-        \end{enumerate}
-    \end{column}
-  \end{columns}
+  \par\vspace{0.40cm}
+  \textbf{Điều kiện áp dụng.} $A$ đối xứng xác định dương (SPD), tức là
+  $A=A^T$ và $v^TAv>0$ với mọi $v\in\mathbb{R}^n$ khác $0$.
+
+  \medskip
+  \textbf{Chi phí tính toán.} Phân rã $A$ cần $O(n^3)$ phép toán.
+  Khi đã có $L$, mỗi vế phải $b$ chỉ cần hai phép thế với tổng chi phí $O(n^2)$.
 \end{frame}
 
-\begin{frame}{Blocked Cholesky: Cơ sở phân rã block}
-  \hidelogo
-  Tách cùng $B$ hàng và $B$ cột đầu trong $A$ và $L$. Khi đó đẳng thức
-  $A=LL^T$ trở thành các đẳng thức giữa những block cùng vị trí.
-
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.43\textwidth}
-      \begin{center}
-      \begin{tikzpicture}[x=.84cm,y=.84cm,font=\scriptsize]
-        \node[font=\small\bfseries] at (1.2,2.75) {$A$};
-        \fill[red!14] (0,1.5) rectangle (.9,2.4);
-        \fill[blue!10] (.9,1.5) rectangle (2.4,2.4);
-        \fill[blue!10] (0,0) rectangle (.9,1.5);
-        \fill[gray!12] (.9,0) rectangle (2.4,1.5);
-        \draw[thick] (0,0) rectangle (2.4,2.4);
-        \draw[thick] (.9,0)--(.9,2.4); \draw[thick] (0,1.5)--(2.4,1.5);
-        \node at (.45,1.95) {$A_{11}$};
-        \node at (1.65,1.95) {$A_{21}^{T}$};
-        \node at (.45,.75) {$A_{21}$};
-        \node at (1.65,.75) {$A_{22}$};
-        \draw[thin] (0,2.4)--(0,2.58);
-        \draw[thin] (.9,2.4)--(.9,2.58);
-        \draw[<->] (0,2.58)--(.9,2.58)
-          node[midway,above=1pt,font=\scriptsize] {$B$ cột};
-        \draw[thin] (0,2.4)--(-.20,2.4);
-        \draw[thin] (0,1.5)--(-.20,1.5);
-        \draw[<->] (-.20,2.4)--(-.20,1.5);
-        \node[rotate=90,font=\scriptsize] at (-.52,1.95) {$B$ hàng};
-        \node[font=\small\bfseries] at (4.15,2.75) {$L$};
-        \fill[red!14] (2.95,1.5) rectangle (3.85,2.4);
-        \fill[white] (3.85,1.5) rectangle (5.35,2.4);
-        \fill[blue!10] (2.95,0) rectangle (3.85,1.5);
-        \fill[gray!12] (3.85,0) rectangle (5.35,1.5);
-        \draw[thick] (2.95,0) rectangle (5.35,2.4);
-        \draw[thick] (3.85,0)--(3.85,2.4); \draw[thick] (2.95,1.5)--(5.35,1.5);
-        \node at (3.40,1.95) {$L_{11}$};
-        \node at (4.60,1.95) {$0$};
-        \node at (3.40,.75) {$L_{21}$};
-        \node at (4.60,.75) {$L_{22}$};
-      \end{tikzpicture}
-      \end{center}
-    \end{column}
-    \begin{column}{0.54\textwidth}
-      Ba quan hệ thu được là:
-      \begin{enumerate}
-        \item $A_{11}=L_{11}L_{11}^T$: phân rã $A_{11}$ để có $L_{11}$.
-        \item $A_{21}=L_{21}L_{11}^T$: dùng $L_{11}$ để giải ra $L_{21}$.
-        \item $S=A_{22}-L_{21}L_{21}^T=L_{22}L_{22}^T$: cập nhật block còn
-          lại rồi tiếp tục phân rã để có $L_{22}$.
-      \end{enumerate}
-    \end{column}
-  \end{columns}
-
-  \vspace{0.25cm}
-  \textbf{Tính chất bảo toàn.}
-  Vì $A$ SPD nên $A_{11}$ và phần bù Schur
-  $S=A_{22}-L_{21}L_{21}^{T}$ cũng SPD. Do đó tiếp tục áp dụng ba bước phân
-  rã, giải và cập nhật trên $S$ cho tới khi tạo đủ ma trận tam giác dưới $L$.
+\begin{frame}{Cholesky: Thuật toán tuần tự}
+  \setlength{\abovedisplayskip}{5pt}
+  \setlength{\belowdisplayskip}{5pt}
+  \textbf{Tính $L$ từ $A$.} Gọi $a_{ij}$ và $\ell_{ij}$ là các phần tử của $A$ và $L$.
+  Với $i\ge j$, từ $A=LL^T$ ta có
+  \[
+    a_{ij}=(LL^T)_{ij}=\sum\nolimits_{k=1}^{j-1}\ell_{ik}\ell_{jk}+\ell_{ij}\ell_{jj}.
+  \]
+  Với $j=1,\ldots,n$, dùng các cột đã tính để tìm cột $j$ theo hai bước.
+  \begin{enumerate}
+    \item \textbf{Trên đường chéo} ($i=j$), lấy căn dương
+      \[
+        \ell_{jj}=\sqrt{a_{jj}-\sum\nolimits_{k=1}^{j-1}\ell_{jk}^{\,2}}.
+      \]
+    \item \textbf{Dưới đường chéo} ($i=j+1,\ldots,n$), chia cho $\ell_{jj}$ vừa tìm được
+      \[
+        \ell_{ij}=\frac{a_{ij}-\sum_{k=1}^{j-1}\ell_{ik}\ell_{jk}}{\ell_{jj}}.
+      \]
+  \end{enumerate}
+  Ở cột đầu tiên, tổng bằng $0$ nên $\ell_{11}=\sqrt{a_{11}}$ và
+  $\ell_{i1}=a_{i1}/\ell_{11}$ với $i>1$.
 \end{frame}
 
-\begin{frame}{Blocked Cholesky: Thuật toán tuần tự}
-  \hidelogo
-  \small
-  Tiếp nối phép chia ở trang trước, một vòng xử lý trực tiếp ba block
-  $A_{11}$, $A_{21}$ và $A_{22}$ để tạo các block tương ứng của $L$:
+\begin{frame}{Cholesky: Thuật toán tuần tự}
+  \textbf{Đầu vào.} Ma trận $A$ đối xứng xác định dương cấp $n$ và vế phải $b$.
 
-  \vspace{0.14cm}
-  \renewcommand{\arraystretch}{1.25}
-  \begin{tabularx}{\linewidth}{@{}p{0.19\linewidth}>{\raggedright\arraybackslash}X>{\centering\arraybackslash}p{0.30\linewidth}@{}}
+  \medskip
+  \setlength{\tabcolsep}{5pt}
+  \renewcommand{\arraystretch}{1.40}
+  \begin{tabularx}{\linewidth}{@{}>{\bfseries}l>{\raggedright\arraybackslash}X@{}}
     \toprule
-    \textbf{Bước} & \textbf{Đầu vào và kết quả tạo ra} & \textbf{Quan hệ phải thỏa} \\
+    Bước & \textbf{Trình tự tính toán} \\
     \midrule
-    1. POTRF & Phân rã block chéo $A_{11}$ để tạo block tam giác
-      $L_{11}$ của nhân tử $L$. & $A_{11}=L_{11}L_{11}^T$ \\
+    1. Phân rã
+      & \textbf{Với từng cột $j$ từ $1$ đến $n$}, tính $\ell_{jj}$ từ các cột trước.\par
+        Sau đó, với $i=j+1,\ldots,n$, tính lần lượt từng $\ell_{ij}$ bằng
+        cách trừ tổng các tích rồi chia cho $\ell_{jj}$. Đặt $\ell_{ij}=0$ khi $i<j$. \\
     \midrule
-    2. TRSM & Dùng $A_{21}$ và $L_{11}$ vừa có để giải block dưới đường chéo
-      $L_{21}$. & $L_{21}L_{11}^T=A_{21}$ \\
+    \addlinespace[2pt]
+    2. Thế tiến
+      & Giải $Ly=b$. Với $i=1,\ldots,n$, tính
+        $\displaystyle y_i=\frac{b_i-\sum_{j=1}^{i-1}\ell_{ij}y_j}{\ell_{ii}}$. \\[5pt]
     \midrule
-    3. GEMM & Trừ đóng góp của cột block mới khỏi $A_{22}$ để tạo phần bù
-      Schur $S$. & $S=A_{22}-L_{21}L_{21}^T$ \\
+    \addlinespace[2pt]
+    3. Thế lùi
+      & Giải $L^Tx=y$. Với $i=n,\ldots,1$, tính
+        $\displaystyle x_i=\frac{y_i-\sum_{j=i+1}^{n}\ell_{ji}x_j}{\ell_{ii}}$. \\[5pt]
     \bottomrule
   \end{tabularx}
 
-  \vspace{0.22cm}
-  Sau bước 3, $S=L_{22}L_{22}^T$ là bài toán Cholesky nhỏ hơn. Tiếp tục
-  chia $S$ theo cùng cách và lặp ba bước trên; các block $L_{11}$, $L_{21}$
-  tạo ở mỗi vòng được ghép thành ma trận tam giác dưới $L$ thỏa $A=LL^T$.
+  \medskip
+  \textbf{Đầu ra.} Vector nghiệm $x=(x_1,\ldots,x_n)^T$ của hệ $Ax=b$.
 \end{frame}
 
-\begin{frame}{Blocked Cholesky: Cấu trúc song song}
-  \hidelogo
-  \small
-  Các miền $A_{21}$ và $A_{22}$ tiếp tục được lát thành các block $B\times B$;
-  vì vậy một vòng có một POTRF, nhiều TRSM và nhiều GEMM độc lập.
+\begin{frame}{Cholesky: Thuật toán song song (Blocked Cholesky)}
+  Ở bước phân rã, Cholesky tuần tự tính từng cột của $L$. Blocked Cholesky tính tối đa $p$ cột mỗi lần.
+  Ta tách $p$ hàng và $p$ cột đầu của $A$ và $L$ để viết $A=LL^T$ theo khối.
+
+  \medskip
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \centering
+      \begin{tikzpicture}[x=.68cm,y=.68cm,
+          dim/.style={thin,<->,>=Latex}]
+        \foreach \offset/\mat in {0/A,4.65/L}{
+          \begin{scope}[shift={(\offset,0)}]
+            \node at (2.38,4.40) {$\mat$};
+            \fill[softgold] (0,3) rectangle (1,4);
+            \fill[softblue] (0,0) rectangle (1,3);
+            \fill[softgreen] (1,0) rectangle (4,3);
+            \draw[thick] (0,0) rectangle (4,4);
+            \draw[thick] (1,0)--(1,4) (0,3)--(4,3);
+            \node at (.5,3.5) {$\mat_{11}$};
+            \node at (.5,1.5) {$\mat_{21}$};
+            \node at (2.5,1.5) {$\mat_{22}$};
+          \end{scope}
+        }
+        \node at (2.5,3.5) {$A_{21}^T$};
+        \node at (7.15,3.5) {$0$};
+        \draw[thin] (0,4)--(0,4.30) (1,4)--(1,4.30);
+        \draw[dim] (0,4.30)--(1,4.30) node[midway,above=1pt] {$p$ cột};
+        \draw[thin] (0,4)--(-.30,4) (0,3)--(-.30,3);
+        \draw[dim] (-.30,4)--(-.30,3);
+        \node[rotate=90] at (-.83,3.5) {$p$ hàng};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \raggedright
+      \textbf{Khối $L_{11}$.} Do $p$ hàng đầu của $L$ có dạng
+      $[L_{11}\;\;0]$, ta có $A_{11}=L_{11}L_{11}^T$.
+      Phân rã Cholesky của $A_{11}$ cho ta khối tam giác dưới $L_{11}$ cỡ $p\times p$.
+
+      \medskip
+      \textbf{Khối $L_{21}$.} Ta giải $L_{21}L_{11}^T=A_{21}$ song song
+      theo $n-p$ hàng. Mỗi hàng của $L_{21}$ chỉ phụ thuộc vào $L_{11}$ và hàng tương ứng của $A_{21}$.
+    \end{column}
+  \end{columns}
+
+  \medskip
+  \setlength{\abovedisplayskip}{5pt}
+  \setlength{\belowdisplayskip}{5pt}
+  \textbf{Khối $L_{22}$.} Từ $A_{22}=L_{21}L_{21}^T+L_{22}L_{22}^T$, ta tính phần bù Schur của $A_{11}$ trong $A$
+  \[
+    S=A_{22}-L_{21}L_{21}^T=L_{22}L_{22}^T.
+  \]
+  Do $S$ vẫn đối xứng xác định dương, ta áp dụng lại thuật toán trên cho $S$ để tìm $L_{22}$.
+\end{frame}
+
+\begin{frame}{Cholesky: Thuật toán song song (Blocked Cholesky)}
+  Gọi $u_i$ và $v_i$ lần lượt là hàng thứ $i$ của $L_{21}$ và $A_{21}$. Ký hiệu $s_{ij}$ là phần tử $(i,j)$ của $S$.
+
   \begin{center}
   \begin{tikzpicture}[
-    node distance=.42cm and .75cm,
-    box/.style={draw,rounded corners,minimum width=2.05cm,minimum height=.58cm,align=center,font=\scriptsize},
-    every path/.style={-{Latex},thick}]
-    \node[box,fill=softred] (d) {POTRF: $A_{11}\to L_{11}$};
-    \node[box,below left=of d] (t0) {TRSM: dải 1 của $A_{21}$};
-    \node[box,below=of d] (t1) {TRSM: dải 2 của $A_{21}$};
-    \node[box,below right=of d] (tp) {TRSM: dải cuối của $A_{21}$};
-    \node[box,below=.64cm of t0] (u0) {GEMM: block 1 của $A_{22}$};
-    \node[box,below=.64cm of t1] (u1) {GEMM: block 2 của $A_{22}$};
-    \node[box,below=.64cm of tp] (up) {GEMM: block cuối của $A_{22}$};
-    \node[box,fill=softred,below=.45cm of u1] (next) {POTRF: block chéo đầu của $S$};
-    \draw (d)--(t0); \draw (d)--(t1); \draw (d)--(tp);
-    \draw (t0)--(u0); \draw (t1)--(u1); \draw (tp)--(up);
-    \draw (u0)--(next); \draw (u1)--(next); \draw (up)--(next);
+    box/.style={draw=UBCblue!75!black,rounded corners=2pt,minimum height=.76cm,
+      minimum width=1.68cm,inner xsep=5pt},
+    stage/.style={anchor=west,font=\bfseries,text=UBCblue,inner sep=0pt},
+    explain/.style={anchor=west,text width=6.7cm,align=left,inner sep=0pt},
+    dep/.style={-{Latex},thick,draw=UBCblue!70!black}]
+    \node[stage] at (0,0) {POTRF};
+    \node[stage] at (0,-1.55) {TRSM};
+    \node[stage] at (0,-3.10) {GEMM};
+    \node[box,fill=softgold] (diag) at (4.63,0) {$A_{11}\longrightarrow L_{11}$};
+    \node[box,fill=softblue] (u) at (3.58,-1.55) {$u_j$};
+    \node[box,fill=softblue] (v) at (5.68,-1.55) {$u_i$};
+    \node[box,fill=softgreen] (a) at (2.53,-3.10) {$s_{jj}$};
+    \node[box,fill=softgreen] (c) at (4.63,-3.10) {$s_{ij}$};
+    \node[box,fill=softgreen] (b) at (6.73,-3.10) {$s_{ii}$};
+    \draw[dep] (diag)--(u); \draw[dep] (diag)--(v);
+    \draw[dep] (u)--(a); \draw[dep] (u)--(c);
+    \draw[dep] (v)--(c); \draw[dep] (v)--(b);
+    \node[explain] at (8.03,0)
+      {\textbf{Phân rã khối chéo}\\
+       Tính $L_{11}$ theo từng cột từ $A_{11}$.};
+    \node[explain] at (8.03,-1.55)
+      {\textbf{Giải song song $n-p$ hệ tam giác}\\
+       Tìm từng $u_i$ từ $L_{11}u_i^T=v_i^T$.};
+    \node[explain] at (8.03,-3.10)
+      {\textbf{Cập nhật song song các $s_{ij}$}\\
+       $s_{ij}=(A_{22})_{ij}-u_i u_j^T$ với $i\ge j$.};
   \end{tikzpicture}
   \end{center}
-  \begin{itemize}
-    \item POTRF tạo $L_{11}$; các TRSM dùng chung $L_{11}$ để đồng thời tạo
-      những dải khác nhau của $L_{21}$.
-    \item Khi $L_{21}$ đã hoàn tất, các GEMM đồng thời cập nhật những block
-      khác nhau của $A_{22}$ để tạo $S$.
-    \item POTRF trên block chéo đầu của $S$ chỉ chạy sau khi block đó nhận đủ cập nhật.
-  \end{itemize}
+
+  Với $i>j$, ta cần cả $u_i$ và $u_j$ để tính $s_{ij}$, còn $s_{ii}$ và $s_{jj}$ chỉ cần một hàng tương ứng.
+  Khi đã có $u_i$ và $u_j$, ta có thể tính đồng thời cả ba phần tử.
+
+  \medskip
+  \textbf{Bước tiếp theo.} Thay $A$ bằng $S$ cỡ $(n-p)\times(n-p)$ rồi lặp lại ba bước trên.
+  Khi còn tối đa $p$ hàng, ta chỉ cần thực hiện POTRF.
+\end{frame}
+
+\begin{frame}{Cholesky: Thuật toán song song (Blocked Cholesky)}
+  \textbf{Thế tiến và thế lùi.} Tách vế phải $b$ thành hai vector $b_{(1)}$ gồm $p$ phần tử đầu và $b_{(2)}$ gồm $n-p$
+  phần tử còn lại. Chia $y$ và $x$ theo cùng cách để giải lần lượt hai hệ tam giác.
+
+  \bigskip
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.55}
+  \begin{tabularx}{\linewidth}{@{}>{\bfseries}l*{2}{>{\centering\arraybackslash}X}@{}}
+    \toprule
+    & \textbf{Thế tiến} \quad $Ly=b$ & \textbf{Thế lùi} \quad $L^Tx=y$ \\
+    \midrule
+    Giải hệ đầu tiên
+      & $L_{11}y_{(1)}=b_{(1)}$
+      & $L_{22}^Tx_{(2)}=y_{(2)}$ \\
+    Cập nhật song song
+      & $d=b_{(2)}-L_{21}y_{(1)}$
+      & $t=y_{(1)}-L_{21}^Tx_{(2)}$ \\
+    Giải hệ còn lại
+      & $L_{22}y_{(2)}=d$
+      & $L_{11}^Tx_{(1)}=t$ \\
+    \bottomrule
+  \end{tabularx}
+
+  \bigskip
+  Khi biết $y_{(1)}$, ta có thể tính đồng thời các phần tử của $d$. Tương tự, khi biết $x_{(2)}$,
+  ta có thể tính đồng thời các phần tử của $t$. Mỗi tích vô hướng dùng reduction.
+
+  \medskip
+  \textbf{Đầu ra.} Ghép $x_{(1)}$ và $x_{(2)}$ theo đúng thứ tự để thu được nghiệm $x$ của $Ax=b$.
 \end{frame}
 
 \begin{frame}{Blocked Cholesky: PCAM}
-  \hidelogo
-  \small
-  \renewcommand{\arraystretch}{1.42}
-  \begin{tabularx}{\textwidth}{@{}p{0.19\textwidth}>{\raggedright\arraybackslash}X@{}}
+  \textbf{Đệ quy trên $S$.} Vì $S=L_{22}L_{22}^T$, ta thay $A$ bằng $S$ rồi lặp lại ba bước để tìm $L_{22}$.\\
+  Mỗi lần, cấp ma trận giảm đi $p$. Khi còn tối đa $p$ hàng, ta chỉ cần POTRF.
+
+  \medskip
+  \setlength{\tabcolsep}{5pt}
+  \setlength{\aboverulesep}{1.3pt}
+  \setlength{\belowrulesep}{2pt}
+  \renewcommand{\arraystretch}{1.14}
+  \begin{tabularx}{\textwidth}{@{}>{\bfseries}l>{\hsize=1.08\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=.92\hsize\linewidth=\hsize\raggedright\arraybackslash}X@{}}
     \toprule
-    \textbf{P — Phân hoạch} & Tách POTRF trên $A_{11}$, các TRSM tạo $L_{21}$,
-    các GEMM cập nhật phần còn lại và hai phép thế tam giác. \\
+    Bước & \textbf{Phân rã $A=LL^T$} & \textbf{Thế tiến và thế lùi} \\
     \midrule
-    \textbf{C — Giao tiếp} & $L_{11}$ cung cấp dữ liệu cho các TRSM; $L_{21}$
-    hoàn chỉnh cung cấp dữ liệu cho các GEMM tạo $S$. Một block của $S$ phải
-    nhận đủ đóng góp trước khi dùng. \\
+    P — Phân hoạch
+      & Tính $L_{11}$, từng hàng của $L_{21}$ và từng $s_{ij}$. Chia tiếp $S$ như đã chia $A$.
+      & Tách các tích $\ell_{ij}y_j$ khi thế tiến và $\ell_{ji}x_j$ khi thế lùi. \\
     \midrule
-    \textbf{A — Gộp} & Gom nhiều bước theo phần tử thành cột block kích thước $B$ và gom các
-    cập nhật hạng 1 thành cập nhật block để dùng lại dữ liệu. \\
+    C — Giao tiếp
+      & TRSM cần $L_{11}$. GEMM dùng $u_i,u_j$ để tính $s_{ij}$. POTRF tiếp theo dùng khối ở góc trên trái của $S$.
+      & Thế tiến cần $y_{(1)}$ để tính $d$.\par Thế lùi cần $x_{(2)}$ để tính $t$. \\
     \midrule
-    \textbf{M — Ánh xạ} & Phân các block đã sẵn sàng cho đơn vị đang rảnh,
-    ưu tiên tác vụ mở khóa cột block kế tiếp; lịch theo pha là phương án cơ sở. \\
+    A — Gộp
+      & Gộp $p$ cột của $L$ để cập nhật từng khối của $S$ bằng phép nhân ma trận.
+      & Tính tổng cục bộ cho từng phương trình. \\
+    \midrule
+    M — Ánh xạ
+      & Chia việc theo hàng của $L_{21}$ và theo khối của $S$. Số khối giảm dần.
+      & Chia việc theo phần tử của $d$ hoặc $t$. Dùng reduction theo $j$. \\
     \bottomrule
   \end{tabularx}
 \end{frame}
 
 \begin{frame}{Blocked Cholesky: OpenMP, MPI và CUDA}
-  \hidelogo
-  \footnotesize
-  Một vòng trên phép chia $A_{11}$--$A_{21}$--$A_{22}$ gồm POTRF, TRSM và
-  GEMM; bảng dưới đây ánh xạ đúng ba bước đó sang từng mô hình.
+  Sau GEMM, vòng lặp trở lại POTRF với khối ở góc trên trái của $S$ thay cho $A_{11}$.
 
-  \vspace{0.15cm}
-  \renewcommand{\arraystretch}{1.27}
-  \begin{tabularx}{\textwidth}{@{}c>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+  \medskip
+  \setlength{\tabcolsep}{3.5pt}
+  \setlength{\aboverulesep}{1.2pt}
+  \setlength{\belowrulesep}{1.7pt}
+  \renewcommand{\arraystretch}{1.07}
+  \begin{tabularx}{\textwidth}{@{}>{\bfseries}l*{3}{>{\raggedright\arraybackslash}X}@{}}
     \toprule
-    & \textbf{OpenMP} & \textbf{MPI} & \textbf{CUDA} \\
+    Bước & \textbf{OpenMP} & \textbf{MPI} & \textbf{CUDA} \\
     \midrule
-    \textbf{Phân công} & \api{single} chạy POTRF trên $A_{11}$; \api{omp for} chia TRSM trên $A_{21}$ và GEMM trên $A_{22}$. & \api{MPI\_Scatterv} giao dải block; rank chạy TRSM và GEMM thuộc dải đó. & Kernel riêng cho POTRF, TRSM và GEMM; grid 2D chia các block của $A_{22}$. \\
-    \textbf{Giữ phụ thuộc} & Barrier đặt giữa ba bước; GEMM dùng lịch động vì số block giảm dần. & \api{MPI\_Allreduce} làm $L_{11}$ sẵn sàng; \api{MPI\_Allgatherv} ghép $L_{21}$ trước khi tạo $S$. & Thứ tự kernel trong stream giữ đúng ba bước; thread trong cùng block đồng bộ khi dùng chung dữ liệu. \\
-    \textbf{Tận dụng cục bộ} & Block $B=64$ giúp dùng lại cache; thread nhận nhiều block đã sẵn sàng. & Chỉ truyền cột block đang xử lý và tái sử dụng vùng nhớ đệm. & Ma trận con $16\times16$ được đưa vào bộ nhớ chia sẻ trước khi tính. \\
+    POTRF
+      & Trong \mbox{\api{omp single}}, một luồng tính $L_{11}$.
+      & Mỗi tiến trình phân rã cùng khối $A_{11}$.
+      & Một block tính $L_{11}$ theo từng cột. \\
+    \midrule
+    TRSM
+      & \api{schedule(static)} chia các hàng của $L_{21}$.
+      & Tính các hàng đã nhận qua \api{MPI\_Scatterv}.
+      & Mỗi block tính một hàng của $L_{21}$. \\
+    \midrule
+    GEMM
+      & \api{schedule(dynamic,1)} chia các khối của $S$.
+      & \api{MPI\_Allgatherv} ghép $L_{21}$ để cập nhật $S$.
+      & Mỗi block cập nhật một vùng $16\times16$ của $S$. \\
+    \midrule
+    Lặp trên $S$
+      & Đồng bộ cuối \mbox{\api{omp for}} trước POTRF kế tiếp.
+      & \api{MPI\_Allreduce} ghép khối chéo đầu của $S$.
+      & POTRF chạy sau GEMM trong cùng stream. \\
+    \midrule
+    Tìm $y,x$
+      & Một luồng tính các tổng bằng \mbox{\api{omp simd}}.
+      & Sau \api{MPI\_Gatherv}, tiến trình gốc giải hai hệ.
+      & Một block cộng các tích bằng reduction. \\
     \bottomrule
   \end{tabularx}
-
-  \smallskip
-  \textbf{Đường găng:} block chéo đầu của $S$ phải chờ đủ cập nhật; phần cập nhật
-  phía sau có nhiều tác vụ song song nhất nhưng số tác vụ giảm dần về cuối.
 \end{frame}
 

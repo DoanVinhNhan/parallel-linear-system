@@ -1,63 +1,4 @@
-\begin{frame}{Tích vô hướng: Thời gian OpenMP và MPI}
-  \hidelogo
-  \footnotesize
-  {\centering\textit{FP64; một warm-up và năm lượt đo; thời gian là trung vị \texttt{solve\_ms}.}\par}
-  \vspace{0.12cm}
-  {\centering
-    $n\in\{2^{20},2^{24},2^{26}\}$,
-    số luồng/rank $\in\{1,2,4,6,8,10,12,16\}$.
-    MPI tính cả hai \api{Scatterv} và \api{Allreduce}.\par}
-  \vspace{0.18cm}
-  \setlength{\tabcolsep}{3.6pt}
-  \renewcommand{\arraystretch}{1.16}
-  {\centering\textbf{OpenMP}\par}
-  \begin{table}
-    \centering
-    \begin{tabular}{@{}r|*{9}{r}@{}}
-      \toprule
-      $n$ & Seq. & 1 & 2 & 4 & 6 & 8 & 10 & 12 & 16 \\
-      \midrule
-      $2^{20}$ & 1,017 & 1,030 & 0,709 & \best{0,597} & 0,853 & 1,467 & 0,978 & 2,614 & 1,923 \\
-      $2^{24}$ & 17,952 & 16,896 & 9,615 & 7,350 & 6,772 & 6,892 & 6,130 & \best{5,446} & 6,507 \\
-      $2^{26}$ & 74,955 & 67,047 & 36,471 & 28,655 & 24,812 & 26,582 & 20,484 & 18,570 & \best{16,523} \\
-      \bottomrule
-    \end{tabular}
-  \end{table}
-  \vspace{-0.05cm}
-  {\centering\textbf{MPI}\par}
-  \begin{table}
-    \centering
-    \begin{tabular}{@{}r|*{9}{r}@{}}
-      \toprule
-      $n$ & Seq. & 1 & 2 & 4 & 6 & 8 & 10 & 12 & 16 \\
-      \midrule
-      $2^{20}$ & 1,017 & 11,768 & 7,852 & 5,673 & 5,301 & 4,814 & 4,676 & \best{4,345} & 4,665 \\
-      $2^{24}$ & 17,952 & 223,293 & 131,464 & 87,866 & 74,624 & 71,863 & 63,120 & 70,331 & \best{61,600} \\
-      $2^{26}$ & 74,955 & 863,586 & 538,992 & 370,914 & 310,275 & 280,495 & 264,010 & \best{255,298} & 267,521 \\
-      \bottomrule
-    \end{tabular}
-  \end{table}
-\end{frame}
-
-\begin{frame}{Tích vô hướng: Speedup}
-  \hidelogo
-  \centering
-  \includegraphics[width=.94\textwidth,height=6.15cm,keepaspectratio]{dot-product-scaling-speedup.pdf}
-  \par\footnotesize
-  Ở $2^{26}$, OpenMP đạt $4,058\times$ tại 16 luồng; MPI đạt
-  $3,383\times$ tại 12 rank so với chính MPI một rank.
-\end{frame}
-
-\begin{frame}{Tích vô hướng: Efficiency}
-  \hidelogo
-  \centering
-  \includegraphics[width=.94\textwidth,height=6.15cm,keepaspectratio]{dot-product-scaling-efficiency.pdf}
-  \par\footnotesize
-  Tải lớn giảm chi phí cố định nhưng efficiency vẫn hạ vì băng thông bộ nhớ;
-  MPI còn phải phân phối lại cả hai vector trong mỗi lời gọi.
-\end{frame}
-
-\begin{frame}{OpenMP: Jacobi}
+\begin{frame}{Jacobi: OpenMP}
   \hidelogo
   \footnotesize
   {\centering\textit{Trung vị thời gian phần giải (ms); cột 1--16 là số thread OpenMP.}\par}
@@ -99,109 +40,7 @@
   \end{columns}
 \end{frame}
 
-\begin{frame}{OpenMP: Conjugate Gradient}
-  \hidelogo
-  \footnotesize
-  {\centering\textit{Trung vị thời gian phần giải (ms); cột 1--16 là số thread OpenMP.}\par}
-  \renewcommand{\arraystretch}{1.28}
-  \begin{splitresulttable}
-    \begin{tabular}{@{}R{1.35cm}|*{5}{R{1.70cm}}@{}}
-      \toprule
-      $n$ & Tuần tự & 1 & 2 & 4 & 6 \\
-      \midrule
-      1.024 & 30,398 & 15,628 & 7,980 & 4,990 & 3,980 \\
-      4.096 & 551,586 & 339,150 & 185,911 & 109,787 & 90,079 \\
-      9.604 & 6.850,888 & 1.923,350 & 1.048,770 & 604,203 & 553,200 \\
-      \bottomrule
-    \end{tabular}
-    \par\vspace{0.12cm}
-
-    \noindent\begin{tabular}{@{}R{1.35cm}|*{4}{R{1.70cm}}@{}}
-      \toprule
-      $n$ & 8 & 10 & 12 & 16 \\
-      \midrule
-      1.024 & 3,198 & 3,402 & \best{2,968} & 3,233 \\
-      4.096 & 91,251 & 66,120 & 46,492 & \best{38,357} \\
-      9.604 & 518,925 & 485,159 & 410,062 & \best{379,547} \\
-      \bottomrule
-    \end{tabular}
-  \end{splitresulttable}
-  \vspace{0.25cm}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.47\textwidth}
-      \textbf{Diễn biến.}
-        $n=1.024$ đạt 2,968 ms ở 12 thread rồi tăng lại ở 16 thread.
-        Hai kích thước lớn vẫn cải thiện đến 16 thread.
-    \end{column}
-    \begin{column}{0.49\textwidth}
-      \textbf{Giải thích.}
-        Ở bài nhỏ, hàng rào và reduction không còn được che bởi phép nhân
-        ma trận--vector. Ở bài lớn, phép nhân này đủ dài để nhiều lõi tiếp tục có ích.
-    \end{column}
-  \end{columns}
-\end{frame}
-
-\begin{frame}{OpenMP: Blocked Cholesky}
-  \hidelogo
-  \footnotesize
-  {\centering\textit{Trung vị thời gian phần giải (ms); cột 1--16 là số thread OpenMP.}\par}
-  \renewcommand{\arraystretch}{1.28}
-  \begin{splitresulttable}
-    \begin{tabular}{@{}R{1.35cm}|*{5}{R{1.70cm}}@{}}
-      \toprule
-      $n$ & Tuần tự & 1 & 2 & 4 & 6 \\
-      \midrule
-      1.024 & 113,017 & 111,346 & 58,334 & 31,549 & 23,830 \\
-      4.096 & 7.385,593 & 7.162,404 & 3.790,876 & 1.938,505 & 1.320,358 \\
-      9.604 & 96.596,910 & 95.520,655 & 51.300,702 & 25.982,510 & 17.457,161 \\
-      \bottomrule
-    \end{tabular}
-    \par\vspace{0.12cm}
-
-    \noindent\begin{tabular}{@{}R{1.35cm}|*{4}{R{1.70cm}}@{}}
-      \toprule
-      $n$ & 8 & 10 & 12 & 16 \\
-      \midrule
-      1.024 & 19,707 & 18,345 & 15,747 & \best{13,786} \\
-      4.096 & 1.016,154 & 844,439 & 720,749 & \best{572,041} \\
-      9.604 & 13.211,058 & 10.651,734 & 8.936,305 & \best{6.894,431} \\
-      \bottomrule
-    \end{tabular}
-  \end{splitresulttable}
-  \vspace{0.25cm}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.47\textwidth}
-      \textbf{Diễn biến.}
-        Speedup tại 16 thread tăng từ 8,077 lần ở $n=1.024$ lên
-        13,855 lần ở $n=9.604$; efficiency đạt 0,866.
-    \end{column}
-    \begin{column}{0.49\textwidth}
-      \textbf{Giải thích.}
-        Phần cập nhật ma trận còn lại tạo nhiều block độc lập và tái sử dụng dữ liệu trong
-        cache; công việc $O(n^3)$ bù tốt chi phí lập lịch.
-    \end{column}
-  \end{columns}
-\end{frame}
-
-\begin{frame}{OpenMP: Speedup}
-  \hidelogo
-  \centering
-  \includegraphics[width=.96\textwidth,height=6.45cm,keepaspectratio]{openmp-scaling-speedup.pdf}
-  \par\footnotesize
-  Tại $n=9.604$ và 16 thread: Jacobi $5,496\times$, CG $5,067\times$,
-  Cholesky $13,855\times$. Mốc so sánh là OpenMP một thread.
-\end{frame}
-
-\begin{frame}{OpenMP: Efficiency}
-  \hidelogo
-  \centering
-  \includegraphics[width=.96\textwidth,height=6.45cm,keepaspectratio]{openmp-scaling-efficiency.pdf}
-  \par\footnotesize
-  Ở 16 thread và $n=9.604$, efficiency của Cholesky đạt 0,866; Jacobi và CG
-  lần lượt 0,344 và 0,317 do phép nhân ma trận--vector sớm chạm băng thông bộ nhớ.
-\end{frame}
-
-\begin{frame}{MPI: Jacobi}
+\begin{frame}{Jacobi: MPI}
   \hidelogo
   \footnotesize
   {\centering\textit{Trung vị thời gian phần giải (ms); cột 1--16 là số rank MPI.}\par}
@@ -243,7 +82,77 @@
   \end{columns}
 \end{frame}
 
-\begin{frame}{MPI: Conjugate Gradient}
+\begin{frame}{Jacobi: CUDA L4 và A100}
+  \hidelogo
+  \footnotesize
+  {\centering\textit{Trung vị thời gian phần giải; speedup dùng CPU tuần tự trên chính Studio của mỗi GPU.}\par}
+  \vspace{0.18cm}
+  \begin{table}
+    \centering
+    \setlength{\tabcolsep}{8pt}
+    \renewcommand{\arraystretch}{1.28}
+    \begin{tabular}{@{}rrrrrr@{}}
+      \toprule
+      $n$ & L4 (ms) & $S_{\mathrm{L4}}$ & A100 (ms) & $S_{\mathrm{A100}}$ & A100/L4 \\
+      \midrule
+      1.024 & 2,756 & 77,475 & 2,017 & 103,529 & 1,367 \\
+      4.096 & 80,211 & 50,624 & 14,840 & 284,227 & 5,405 \\
+      9.604 & 498,725 & 47,303 & 75,944 & 327,695 & \best{6,567} \\
+      \bottomrule
+    \end{tabular}
+  \end{table}
+  \vspace{0.2cm}
+  \textbf{Diễn biến.} L4 đạt speedup phần giải 47--77 lần. A100 tách xa L4
+  khi ma trận lớn và đạt 327,695 lần tại $n=9.604$.
+
+  \vspace{0.12cm}
+  \textbf{Giải thích.} Mỗi vòng Jacobi đọc toàn bộ ma trận. Băng thông cao hơn
+  của A100 được sử dụng rõ hơn khi số hàng và lượng dữ liệu đủ lớn.
+\end{frame}
+
+\begin{frame}{CG: OpenMP}
+  \hidelogo
+  \footnotesize
+  {\centering\textit{Trung vị thời gian phần giải (ms); cột 1--16 là số thread OpenMP.}\par}
+  \renewcommand{\arraystretch}{1.28}
+  \begin{splitresulttable}
+    \begin{tabular}{@{}R{1.35cm}|*{5}{R{1.70cm}}@{}}
+      \toprule
+      $n$ & Tuần tự & 1 & 2 & 4 & 6 \\
+      \midrule
+      1.024 & 30,398 & 15,628 & 7,980 & 4,990 & 3,980 \\
+      4.096 & 551,586 & 339,150 & 185,911 & 109,787 & 90,079 \\
+      9.604 & 6.850,888 & 1.923,350 & 1.048,770 & 604,203 & 553,200 \\
+      \bottomrule
+    \end{tabular}
+    \par\vspace{0.12cm}
+
+    \noindent\begin{tabular}{@{}R{1.35cm}|*{4}{R{1.70cm}}@{}}
+      \toprule
+      $n$ & 8 & 10 & 12 & 16 \\
+      \midrule
+      1.024 & 3,198 & 3,402 & \best{2,968} & 3,233 \\
+      4.096 & 91,251 & 66,120 & 46,492 & \best{38,357} \\
+      9.604 & 518,925 & 485,159 & 410,062 & \best{379,547} \\
+      \bottomrule
+    \end{tabular}
+  \end{splitresulttable}
+  \vspace{0.25cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \textbf{Diễn biến.}
+        $n=1.024$ đạt 2,968 ms ở 12 thread rồi tăng lại ở 16 thread.
+        Hai kích thước lớn vẫn cải thiện đến 16 thread.
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \textbf{Giải thích.}
+        Ở bài nhỏ, hàng rào và reduction không còn được che bởi phép nhân
+        ma trận--vector. Ở bài lớn, phép nhân này đủ dài để nhiều lõi tiếp tục có ích.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{CG: MPI}
   \hidelogo
   \footnotesize
   {\centering\textit{Trung vị thời gian phần giải (ms); cột 1--16 là số rank MPI.}\par}
@@ -285,10 +194,80 @@
   \end{columns}
 \end{frame}
 
-\begin{frame}{MPI: Blocked Cholesky}
+\begin{frame}{CG: CUDA L4 và A100}
   \hidelogo
   \footnotesize
-  {\centering\textit{Trung vị thời gian phần giải (ms); cột 1--16 là số rank MPI.}\par}
+  {\centering\textit{Trung vị thời gian phần giải; speedup dùng CPU tuần tự trên chính Studio của mỗi GPU.}\par}
+  \vspace{0.18cm}
+  \begin{table}
+    \centering
+    \setlength{\tabcolsep}{8pt}
+    \renewcommand{\arraystretch}{1.28}
+    \begin{tabular}{@{}rrrrrr@{}}
+      \toprule
+      $n$ & L4 (ms) & $S_{\mathrm{L4}}$ & A100 (ms) & $S_{\mathrm{A100}}$ & A100/L4 \\
+      \midrule
+      1.024 & 2,615 & 18,033 & 2,451 & 19,095 & 1,067 \\
+      4.096 & 19,373 & 45,184 & 5,331 & 175,498 & 3,634 \\
+      9.604 & 104,842 & 45,692 & 17,680 & 288,874 & \best{5,930} \\
+      \bottomrule
+    \end{tabular}
+  \end{table}
+  \vspace{0.2cm}
+  \textbf{Diễn biến.} L4 đạt khoảng 45 lần ở hai kích thước lớn; A100 tăng
+  tới 288,874 lần tại $n=9.604$.
+
+  \vspace{0.12cm}
+  \textbf{Giải thích.} Phép nhân ma trận--vector hưởng lợi từ băng thông GPU,
+  nhưng hai reduction và các giá trị vô hướng vẫn nằm trên đường găng mỗi vòng.
+\end{frame}
+
+\begin{frame}{Blocked Cholesky: OpenMP}
+  \hidelogo
+  \footnotesize
+  {\centering\textit{Trung vị thời gian phân rã và hai phép thế (ms) với khối $64\times64$. Các cột 1--16 ghi số luồng.}\par}
+  \renewcommand{\arraystretch}{1.28}
+  \begin{splitresulttable}
+    \begin{tabular}{@{}R{1.35cm}|*{5}{R{1.70cm}}@{}}
+      \toprule
+      $n$ & Tuần tự & 1 & 2 & 4 & 6 \\
+      \midrule
+      1.024 & 113,017 & 111,346 & 58,334 & 31,549 & 23,830 \\
+      4.096 & 7.385,593 & 7.162,404 & 3.790,876 & 1.938,505 & 1.320,358 \\
+      9.604 & 96.596,910 & 95.520,655 & 51.300,702 & 25.982,510 & 17.457,161 \\
+      \bottomrule
+    \end{tabular}
+    \par\vspace{0.12cm}
+
+    \noindent\begin{tabular}{@{}R{1.35cm}|*{4}{R{1.70cm}}@{}}
+      \toprule
+      $n$ & 8 & 10 & 12 & 16 \\
+      \midrule
+      1.024 & 19,707 & 18,345 & 15,747 & \best{13,786} \\
+      4.096 & 1.016,154 & 844,439 & 720,749 & \best{572,041} \\
+      9.604 & 13.211,058 & 10.651,734 & 8.936,305 & \best{6.894,431} \\
+      \bottomrule
+    \end{tabular}
+  \end{splitresulttable}
+  \vspace{0.25cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \textbf{Diễn biến.}
+        So với một luồng, 16 luồng tăng tốc $8{,}077$ lần ở $n=1.024$
+        và $13{,}855$ lần ở $n=9.604$. Hiệu suất ở cỡ lớn nhất đạt $86{,}6\%$.
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \textbf{Giải thích.}
+        Khi $n$ tăng, bước GEMM có nhiều khối của $S$ để chia cho
+        các luồng. Các phép tính trong mỗi khối dùng lại dữ liệu của $L_{21}$.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Blocked Cholesky: MPI}
+  \hidelogo
+  \footnotesize
+  {\centering\textit{Trung vị thời gian giải (ms) với khối $64\times64$, gồm cả trao đổi dữ liệu. Các cột 1--16 ghi số tiến trình.}\par}
   \renewcommand{\arraystretch}{1.28}
   \begin{splitresulttable}
     \begin{tabular}{@{}R{1.35cm}|*{5}{R{1.70cm}}@{}}
@@ -316,18 +295,66 @@
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.48\textwidth}
       \textbf{Diễn biến.}
-        Strong scaling tăng theo kích thước; tại $n=9.604$, 16 rank đạt
-        $S_{16}^{\mathrm{scale}}=5{,}193$ và $E_{16}=0{,}325$.
+        Với $n=9.604$, từ 1 lên 16 tiến trình, thời gian giảm
+        từ $82{,}40$ xuống $15{,}87$ giây. Mức tăng tốc là
+        $5{,}193$ lần, hiệu suất đạt $32{,}5\%$.
     \end{column}
     \begin{column}{0.48\textwidth}
       \textbf{Giải thích.}
-        Mỗi cột block cần truyền thông tập thể để hợp nhất block chéo và ghép cột;
-        số block song song còn giảm dần về cuối phân rã.
+        Các tiến trình phải ghép $A_{11}$ trước POTRF và ghép $L_{21}$
+        trước GEMM. Về cuối, càng ít tiến trình còn hàng cần cập nhật.
     \end{column}
   \end{columns}
 \end{frame}
 
-\begin{frame}{MPI: Speedup}
+\begin{frame}{Blocked Cholesky: CUDA L4 và A100}
+  \hidelogo
+  \footnotesize
+  {\centering\textit{Cả hai GPU dùng khối $32\times32$. Mức tăng tốc tính theo thời gian chạy tuần tự trên CPU cùng máy.}\par}
+  \vspace{0.18cm}
+  \begin{table}
+    \centering
+    \setlength{\tabcolsep}{8pt}
+    \renewcommand{\arraystretch}{1.28}
+    \begin{tabular}{@{}rrrrrr@{}}
+      \toprule
+      $n$ & L4 (ms) & $S_{\mathrm{L4}}$ & A100 (ms) & $S_{\mathrm{A100}}$ & $T_{\mathrm{L4}}/T_{\mathrm{A100}}$ \\
+      \midrule
+      1.024 & 11,490 & 14,831 & 7,938 & 22,811 & 1,447 \\
+      4.096 & 173,622 & 68,471 & 118,830 & 104,277 & 1,461 \\
+      9.604 & 1.335,104 & 106,215 & 940,295 & 172,480 & 1,420 \\
+      \bottomrule
+    \end{tabular}
+  \end{table}
+  \vspace{0.2cm}
+  \textbf{Diễn biến.} Ở $n=9.604$, phân rã và hai phép thế mất $1.335{,}104$ ms
+  trên L4 và $940{,}295$ ms trên A100. A100 nhanh hơn $1{,}420$ lần.
+
+  \vspace{0.12cm}
+  \textbf{Giới hạn song song.} GEMM có thể cập nhật nhiều vùng của $S$ cùng lúc.
+  POTRF và mỗi phép thế chỉ dùng một block CUDA, nên các bước này ít tận dụng
+  được số lượng lớn luồng trên GPU.
+\end{frame}
+
+\begin{frame}{So sánh ba bộ giải: Speedup OpenMP}
+  \hidelogo
+  \centering
+  \includegraphics[width=.96\textwidth,height=6.45cm,keepaspectratio]{openmp-scaling-speedup.pdf}
+  \par\footnotesize
+  Tại $n=9.604$ và 16 thread: Jacobi $5,496\times$, CG $5,067\times$,
+  Cholesky $13,855\times$. Mốc so sánh là OpenMP một thread.
+\end{frame}
+
+\begin{frame}{So sánh ba bộ giải: Hiệu suất OpenMP}
+  \hidelogo
+  \centering
+  \includegraphics[width=.96\textwidth,height=6.45cm,keepaspectratio]{openmp-scaling-efficiency.pdf}
+  \par\footnotesize
+  Ở 16 thread và $n=9.604$, efficiency của Cholesky đạt 0,866; Jacobi và CG
+  lần lượt 0,344 và 0,317 do phép nhân ma trận--vector sớm chạm băng thông bộ nhớ.
+\end{frame}
+
+\begin{frame}{So sánh ba bộ giải: Speedup MPI}
   \hidelogo
   \centering
   \includegraphics[width=.96\textwidth,height=6.45cm,keepaspectratio]{mpi-solve-speedup.pdf}
@@ -336,7 +363,7 @@
   pha truyền thông nối tiếp hơn.
 \end{frame}
 
-\begin{frame}{MPI: Efficiency}
+\begin{frame}{So sánh ba bộ giải: Hiệu suất MPI}
   \hidelogo
   \centering
   \includegraphics[width=.96\textwidth,height=6.45cm,keepaspectratio]{mpi-solve-efficiency.pdf}
@@ -374,37 +401,6 @@
   $n=9.604$ vì mỗi cột block đều cần trao đổi dữ liệu.
 \end{frame}
 
-\begin{frame}{CUDA L4: Thời gian phần giải}
-  \hidelogo
-  \footnotesize
-  {\centering\textit{$S_{\mathrm{OMP}}^{\mathrm{app}}$ và $S_{\mathrm{CUDA}}^{\mathrm{app}}$ dùng bản tuần
-  tự trên cùng Studio làm mốc.}\par}
-  \begin{table}
-    \centering
-    \renewcommand{\arraystretch}{1.14}
-    \begin{tabular}{@{}lrrrrrr@{}}
-      \toprule
-      Thuật toán & $n$ & Tuần tự & OpenMP & CUDA & $S_{\mathrm{OMP}}^{\mathrm{app}}$ & $S_{\mathrm{CUDA}}^{\mathrm{app}}$ \\
-      \midrule
-      Jacobi & 1.024 & 213,551 & 231,137 & 2,756 & 0,924 & 77,475 \\
-      CG & 1.024 & 47,160 & 6,783 & 2,615 & 6,952 & 18,033 \\
-      Cholesky & 1.024 & 170,413 & 49,012 & 11,490 & 3,477 & 14,831 \\
-      \addlinespace
-      Jacobi & 4.096 & 4.060,642 & 1.076,583 & 80,211 & 3,772 & 50,624 \\
-      CG & 4.096 & 875,370 & 197,453 & 19,373 & 4,433 & 45,184 \\
-      Cholesky & 4.096 & 11.888,148 & 4.568,113 & 173,622 & 2,602 & 68,471 \\
-      \addlinespace
-      Jacobi & 9.604 & 23.591,401 & 5.247,081 & 498,725 & 4,496 & 47,303 \\
-      CG & 9.604 & 4.790,395 & 1.011,166 & 104,842 & 4,737 & 45,692 \\
-      Cholesky & 9.604 & 141.807,993 & 41.964,139 & 1.335,104 & 3,379 & \best{106,215} \\
-      \bottomrule
-    \end{tabular}
-  \end{table}
-  \centering
-  Cholesky đạt speedup phần giải lớn nhất, 106,215 lần tại $n=9.604$;
-  Jacobi và CG cùng nằm quanh 45--47 lần ở kích thước này.
-\end{frame}
-
 \begin{frame}{CUDA L4: Speedup phần giải}
   \hidelogo
   \centering
@@ -424,37 +420,6 @@
   CUDA mới bắt đầu giảm được tổng thời gian.
 \end{frame}
 
-\begin{frame}{CUDA A100: Thời gian phần giải}
-  \hidelogo
-  \footnotesize
-  {\centering\textit{$S_{\mathrm{OMP}}^{\mathrm{app}}$ và $S_{\mathrm{CUDA}}^{\mathrm{app}}$ dùng bản tuần
-  tự trên cùng Studio làm mốc.}\par}
-  \begin{table}
-    \centering
-    \renewcommand{\arraystretch}{1.14}
-    \begin{tabular}{@{}lrrrrrr@{}}
-      \toprule
-      Thuật toán & $n$ & Tuần tự & OpenMP & CUDA & $S_{\mathrm{OMP}}^{\mathrm{app}}$ & $S_{\mathrm{CUDA}}^{\mathrm{app}}$ \\
-      \midrule
-      Jacobi & 1.024 & 208,820 & 20,324 & 2,017 & 10,275 & 103,529 \\
-      CG & 1.024 & 46,803 & 7,064 & 2,451 & 6,626 & 19,095 \\
-      Cholesky & 1.024 & 181,072 & 20,906 & 7,938 & 8,661 & 22,811 \\
-      \addlinespace
-      Jacobi & 4.096 & 4.217,959 & 825,122 & 14,840 & 5,112 & 284,227 \\
-      CG & 4.096 & 935,591 & 457,591 & 5,331 & 2,045 & 175,498 \\
-      Cholesky & 4.096 & 12.391,276 & 2.201,952 & 118,830 & 5,627 & 104,277 \\
-      \addlinespace
-      Jacobi & 9.604 & 24.886,603 & 4.443,675 & 75,944 & 5,600 & \best{327,695} \\
-      CG & 9.604 & 5.107,204 & 1.035,599 & 17,680 & 4,932 & 288,874 \\
-      Cholesky & 9.604 & 162.182,327 & 18.287,471 & 940,295 & 8,868 & 172,480 \\
-      \bottomrule
-    \end{tabular}
-  \end{table}
-  \centering
-  Ở $n=9.604$, Jacobi và CG đạt speedup phần giải lần lượt 327,695 và
-  288,874 lần; Cholesky đạt 172,480 lần.
-\end{frame}
-
 \begin{frame}{CUDA A100: Speedup phần giải}
   \hidelogo
   \centering
@@ -472,35 +437,6 @@
   Tổng thời gian gồm khởi tạo, cấp phát, truyền dữ liệu, chạy bộ giải và nhận
   kết quả. Ở $n=1.024$, CUDA vẫn chậm hơn; tại $n=9.604$, speedup theo tổng
   thời gian của Jacobi, CG và Cholesky lần lượt là 16,800; 2,872; 48,032.
-\end{frame}
-
-\begin{frame}{So sánh CUDA L4 và A100}
-  \hidelogo
-  \footnotesize
-  \begin{table}
-    \centering
-    \renewcommand{\arraystretch}{1.13}
-    \begin{tabular}{@{}lrrrr@{}}
-      \toprule
-      Thuật toán & $n$ & L4 CUDA (ms) & A100 CUDA (ms) & A100 nhanh hơn \\
-      \midrule
-      Jacobi & 1.024 & 2,756 & 2,017 & 1,367 \\
-      CG & 1.024 & 2,615 & 2,451 & 1,067 \\
-      Cholesky & 1.024 & 11,490 & 7,938 & 1,447 \\
-      \addlinespace
-      Jacobi & 4.096 & 80,211 & 14,840 & 5,405 \\
-      CG & 4.096 & 19,373 & 5,331 & 3,634 \\
-      Cholesky & 4.096 & 173,622 & 118,830 & 1,461 \\
-      \addlinespace
-      Jacobi & 9.604 & 498,725 & 75,944 & \best{6,567} \\
-      CG & 9.604 & 104,842 & 17,680 & \best{5,930} \\
-      Cholesky & 9.604 & 1.335,104 & 940,295 & \best{1,420} \\
-      \bottomrule
-    \end{tabular}
-  \end{table}
-  \centering
-  Jacobi và CG hưởng lợi từ băng thông và năng lực tính toán của A100.
-  Cholesky tự viết còn bị giới hạn bởi block nhỏ và đường găng theo cột block.
 \end{frame}
 
 \begin{frame}{Tổng hợp kết quả}

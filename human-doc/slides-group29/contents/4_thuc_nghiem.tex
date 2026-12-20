@@ -2,7 +2,7 @@
   \hidelogo
   \small
   Với ma trận vuông cấp $n$, chọn nghiệm tham chiếu $x^*$ rồi tạo vế phải
-  $b=Ax^*$. Mọi bộ giải bắt đầu từ cùng vector ban đầu $x_0=0$.
+  $b=Ax^*$. Jacobi và CG bắt đầu từ $x_0=0$. Cholesky giải trực tiếp từ $A$ và $b$.
   \begin{table}
     \centering
     \begin{tabular}{@{}rrr@{}}
@@ -21,8 +21,8 @@
       \textbf{Đầu vào dùng chung}
       \begin{itemize}
         \item Ma trận đặc lưu theo hàng, kiểu FP64.
-        \item Mọi phiên bản dùng cùng ma trận $A$, vế phải $b$, nghiệm đầu
-          $x_0$ và nghiệm tham chiếu $x^*$.
+        \item Mọi phiên bản dùng cùng ma trận $A$, vế phải $b$
+          và nghiệm tham chiếu $x^*$.
         \item Ba kích thước phủ từ kiểm thử nhỏ đến tải lớn.
       \end{itemize}
     \end{column}
@@ -30,7 +30,7 @@
       \textbf{Điều kiện bài toán}
       \begin{itemize}
         \item $A$ đối xứng xác định dương, phù hợp với CG và Cholesky.
-        \item $A$ chéo trội nghiêm ngặt, bảo đảm Jacobi hội tụ.
+        \item $A$ chéo trội ngặt theo hàng, bảo đảm Jacobi hội tụ.
         \item $x^*$ dùng để kiểm tra sai số nghiệm.
       \end{itemize}
     \end{column}
@@ -49,7 +49,7 @@
       \midrule
       CPU & AMD EPYC 7B13, 16 core & Intel Xeon, 4 core & Intel Xeon, 6 core \\
       Bộ nhớ & 125 GiB RAM & L4 23 GiB, 31,3 GiB RAM & A100 80 GiB, 167 GiB RAM \\
-      Cấu hình chính & 1--16 thread/rank & 128 thread/block & 128 thread/block \\
+      Cấu hình chính & 1--16 thread/rank & 64 thread/block cho tích vô hướng; 128 cho bộ giải & 128 thread/block \\
       Công cụ & G++ 13.3, Open MPI 4.1.6 & CUDA, Release, FP64 & CUDA 13.0, Release, FP64 \\
       \bottomrule
     \end{tabularx}
@@ -110,10 +110,11 @@
     \begin{column}{0.49\textwidth}
       \textbf{Kết quả kiểm chứng}
       \begin{itemize}
-        \item OpenMP và MPI: 405/405 lượt hợp lệ ở mỗi phiên bản; L4 và A100:
-          135/135 lượt hợp lệ trên mỗi GPU.
-        \item Phần dư tương đối lớn nhất: $9{,}243\times10^{-11}$.
-        \item Sai số nghiệm tương đối lớn nhất: $1{,}747\times10^{-10}$.
+        \item Tích vô hướng có sai số 0 ở cả 255 lượt CPU và 75 lượt CUDA L4.
+        \item Ba bộ giải đạt 405/405 lượt trên mỗi bản OpenMP, MPI và
+          135/135 lượt trên mỗi GPU.
+        \item Phần dư tương đối lớn nhất là $9{,}243\times10^{-11}$.
+          Sai số nghiệm tương đối lớn nhất là $1{,}747\times10^{-10}$.
       \end{itemize}
       \begin{center}
       \begin{tabular}{@{}rrr@{}}
@@ -130,14 +131,14 @@
     \begin{column}{0.47\textwidth}
       \textbf{Ý nghĩa}
       \begin{itemize}
-        \item Speedup không đổi lấy việc nới ngưỡng sai số.
+        \item Các phiên bản dùng cùng ngưỡng sai số.
         \item Thứ tự reduction FP64 khác nhau chỉ tạo sai khác làm tròn nhỏ.
         \item Số vòng Jacobi và CG không đổi giữa các phiên bản.
-        \item Cholesky được kiểm tra bằng nghiệm cuối, không chỉ bằng trạng
-          thái phân rã.
+        \item Với Cholesky, kiểm tra phần dư $b-Ax$ sau khi thế lùi.
       \end{itemize}
-      \textbf{Phạm vi.} Kết quả áp dụng cho ma trận đặc SPD, ba kích thước,
-      một máy CPU và một GPU; chưa có phép đo nhiều máy hoặc nhiều GPU.
+      \medskip
+      \textbf{Phạm vi.} Ba kích thước ma trận SPD. Mỗi lần đo chạy trên một máy
+      với tối đa một GPU.
     \end{column}
   \end{columns}
 \end{frame}

@@ -1,27 +1,25 @@
 \section{Tích vô hướng}
 
-\begin{frame}{Tích vô hướng: Tổng quan}
+\begin{frame}{Tích vô hướng: Bài toán}
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.48\textwidth}
       \begin{problemblock}{Tổng các tích tương ứng}
         \[
           s=a^Tb=\sum_{i=0}^{n-1}a_i b_i
         \]
-        $a,b\in\mathbb{R}^n$ là hai vector đầu vào; $s$ là một giá trị
-        vô hướng đầu ra.
-        Mỗi phần tử đầu vào đóng góp đúng một tích vào kết quả cuối.
+        Cho hai vector $a,b\in\mathbb{R}^n$. Cần tính một số $s$
+        bằng cách cộng các tích của hai phần tử cùng chỉ số.
       \end{problemblock}
     \end{column}
     \begin{column}{0.48\textwidth}
-      \textbf{Vai trò trong đồ án}
+      \textbf{Trong hệ $Ax=b$}
 
-      Tích vô hướng là bài toán độc lập và cũng là phép reduction xuất
-      hiện hai lần trong mỗi vòng CG.
-      \begin{itemize}
-        \item Khối lượng tính: $O(n)$.
-        \item Bộ nhớ phụ tuần tự: $O(1)$.
-        \item Nút thắt song song: hợp nhất các tổng cục bộ.
-      \end{itemize}
+      Tích vô hướng của hàng thứ $i$ của $A$ với $x$ cho phần tử
+      thứ $i$ của $Ax$.
+
+      \medskip
+      Với phần dư $r=b-Ax$, tích vô hướng $r^Tr$ cho bình phương
+      chuẩn của phần dư, $\lVert r\rVert_2^2$.
     \end{column}
   \end{columns}
 \end{frame}
@@ -31,7 +29,8 @@
     \begin{column}{0.45\textwidth}
       \begin{algorithmblock}{Cộng dồn tuần tự}
         \begin{enumerate}
-          \item Khởi tạo tổng đang có $s^{(0)}=0$.
+          \item Gọi $s^{(i)}$ là tổng của $i$ tích đầu tiên.
+            Khởi tạo $s^{(0)}=0$.
           \item Với $i=0,1,\ldots,n-1$, tính tích $a_i b_i$ rồi cập nhật
             \[
               s^{(i+1)}=s^{(i)}+a_i b_i.
@@ -39,7 +38,6 @@
           \item Sau khi dùng hết $n$ cặp phần tử, trả về
             $\boxed{s=s^{(n)}}$.
         \end{enumerate}
-        Ở đây $s^{(i)}$ là tổng của $i$ tích đầu tiên, không phải một đầu vào mới.
       \end{algorithmblock}
     \end{column}
     \begin{column}{0.51\textwidth}
@@ -57,8 +55,8 @@
         \draw (s0)--(s1); \draw (s1)--(s2); \draw (s2)--(dots); \draw (dots)--(sn);
       \end{tikzpicture}
       \end{center}
-      Mỗi phép nhân độc lập, nhưng phép cộng tuần tự phải chờ tổng của bước trước;
-      đây là chỗ cần tổ chức lại khi song song hóa.
+      Mỗi bước dùng tổng của bước trước. Vòng lặp cần $O(n)$ phép toán
+      và $O(1)$ bộ nhớ phụ.
     \end{column}
   \end{columns}
 \end{frame}
@@ -117,10 +115,6 @@
 
 \begin{frame}{Tích vô hướng: OpenMP, MPI và CUDA}
   \hidelogo
-  Cả ba mô hình đều chia dải dữ liệu, tạo tổng cục bộ rồi hợp nhất thành $s$;
-  bảng dưới đây ghép từng bước của luồng đó với API tương ứng.
-
-  \vspace{0.15cm}
   \small
   \renewcommand{\arraystretch}{1.35}
   \begin{tabularx}{\textwidth}{@{}c>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
@@ -134,3 +128,5 @@
   \end{tabularx}
 
 \end{frame}
+
+\input{contents/01_tich_vo_huong_ket_qua}
