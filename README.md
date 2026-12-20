@@ -128,6 +128,11 @@ tối ưu trên 16 core vật lý, gồm bảng size × thread, hai loại speed
 efficiency, biểu đồ và so sánh trực tiếp với MPI, nằm tại
 [`human-doc/openmp_benchmark.md`](human-doc/openmp_benchmark.md).
 
+Benchmark độc lập cho tích vô hướng OpenMP/MPI dùng vector tự sinh, ba kích
+thước từ `2^20` đến `2^26` và cùng dải 1--16 core. Chương trình đo, campaign và
+phạm vi thời gian được mô tả trong
+[`human-doc/ke-hoach-dot-product-lightning-16core.md`](human-doc/ke-hoach-dot-product-lightning-16core.md).
+
 ## Build và kiểm thử CUDA trên Lightning AI
 
 Source CUDA, preset build, test và runner GPU đã được chuẩn bị. Hai preset

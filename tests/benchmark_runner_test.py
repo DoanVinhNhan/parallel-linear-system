@@ -63,6 +63,11 @@ def main() -> int:
         solver_command,
         validate_campaign_config,
     )
+    from run_dot_product import (
+        dot_command,
+        expand_dot_cases,
+        validate_dot_campaign_config,
+    )
 
     config = {
         "solver_defaults": {"cg": {"check_every": 1}},
@@ -221,6 +226,47 @@ def main() -> int:
                 f"{filename} should expand to {expected_cases} cases, "
                 f"got {len(actual_cases)}"
             )
+
+    dot_campaigns = {
+        "dot-product-lightning-16core-validation.json": 10,
+        "dot-product-lightning-16core-main.json": 51,
+    }
+    for filename, expected_cases in dot_campaigns.items():
+        campaign = read_json(repo_root / "configs" / "benchmark" / filename)
+        validate_dot_campaign_config(campaign)
+        actual_cases = expand_dot_cases(campaign)
+        if len(actual_cases) != expected_cases:
+            raise AssertionError(
+                f"{filename} should expand to {expected_cases} cases, "
+                f"got {len(actual_cases)}"
+            )
+        if len({case["config_id"] for case in actual_cases}) != expected_cases:
+            raise AssertionError("dot-product config ids must be unique")
+
+    dot_main = read_json(
+        repo_root
+        / "configs"
+        / "benchmark"
+        / "dot-product-lightning-16core-main.json"
+    )
+    dot_mpi_case = next(
+        case
+        for case in expand_dot_cases(dot_main)
+        if case["backend"] == "mpi" and case["ranks"] == 2
+    )
+    generated_command = dot_command(
+        Path("/tmp/pls_dot_product"),
+        dot_mpi_case,
+        dot_main["mpi_launcher"],
+    )
+    if generated_command[:5] != [
+        "mpiexec",
+        "--bind-to",
+        "core",
+        "--map-by",
+        "core",
+    ] or generated_command[5:7] != ["-n", "2"]:
+        raise AssertionError("dot-product MPI command must preserve rank binding")
 
     with tempfile.TemporaryDirectory(prefix="pls-runner-test-") as temporary:
         campaign_dir = Path(temporary)

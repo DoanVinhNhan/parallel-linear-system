@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "campaign_id": "dot-product-lightning-16core-validation-v1",
+  "provider": "lightning-dot-product-cpu",
+  "environment_id": "lightning-data-prep-32cpu",
+  "result_class": "scratch",
+  "require_clean_worktree": true,
+  "required_commit": null,
+  "planning_note": "Validate the generated input, exact result, OpenMP endpoints and MPI endpoints before the verified campaign.",
+  "warmups": 1,
+  "repetitions": 1,
+  "input_generator": "periodic-positive-int-v1",
+  "binaries": {
+    "sequential": "build/cpu-sequential-native-release/apps/pls_dot_product",
+    "openmp": "build/cpu-openmp-native-release/apps/pls_dot_product",
+    "mpi": "build/cpu-mpi-native-release/apps/pls_dot_product"
+  },
+  "build_presets": [
+    "cpu-sequential-native-release",
+    "cpu-openmp-native-release",
+    "cpu-mpi-native-release"
+  ],
+  "mpi_launcher": {
+    "executable": "mpiexec",
+    "process_count_flag": "-n",
+    "extra_args": [
+      "--bind-to",
+      "core",
+      "--map-by",
+      "core"
+    ]
+  },
+  "experiments": [
+    {
+      "vector_lengths": [
+        17,
+        1048576
+      ],
+      "backends": [
+        {
+          "name": "sequential",
+          "threads": [
+            1
+          ]
+        },
+        {
+          "name": "openmp",
+          "threads": [
+            1,
+            16
+          ]
+        },
+        {
+          "name": "mpi",
+          "threads": [
+            1
+          ],
+          "ranks": [
+            1,
+            16
+          ]
+        }
+      ],
+      "accepted_statuses": [
+        "success"
+      ]
+    }
+  ]
+}

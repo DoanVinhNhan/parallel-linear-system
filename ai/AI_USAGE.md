@@ -388,7 +388,20 @@ Nhật ký ghi nhận các lượt trao đổi về chọn đề tài và lập 
 - **Phần đã sử dụng** — Toàn bộ project trong `human-doc/slides-group29/`, gồm nguồn LaTeX, `contents/`, `images/`, `ref.bib`, logo, `README.md`, `.gitignore`, `main.pdf` và `nhom-29-giai-he-tuyen-tinh-song-song.pdf`.
 - **Chỉnh sửa của nhóm** — Bài trình bày giữ trang bìa của template, tổ chức từng bài toán theo thứ tự tuần tự, cấu trúc song song, PCAM và ánh xạ OpenMP/MPI/CUDA; phần benchmark được đặt riêng ở phần cấu hình và kết quả. Các góp ý về cỡ chữ, khoảng cách, khối nội dung, màu và tiêu đề khối, chú thích ký hiệu, mục lục theo phần, bảng thuật toán Cholesky, tính liên tục của hệ ký hiệu và tránh logo che nội dung đã được phản ánh trong nguồn cuối.
 - **Kiểm chứng** — Biên dịch lại bằng `latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex`; kiểm tra PDF có 62 trang bằng `pdfinfo`; xác nhận log không có `Overfull \\vbox`, lỗi LaTeX hoặc lỗi package; xem contact sheet toàn bộ 62 trang và phóng lớn các trang Cholesky, CG, định nghĩa chỉ số cùng bảng CUDA; xác nhận `main.pdf` và bản PDF đặt tên có cùng SHA-256; chạy `git diff --check` và kiểm tra danh sách tệp staged để bảo đảm không có sản phẩm trung gian LaTeX.
-- **Commit/issue liên quan** — `732dc95` (add slide project); `b9a17dc` (fix Cholesky block slide); `0e60927` (fix Cholesky block dimensions); `cdbe1ff` (polish Cholesky dimension labels); `12b8be0` (align slide notation and metrics); lastest commit - separate Jacobi theory from benchmark data
+- **Commit/issue liên quan** — `732dc95` (add slide project); `b9a17dc` (fix Cholesky block slide); `0e60927` (fix Cholesky block dimensions); `cdbe1ff` (polish Cholesky dimension labels); `12b8be0` (align slide notation and metrics); `4c84e72` (separate Jacobi theory from benchmark data).
+
+## 30. Chuẩn bị benchmark tích vô hướng OpenMP và MPI
+
+- **Thời gian** — 20/12/2026.
+- **Người sử dụng** — Đoàn Vĩnh Nhân.
+- **Công cụ/mô hình** — Codex.
+- **Mục đích** — Hoàn thiện đường chạy độc lập cho tích vô hướng OpenMP/MPI và chuẩn bị chiến dịch có thể tự động build, kiểm chứng, đo và lưu kết quả trên Lightning AI 16 core vật lý.
+- **Prompt chính hoặc bản tóm tắt** — Người dùng yêu cầu chuẩn bị tích vô hướng OpenMP và MPI để sau đó có thể tự bật Lightning và chạy kết quả. Cần tận dụng mã thuật toán đã có, không trộn bài tích vô hướng vào runner giải hệ, dùng cùng dải 1--16 core và chỉ tạo số liệu hiệu năng trên Lightning.
+- **Kết quả** — Thêm chương trình `pls_dot_product` sinh hai vector FP64 xác định, tính tổng tham chiếu số nguyên và xuất một bản ghi JSON cho backend tuần tự, OpenMP hoặc MPI. Thêm runner riêng có lưu log, metadata, checksum mô tả đầu vào, resume và dùng bộ tổng hợp speedup/scaling hiện có. Validation có 10 cấu hình; main có 51 cấu hình trên ba độ dài `2^20`, `2^24`, `2^26`, một warm-up và năm lượt đo. MPI đo trọn hai `Scatterv`, tích cục bộ và `Allreduce`; OpenMP/MPI cùng dùng `{1,2,4,6,8,10,12,16}` đơn vị xử lý. Thêm script tạo ba biểu đồ và runbook quy định cổng kiểm chứng, phạm vi đo và điều kiện dừng.
+- **Phần đã sử dụng** — `apps/dot_product/main.cpp`, `apps/CMakeLists.txt`, `benchmarks/runner/run_dot_product.py`, `plot_dot_product_results.py`, hai campaign `configs/benchmark/dot-product-lightning-16core-*.json`, test runner, README và `human-doc/ke-hoach-dot-product-lightning-16core.md`.
+- **Chỉnh sửa của nhóm** — Benchmark chính chỉ dùng 16 core vật lý đã xác nhận ở phiên trước; không dùng 32 hardware thread. Đầu vào tự sinh thay vì lưu tệp vector lớn, nhưng công thức sinh và tổng tham chiếu được ghi trong campaign/runbook. Thời gian sinh dữ liệu và khởi động tiến trình không được tính vào `solve_ms`.
+- **Kiểm chứng** — Local chạy `py_compile`, `json.tool`, `tests/benchmark_runner_test.py` và `git diff --check`; test xác nhận đúng 10/51 cấu hình, config ID duy nhất và lệnh MPI giữ binding theo core. Vì local thiếu Ninja, dùng `clang++` biên dịch trực tiếp bản tuần tự với cảnh báo ở mức lỗi; smoke test `n=17` và `n=2^20` đều trả `success`, sai số tuyệt đối bằng 0. Không chạy benchmark hiệu năng trên local; OpenMP/MPI runtime, build preset và số liệu chính chờ Lightning.
+- **Commit/issue liên quan** — lastest commit - prepare dot product benchmark
 
 
 
