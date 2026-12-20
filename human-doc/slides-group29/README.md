@@ -1,4 +1,4 @@
-# Slide báo cáo Nhóm 29
+# Slide báo cáo Nhóm 85
 
 Đây là project Beamer độc lập của bài trình bày về giải hệ tuyến tính song
 song. Thư mục lưu cùng nhau nguồn LaTeX, tài nguyên hình ảnh, tài liệu tham
@@ -12,8 +12,9 @@ khảo và bản PDF để có thể biên dịch lại trực tiếp từ repos
 - `ref.bib`: tài liệu tham khảo.
 - `fami-logo.png`: logo của template khoa.
 - `main.pdf`: PDF sinh trực tiếp khi biên dịch.
-- `nhom-29-giai-he-tuyen-tinh-song-song.pdf`: bản PDF đặt tên để nộp hoặc trình
-  chiếu.
+- `nhom-85-giai-he-tuyen-tinh-song-song.pdf` là bản dùng để nộp hoặc trình chiếu.
+- Bản `nhom-29-giai-he-tuyen-tinh-song-song.pdf` giữ đường dẫn cũ để các liên kết
+  góp ý vẫn mở được cùng nội dung.
 
 ## Biên dịch
 
@@ -21,6 +22,7 @@ Chạy từ thư mục này:
 
 ```bash
 latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
+cp main.pdf nhom-85-giai-he-tuyen-tinh-song-song.pdf
 cp main.pdf nhom-29-giai-he-tuyen-tinh-song-song.pdf
 ```
 

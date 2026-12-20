@@ -455,7 +455,7 @@ Nhật ký ghi nhận các lượt trao đổi về chọn đề tài và lập 
 - **Kiểm chứng** — Đối chiếu bảng PCAM và cách xử lý phần bù Schur với `human-doc/cholesky_pcam.md` và ba phiên bản trong `src/cholesky/`. Biên dịch bằng `latexmk`, kiểm tra hình ảnh các trang đã sửa và đối chiếu văn bản trước, sau lần sửa cuối. Chỉ trang 30 và 31 thay đổi trong lần sửa này. Hai bản PDF trùng khớp theo `cmp`.
 - **Commit/issue liên quan** — `31551fa` (update group 29 slides with dot product results and blocked Cholesky recursion).
 
-## 35. Phân tích hiệu suất của ba bộ giải trong slide Nhóm 29
+## 35. Phân tích hiệu suất của ba bộ giải và cập nhật thông tin Nhóm 85
 
 - **Thời gian** — 20–21/12/2026.
 - **Người sử dụng** — Đoàn Vĩnh Nhân.
@@ -466,7 +466,9 @@ Nhật ký ghi nhận các lượt trao đổi về chọn đề tài và lập 
 - **Phần đã sử dụng** — Nguồn Beamer, tám biểu đồ và hai bản PDF trong `human-doc/slides-group29/`. Phần giải thích Jacobi dựa trên các phiên bản tuần tự, OpenMP, MPI và CUDA hiện có trong kho mã.
 - **Chỉnh sửa của nhóm** — Giữ riêng bảng OpenMP và MPI, ghi thời gian theo ký hiệu khoa học và phân tích ảnh hưởng của băng thông bộ nhớ, đồng bộ, phân bố công việc. Các nhận định về giới hạn phần cứng dựa trên cấu trúc thuật toán và kết quả đã đo.
 - **Kiểm chứng** — Đối chiếu 339 giá trị trong bảng với `results/verified/`, kiểm tra số lần lặp trong `raw.jsonl` và xem các trang đã sửa. `latexmk` xác nhận PDF cập nhật, `cmp` xác nhận hai bản PDF giống nhau. Không chạy lại benchmark.
-- **Commit/issue liên quan** — lastest commit - refine group 29 slides on parallel CG and solver efficiency
+- **Bổ sung ngày 21/12/2026** — Theo yêu cầu của nhóm, đổi số nhóm từ 29 thành 85 trên bìa, chân trang, trang cảm ơn và thông tin tác giả PDF. Thay dòng nội dung trên bìa bằng thông tin giảng viên hướng dẫn và thêm tên, mã số của hai thành viên theo danh sách nhóm cung cấp. Bản nộp mang tên `nhom-85-giai-he-tuyen-tinh-song-song.pdf`. Giữ đường dẫn cũ cho các góp ý đã có.
+- **Kiểm chứng bổ sung** — Biên dịch lại bằng `latexmk`, xem trang bìa và trang cảm ơn. Đối chiếu văn bản cả 72 trang với bản trước, xác nhận tên và mã số trên bìa, kiểm tra nội dung từ trang 2 đến trang 72 chỉ đổi số nhóm. Hai bản xuất trùng với `main.pdf` theo `cmp`.
+- **Commit/issue liên quan** — `424d87f` (refine group 29 slides on parallel CG and solver efficiency), lastest commit - update group 85 slide cover with advisor and team members
 
 ## Mẫu cho phiên tiếp theo
 
