@@ -5,8 +5,9 @@
 Mục tiêu là đo bản CUDA của tích vô hướng trên **một GPU**, trước hết trên L4
 và chỉ lặp lại trên A100 khi cần so sánh phần cứng. Đây không phải thí nghiệm
 multi-GPU và không dùng MPI. Mã, chương trình chạy độc lập, runner, kiểm thử và
-cấu hình đã được chuẩn bị khi GPU còn tắt; runtime CUDA vẫn phải được kiểm tra
-trên phiên GPU mới trước khi tạo số liệu.
+cấu hình được chuẩn bị khi GPU còn tắt. Ngày 20/12/2026, toàn bộ cổng runtime
+và campaign L4 đã hoàn tất; kết quả nằm trong
+[`dot_product_gpu_benchmark.md`](dot_product_gpu_benchmark.md).
 
 L4 là lựa chọn khởi đầu hợp lý: hai vector lớn nhất chiếm tổng cộng 1 GiB ở
 host và 1 GiB ở device, cộng một workspace reduction nhỏ, thấp hơn nhiều so
@@ -34,10 +35,12 @@ speedup so với bản tuần tự cùng máy và tỷ lệ thời gian truyền
 được đưa về host. `operation_ms` đo trên host từ khi hai vector đã sẵn sàng đến
 khi lời gọi CUDA hoàn tất, nên bao gồm cấp phát, H2D, reduction, lấy scalar và
 giải phóng bộ nhớ. `allocation_ms` và `h2d_ms` nằm ngoài `solve_ms`.
-`d2h_ms` và `scalar_sync_ms` cùng mô tả lần sao chép scalar cuối và do đó chồng
-lên nhau; không cộng các cột pha để suy ra `total_ms`. `total_ms` là phép đo
-độc lập từ host, gồm cả sinh đầu vào, cấp phát, truyền dữ liệu, tính toán và
-kiểm tra kết quả.
+`scalar_sync_ms` đo thời gian host chờ scalar sau khi reduction đã được đưa vào
+stream, nên còn bao gồm thời gian chờ các kernel đang chạy. Bản ghi hiện tại
+đặt cùng giá trị này ở `d2h_ms`; hai cột chồng lên nhau và không biểu diễn thời
+gian sao chép thuần túy. Không cộng chúng với nhau hoặc cộng vào `solve_ms`.
+`total_ms` là phép đo độc lập từ host, gồm cả sinh đầu vào, cấp phát, truyền dữ
+liệu, tính toán và kiểm tra kết quả.
 
 ## 3. Cổng kiểm tra sau khi GPU sẵn sàng
 
@@ -61,7 +64,7 @@ Thay số dư và mức giá bằng giá đang hiển thị tại thời điểm
 
 ```bash
 python3 benchmarks/runner/capture_gpu_environment.py \
-  --output benchmarks/environments/lightning-dot-product-l4-<YYYYMMDD>.json \
+  --output /tmp/lightning-dot-product-l4-<YYYYMMDD>.json \
   --environment-id lightning-dot-product-l4-<YYYYMMDD> \
   --starting-credits <CREDIT_HIEN_TAI> \
   --hourly-rate <CREDIT_MOI_GIO>
@@ -87,7 +90,7 @@ Các tham số thu metadata phải đổi theo A100:
 
 ```bash
 python3 benchmarks/runner/capture_gpu_environment.py \
-  --output benchmarks/environments/lightning-dot-product-a100-<YYYYMMDD>.json \
+  --output /tmp/lightning-dot-product-a100-<YYYYMMDD>.json \
   --environment-id lightning-dot-product-a100-<YYYYMMDD> \
   --starting-credits <CREDIT_HIEN_TAI> \
   --hourly-rate <CREDIT_MOI_GIO> \
@@ -122,3 +125,16 @@ Dừng phiên mà không chạy campaign chính nếu sai model GPU, thiếu CUD
 Compute Sanitizer, worktree bẩn, build/test/sanitizer không đạt, validation có
 sai số, hoặc kết quả không ghi đủ metadata. Sau khi tải archive về, đối chiếu
 SHA-256 rồi mới dừng Studio.
+
+## 7. Kết quả L4 ngày 20/12/2026
+
+Preflight xác nhận một L4 23.034 MiB, compute capability 8.9. Debug và Release
+build đủ 42/42 target, mỗi preset đạt 3/3 CTest. Bốn Compute Sanitizer sạch.
+Validation đạt 4/4; campaign chính đạt 75/75 measurement trong 15 cấu hình,
+sai số tuyệt đối lớn nhất bằng 0 và không có stderr. Archive tải về khớp
+SHA-256 rồi Studio được xác nhận `Stopped`.
+
+64 thread/block có `solve_ms` tốt nhất ở cả ba kích thước. Tại `2^26`, phần
+reduction đạt speedup 26,819× và băng thông hiệu dụng 246,0 GB/s so với bản
+tuần tự cùng host. Toàn bộ lời gọi CUDA vẫn chậm hơn do mỗi process phải khởi
+tạo CUDA context, cấp phát lại và truyền 1 GiB dữ liệu từ host.

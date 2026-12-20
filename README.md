@@ -136,9 +136,12 @@ Chiến dịch đã hoàn tất 255/255 measurement; bảng thời gian, speedup
 efficiency và phân tích giới hạn nằm trong
 [`human-doc/dot_product_benchmark.md`](human-doc/dot_product_benchmark.md).
 
-Đường chạy tích vô hướng CUDA độc lập đã được chuẩn bị cho một L4 hoặc một
-A100, gồm CLI, số đo từng pha, Compute Sanitizer riêng, validation và campaign
-15 cấu hình. Trình tự kích hoạt, lệnh chạy và điều kiện dừng nằm tại
+Đường chạy tích vô hướng CUDA độc lập đã hoàn tất trên một NVIDIA L4: Debug và
+Release đạt 3/3 CTest, bốn Compute Sanitizer sạch, validation 4/4 và campaign
+chính 75/75 measurement. Bảng thời gian, hai phạm vi speedup, băng thông hiệu
+dụng cùng phân tích chi phí khởi tạo/H2D nằm tại
+[`human-doc/dot_product_gpu_benchmark.md`](human-doc/dot_product_gpu_benchmark.md);
+runbook nằm tại
 [`human-doc/ke-hoach-dot-product-gpu-lightning.md`](human-doc/ke-hoach-dot-product-gpu-lightning.md).
 
 ## Build và kiểm thử CUDA trên Lightning AI

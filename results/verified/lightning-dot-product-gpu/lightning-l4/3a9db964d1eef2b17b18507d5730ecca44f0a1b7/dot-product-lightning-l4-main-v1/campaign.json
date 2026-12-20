@@ -1,0 +1,224 @@
+{
+  "campaign_id": "dot-product-lightning-l4-main-v1",
+  "cases": [
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "sequential",
+      "block_size": 0,
+      "config_id": "8bb1bfc922f85aa3",
+      "dataset_id": "periodic-positive-int-v1-n1048576",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 1048576,
+      "solver": "dot_product",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "cuda",
+      "block_size": 0,
+      "config_id": "223a6ac6cd119d9a",
+      "dataset_id": "periodic-positive-int-v1-n1048576",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 1048576,
+      "solver": "dot_product",
+      "threads": 1,
+      "threads_per_block": 64
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "cuda",
+      "block_size": 0,
+      "config_id": "12ae39ccb4b2ea29",
+      "dataset_id": "periodic-positive-int-v1-n1048576",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 1048576,
+      "solver": "dot_product",
+      "threads": 1,
+      "threads_per_block": 128
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "cuda",
+      "block_size": 0,
+      "config_id": "b414f20c1c502b59",
+      "dataset_id": "periodic-positive-int-v1-n1048576",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 1048576,
+      "solver": "dot_product",
+      "threads": 1,
+      "threads_per_block": 256
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "cuda",
+      "block_size": 0,
+      "config_id": "a53269e06ef9a018",
+      "dataset_id": "periodic-positive-int-v1-n1048576",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 1048576,
+      "solver": "dot_product",
+      "threads": 1,
+      "threads_per_block": 512
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "sequential",
+      "block_size": 0,
+      "config_id": "3a09e0da29f54fb0",
+      "dataset_id": "periodic-positive-int-v1-n16777216",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 16777216,
+      "solver": "dot_product",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "cuda",
+      "block_size": 0,
+      "config_id": "6c0001c66eb6c794",
+      "dataset_id": "periodic-positive-int-v1-n16777216",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 16777216,
+      "solver": "dot_product",
+      "threads": 1,
+      "threads_per_block": 64
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "cuda",
+      "block_size": 0,
+      "config_id": "f7f26d7b0d7ee892",
+      "dataset_id": "periodic-positive-int-v1-n16777216",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 16777216,
+      "solver": "dot_product",
+      "threads": 1,
+      "threads_per_block": 128
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "cuda",
+      "block_size": 0,
+      "config_id": "08d1bb1453399589",
+      "dataset_id": "periodic-positive-int-v1-n16777216",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 16777216,
+      "solver": "dot_product",
+      "threads": 1,
+      "threads_per_block": 256
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "cuda",
+      "block_size": 0,
+      "config_id": "39c1cfb89a662d9c",
+      "dataset_id": "periodic-positive-int-v1-n16777216",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 16777216,
+      "solver": "dot_product",
+      "threads": 1,
+      "threads_per_block": 512
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "sequential",
+      "block_size": 0,
+      "config_id": "19f1ec3846a1854a",
+      "dataset_id": "periodic-positive-int-v1-n67108864",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 67108864,
+      "solver": "dot_product",
+      "threads": 1
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "cuda",
+      "block_size": 0,
+      "config_id": "2d598e64eb0f6e2a",
+      "dataset_id": "periodic-positive-int-v1-n67108864",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 67108864,
+      "solver": "dot_product",
+      "threads": 1,
+      "threads_per_block": 64
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "cuda",
+      "block_size": 0,
+      "config_id": "596781fb85cf1bb8",
+      "dataset_id": "periodic-positive-int-v1-n67108864",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 67108864,
+      "solver": "dot_product",
+      "threads": 1,
+      "threads_per_block": 128
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "cuda",
+      "block_size": 0,
+      "config_id": "66bb7625c6d39ff7",
+      "dataset_id": "periodic-positive-int-v1-n67108864",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 67108864,
+      "solver": "dot_product",
+      "threads": 1,
+      "threads_per_block": 256
+    },
+    {
+      "accepted_statuses": [
+        "success"
+      ],
+      "backend": "cuda",
+      "block_size": 0,
+      "config_id": "ead75890a8e26b78",
+      "dataset_id": "periodic-positive-int-v1-n67108864",
+      "input_generator": "periodic-positive-int-v1",
+      "n": 67108864,
+      "solver": "dot_product",
+      "threads": 1,
+      "threads_per_block": 512
+    }
+  ],
+  "config_path": "/teamspace/studios/this_studio/parallel-linear-system-dot-gpu-3a9db96/configs/benchmark/dot-product-lightning-l4-main.json",
+  "config_sha256": "eafe7a9db74dfac00f9083bd23b82cfbeb01a6623fa432c880343d1c8809a54b",
+  "created_at_utc": "2026-12-20T08:07:35Z",
+  "input_generator": "periodic-positive-int-v1",
+  "mpi_launcher": null,
+  "repetitions": 5,
+  "result_class": "verified",
+  "schema_version": 1,
+  "source_commit": "3a9db964d1eef2b17b18507d5730ecca44f0a1b7",
+  "source_dirty": false,
+  "warmups": 1,
+  "workload": "dot_product"
+}

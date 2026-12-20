@@ -118,3 +118,7 @@ cùng vẫn bị chặn bởi băng thông nhớ. MPI có strong scaling nội b
 có speedup ứng dụng trong thiết kế phân phối dữ liệu hiện tại; giá trị của kết
 quả MPI là chỉ rõ chi phí cần loại bỏ nếu sau này chuyển sang dữ liệu phân tán
 được giữ lại qua nhiều phép toán.
+
+Kết quả CUDA độc lập trên NVIDIA L4, với phạm vi kernel và toàn bộ lời gọi được
+tách riêng, nằm trong
+[`dot_product_gpu_benchmark.md`](dot_product_gpu_benchmark.md).

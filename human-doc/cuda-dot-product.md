@@ -116,17 +116,19 @@ Chương trình độc lập nhận `--threads-per-block` và ghi `allocation_ms
 `h2d_ms`, `solve_ms`, `operation_ms`, `d2h_ms`, `scalar_sync_ms`,
 `peak_device_bytes` cùng `total_ms`. `operation_ms` là thời gian từ khi vector
 đã ở host đến khi lời gọi hoàn tất; `total_ms` còn gồm cả sinh dữ liệu và kiểm
-tra kết quả. `d2h_ms` và `scalar_sync_ms` cùng đo lần đưa scalar cuối về host,
-không phải hai pha nối tiếp để cộng lại. Campaign khảo sát 64, 128, 256 và 512
-thread/block trên ba độ dài vector; bản tuần tự đối chứng luôn chạy trên cùng
-host GPU và cùng commit.
+tra kết quả. `scalar_sync_ms` là thời gian host chờ scalar sau khi các kernel
+đã được đưa vào stream, nên không phải thời gian sao chép thuần túy. Bản ghi
+hiện tại đặt cùng giá trị ở `d2h_ms`; không cộng hai cột này hoặc cộng chúng
+vào `solve_ms`. Campaign khảo sát 64, 128, 256 và 512 thread/block trên ba độ
+dài vector; bản tuần tự đối chứng luôn chạy trên cùng host GPU và cùng commit.
 
 ## 8. Trạng thái kiểm chứng
 
-Ngày 19/12/2026, reduction dùng chung đã qua runtime test và bốn công cụ
-Compute Sanitizer trên cả L4 và A100 khi chạy trong ba bộ giải. Ngày 20/12/2026,
-đường chạy độc lập cho tích vô hướng được nối vào CLI và runner, kèm campaign
-riêng cho L4/A100. Phần mới này đã được kiểm tra tĩnh và bằng test runner ở
-local nhưng chưa chạy lại trên GPU; chưa có số liệu hiệu năng độc lập cho tích
-vô hướng CUDA. Runbook nằm tại
-[`ke-hoach-dot-product-gpu-lightning.md`](ke-hoach-dot-product-gpu-lightning.md).
+Ngày 20/12/2026, đường chạy độc lập đã build bằng CUDA 13.0 trên L4, đạt 3/3
+CTest ở cả Debug và Release, đồng thời sạch ở `memcheck`, `racecheck`,
+`initcheck` và `synccheck`. Validation đạt 4/4; campaign chính đạt 75/75
+measurement với sai số tuyệt đối bằng 0. 64 thread/block nhanh nhất ở cả ba
+kích thước; tại `2^26`, `solve_ms` đạt speedup 26,819× và 246,0 GB/s. Toàn bộ
+lời gọi từ dữ liệu host vẫn chậm hơn CPU do khởi tạo context, cấp phát và H2D.
+Chi tiết nằm tại
+[`dot_product_gpu_benchmark.md`](dot_product_gpu_benchmark.md).

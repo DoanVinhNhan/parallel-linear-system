@@ -427,7 +427,20 @@ Nhật ký ghi nhận các lượt trao đổi về chọn đề tài và lập 
 - **Phần đã sử dụng** — Giao diện và mã CUDA tích vô hướng, ứng dụng `pls_dot_product`, CMake ứng dụng, `run_dot_product.py`, test CUDA/runner, bốn cấu hình `dot-product-lightning-{l4,a100}-{validation,main}.json`, script `gpu_sanitize_dot_product.sh`, tài liệu CUDA, runbook GPU và README.
 - **Chỉnh sửa của nhóm** — GPU chưa được bật trong bước này. L4 được chọn làm điểm chạy đầu tiên; A100 được chuẩn bị như phép so sánh tùy chọn. Efficiency không được tính từ số CUDA thread; `d2h_ms` và `scalar_sync_ms` cùng đo lần lấy scalar cuối nên không được cộng như hai pha độc lập.
 - **Kiểm chứng** — Local chạy `py_compile`, kiểm tra cú pháp bốn JSON, `bash -n`, `tests/benchmark_runner_test.py` và `git diff --check`; tất cả đạt. Test xác nhận đúng 4/15 cấu hình cho mỗi GPU, config ID duy nhất, lệnh giữ thread/block và loại kích thước block không phải lũy thừa hai. CMake CPU không-CUDA cấu hình/build thành công bằng Unix Makefiles; smoke test `n=17` và `n=2^20` trả `success`, sai số tuyệt đối 0. Local không có `nvcc` hoặc GPU nên build CUDA, CTest CUDA, Compute Sanitizer và số liệu hiệu năng vẫn là cổng bắt buộc sau khi bật Studio.
-- **Commit/issue liên quan** — lastest commit - prepare GPU dot product benchmark
+- **Commit/issue liên quan** — `3a9db96` (prepare GPU dot product benchmark).
+
+## 33. Chạy và báo cáo benchmark tích vô hướng CUDA trên Lightning AI L4
+
+- **Thời gian** — 20/12/2026.
+- **Người sử dụng** — Đoàn Vĩnh Nhân.
+- **Công cụ/mô hình** — Codex.
+- **Mục đích** — Kiểm chứng runtime cho đường chạy tích vô hướng CUDA độc lập, chạy chiến dịch L4 đã khóa, lưu đầy đủ bằng chứng và phân tích riêng phần reduction với toàn bộ lời gọi từ dữ liệu host.
+- **Prompt chính hoặc bản tóm tắt** — Người dùng báo Studio GPU đã bật. Cần xác định đúng model trước khi chạy, dùng clone sạch đúng commit chuẩn bị, chỉ chạy main sau khi Debug/Release, CTest, bốn Compute Sanitizer và validation đều đạt; tải kết quả, kiểm tra checksum rồi dừng Studio để tiết kiệm credit.
+- **Kết quả** — Xác nhận một NVIDIA L4 23.034 MiB, compute capability 8.9, CUDA 13.0 và 8 CPU logic. Debug/Release build đủ 42/42 target và mỗi preset đạt 3/3 CTest. Bốn Compute Sanitizer sạch; validation đạt 4/4. Main đạt 75/75 measurement trong 15 cấu hình và 90/90 `run_id` duy nhất khi tính warm-up; mọi kết quả có sai số tuyệt đối bằng 0, không có stderr. 64 thread/block nhanh nhất ở cả ba kích thước; tại `2^26`, `solve_ms` là 4,364 ms, speedup 26,819× và băng thông hiệu dụng 246,0 GB/s. Toàn bộ lời gọi CUDA là 384,216 ms, chậm hơn tuần tự vì mỗi process khởi tạo context, cấp phát lại và truyền 1 GiB từ host.
+- **Phần đã sử dụng** — Kết quả verified `results/verified/lightning-dot-product-gpu/`, metadata `benchmarks/environments/lightning-dot-product-l4-20261220.json`, báo cáo `human-doc/dot_product_gpu_benchmark.md`, bốn hình `human-doc/figures/dot-product-cuda-*.svg`, script vẽ, tài liệu CUDA, runbook và README.
+- **Chỉnh sửa của nhóm** — Speedup chỉ dùng CPU tuần tự trên cùng host L4; không trộn số OpenMP/MPI từ máy Data prep khác. Không tính efficiency theo số CUDA thread. `scalar_sync_ms` là thời gian host chờ scalar sau khi kernel đã được đưa vào stream, nên bao gồm thời gian chờ reduction; `d2h_ms` hiện trùng giá trị này và không được cộng như pha độc lập. Số dư và giá hiện tại không có trong tiến trình remote nên metadata để `null`, không suy đoán từ phiên cũ.
+- **Kiểm chứng** — Remote: preflight đạt; 42/42 target ở hai preset; CTest 3/3 ở hai preset; `memcheck`, `initcheck`, `synccheck` 0 lỗi và `racecheck` 0 hazard; validation 4/4; main 75/75, 90 bản ghi, sai số lớn nhất 0, stderr khác rỗng bằng 0. `raw.jsonl` có SHA-256 `ee9b1137...3052c`; archive remote/local cùng SHA-256 `c4c93cb9...73ef`. Local: kiểm tra lại JSONL/JSON, test runner, `py_compile`, `git diff --check`; bốn SVG tạo lại hai lần có checksum không đổi. Lightning SDK xác nhận Studio chuyển từ `Running` sang `Stopped` sau khi đồng bộ.
+- **Commit/issue liên quan** — lastest commit - complete CUDA dot product benchmark
 
 
 
