@@ -68,9 +68,15 @@ void expect_solution(const pls::SolveResult& result,
 int main() {
   const pls::Vector left{1.0, 2.0, 3.0, 4.0, 5.0};
   const pls::Vector right{5.0, 4.0, 3.0, 2.0, 1.0};
-  const double product = pls::dot_product::cuda(left, right, 128);
+  pls::dot_product::CudaMetrics dot_metrics;
+  const double product =
+      pls::dot_product::cuda(left, right, 128, &dot_metrics);
   expect(std::abs(product - 35.0) < 1.0e-12,
          "CUDA dot product should match the known result");
+  expect(dot_metrics.solve_ms >= 0.0,
+         "CUDA dot product should report device solve time");
+  expect(dot_metrics.peak_device_bytes > 0,
+         "CUDA dot product should report allocated device bytes");
 
   bool mismatch_rejected = false;
   try {

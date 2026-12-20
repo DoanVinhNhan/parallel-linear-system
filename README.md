@@ -136,6 +136,11 @@ Chiến dịch đã hoàn tất 255/255 measurement; bảng thời gian, speedup
 efficiency và phân tích giới hạn nằm trong
 [`human-doc/dot_product_benchmark.md`](human-doc/dot_product_benchmark.md).
 
+Đường chạy tích vô hướng CUDA độc lập đã được chuẩn bị cho một L4 hoặc một
+A100, gồm CLI, số đo từng pha, Compute Sanitizer riêng, validation và campaign
+15 cấu hình. Trình tự kích hoạt, lệnh chạy và điều kiện dừng nằm tại
+[`human-doc/ke-hoach-dot-product-gpu-lightning.md`](human-doc/ke-hoach-dot-product-gpu-lightning.md).
+
 ## Build và kiểm thử CUDA trên Lightning AI
 
 Source CUDA, preset build, test và runner GPU đã được chuẩn bị. Hai preset

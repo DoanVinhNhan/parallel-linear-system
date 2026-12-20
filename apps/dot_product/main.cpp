@@ -148,13 +148,17 @@ double compute(const std::string& backend, const pls::Vector& left,
     throw std::invalid_argument("MPI backend was not built");
 #endif
   }
+  if (backend == "cuda") {
+    throw std::invalid_argument("CUDA backend was not built");
+  }
   throw std::invalid_argument("unknown backend: " + backend);
 }
 
 void print_usage() {
   std::cout
-      << "Usage: pls_dot_product --backend <sequential|openmp|mpi> "
-         "--n <vector-length> [--threads <count>] [--dataset-id <id>]\n";
+      << "Usage: pls_dot_product --backend <sequential|openmp|mpi|cuda> "
+         "--n <vector-length> [--threads <count>] "
+         "[--threads-per-block <count>] [--dataset-id <id>]\n";
 }
 
 }  // namespace
@@ -191,13 +195,17 @@ int main(int argc, char** argv) {
     const std::size_t n = parse_size(require(arguments, "--n"), "--n");
     const std::size_t requested_threads =
         parse_size(value_or(arguments, "--threads", "1"), "--threads");
+    const std::size_t threads_per_block = parse_size(
+        value_or(arguments, "--threads-per-block", "256"),
+        "--threads-per-block");
     if (requested_threads == 0 ||
         requested_threads > static_cast<std::size_t>(INT_MAX)) {
       throw std::invalid_argument("--threads must be between 1 and INT_MAX");
     }
-    if ((backend == "sequential" || mpi_backend) && requested_threads != 1) {
+    if ((backend == "sequential" || backend == "cuda" || mpi_backend) &&
+        requested_threads != 1) {
       throw std::invalid_argument(
-          "sequential and MPI backends use --threads 1");
+          "sequential, MPI and CUDA backends use --threads 1");
     }
 
 #ifdef PLS_HAS_OPENMP
@@ -227,12 +235,28 @@ int main(int argc, char** argv) {
     }
 #endif
     const auto solve_start = std::chrono::steady_clock::now();
+#ifdef PLS_HAS_CUDA
+    pls::dot_product::CudaMetrics cuda_metrics;
+    const double result =
+        backend == "cuda"
+            ? pls::dot_product::cuda(input.left, input.right,
+                                     threads_per_block, &cuda_metrics)
+            : compute(backend, input.left, input.right);
+#else
     const double result = compute(backend, input.left, input.right);
+#endif
     const double local_solve_ms = elapsed_ms(solve_start);
+    double operation_ms = local_solve_ms;
     double solve_ms = local_solve_ms;
+#ifdef PLS_HAS_CUDA
+    if (backend == "cuda") {
+      solve_ms = cuda_metrics.solve_ms;
+    }
+#endif
 #ifdef PLS_HAS_MPI
     if (mpi_backend) {
       solve_ms = pls::mpi_support::allreduce_max(local_solve_ms, MPI_COMM_WORLD);
+      operation_ms = solve_ms;
     }
 #endif
 
@@ -258,6 +282,8 @@ int main(int argc, char** argv) {
                 << "\"n\":" << n << ','
                 << "\"threads\":" << thread_count << ','
                 << "\"mpi_ranks\":" << process_count << ','
+                << "\"threads_per_block\":"
+                << (backend == "cuda" ? threads_per_block : 0U) << ','
                 << "\"status\":\"" << (valid ? "success" : "validation_failed")
                 << "\","
                 << "\"result\":" << result << ','
@@ -265,6 +291,21 @@ int main(int argc, char** argv) {
                 << "\"absolute_error\":" << absolute_error << ','
                 << "\"input_generation_ms\":" << input_generation_ms << ','
                 << "\"solve_ms\":" << solve_ms << ','
+                << "\"operation_ms\":" << operation_ms << ','
+#ifdef PLS_HAS_CUDA
+                << "\"allocation_ms\":" << cuda_metrics.allocation_ms << ','
+                << "\"h2d_ms\":" << cuda_metrics.h2d_ms << ','
+                << "\"d2h_ms\":" << cuda_metrics.d2h_ms << ','
+                << "\"scalar_sync_ms\":" << cuda_metrics.scalar_sync_ms << ','
+                << "\"peak_device_bytes\":"
+                << cuda_metrics.peak_device_bytes << ','
+#else
+                << "\"allocation_ms\":0,"
+                << "\"h2d_ms\":0,"
+                << "\"d2h_ms\":0,"
+                << "\"scalar_sync_ms\":0,"
+                << "\"peak_device_bytes\":0,"
+#endif
                 << "\"validation_ms\":" << validation_ms << ','
                 << "\"total_ms\":" << total_ms << "}\n";
     }

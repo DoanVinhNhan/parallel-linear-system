@@ -112,10 +112,21 @@ Benchmark cần tách thời gian cấp phát, truyền host-device, kernel redu
 efficiency như CPU. Các chỉ số phù hợp là throughput, tỷ lệ thời gian truyền dữ
 liệu và speedup so với CPU trên cùng máy, cùng dữ liệu và cùng phạm vi đo.
 
+Chương trình độc lập nhận `--threads-per-block` và ghi `allocation_ms`,
+`h2d_ms`, `solve_ms`, `operation_ms`, `d2h_ms`, `scalar_sync_ms`,
+`peak_device_bytes` cùng `total_ms`. `operation_ms` là thời gian từ khi vector
+đã ở host đến khi lời gọi hoàn tất; `total_ms` còn gồm cả sinh dữ liệu và kiểm
+tra kết quả. `d2h_ms` và `scalar_sync_ms` cùng đo lần đưa scalar cuối về host,
+không phải hai pha nối tiếp để cộng lại. Campaign khảo sát 64, 128, 256 và 512
+thread/block trên ba độ dài vector; bản tuần tự đối chứng luôn chạy trên cùng
+host GPU và cùng commit.
+
 ## 8. Trạng thái kiểm chứng
 
-Ngày 19/12/2026, bản tối ưu đã build thành công bằng `nvcc` 12.0 cho `sm_89` ở
-cả Debug và Release trên Lightning CPU Studio. Hai CTest không cần GPU đạt 2/2
-ở cả hai preset. Do Studio hiện không có GPU, tính đúng runtime, Compute
-Sanitizer và cải thiện hiệu năng vẫn là các mục chờ chạy trên L4; tài liệu chưa
-khẳng định một hệ số tăng tốc.
+Ngày 19/12/2026, reduction dùng chung đã qua runtime test và bốn công cụ
+Compute Sanitizer trên cả L4 và A100 khi chạy trong ba bộ giải. Ngày 20/12/2026,
+đường chạy độc lập cho tích vô hướng được nối vào CLI và runner, kèm campaign
+riêng cho L4/A100. Phần mới này đã được kiểm tra tĩnh và bằng test runner ở
+local nhưng chưa chạy lại trên GPU; chưa có số liệu hiệu năng độc lập cho tích
+vô hướng CUDA. Runbook nằm tại
+[`ke-hoach-dot-product-gpu-lightning.md`](ke-hoach-dot-product-gpu-lightning.md).

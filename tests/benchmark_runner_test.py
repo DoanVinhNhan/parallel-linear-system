@@ -35,6 +35,7 @@ def record(
         "solver_result": {
             "status": "success" if status == "passed" else "not_spd",
             "solve_ms": solve_ms,
+            "operation_ms": solve_ms,
             "io_ms": 1.0,
             "validation_ms": 2.0,
             "total_ms": solve_ms + 3.0,
@@ -230,6 +231,10 @@ def main() -> int:
     dot_campaigns = {
         "dot-product-lightning-16core-validation.json": 10,
         "dot-product-lightning-16core-main.json": 51,
+        "dot-product-lightning-l4-validation.json": 4,
+        "dot-product-lightning-l4-main.json": 15,
+        "dot-product-lightning-a100-validation.json": 4,
+        "dot-product-lightning-a100-main.json": 15,
     }
     for filename, expected_cases in dot_campaigns.items():
         campaign = read_json(repo_root / "configs" / "benchmark" / filename)
@@ -267,6 +272,47 @@ def main() -> int:
         "core",
     ] or generated_command[5:7] != ["-n", "2"]:
         raise AssertionError("dot-product MPI command must preserve rank binding")
+
+    dot_cuda_main = read_json(
+        repo_root
+        / "configs"
+        / "benchmark"
+        / "dot-product-lightning-l4-main.json"
+    )
+    dot_cuda_cases = expand_dot_cases(dot_cuda_main)
+    cuda_case = next(
+        case
+        for case in dot_cuda_cases
+        if case["backend"] == "cuda" and case["threads_per_block"] == 256
+    )
+    cuda_command = dot_command(Path("/tmp/pls_dot_product"), cuda_case)
+    if cuda_command[-2:] != ["--threads-per-block", "256"]:
+        raise AssertionError(
+            "dot-product CUDA command must preserve threads per block"
+        )
+
+    invalid_cuda_campaign = {
+        **dot_cuda_main,
+        "experiments": [
+            {
+                "vector_lengths": [17],
+                "backends": [
+                    {
+                        "name": "cuda",
+                        "threads": [1],
+                        "threads_per_block": [96],
+                    }
+                ],
+            }
+        ],
+    }
+    try:
+        expand_dot_cases(invalid_cuda_campaign)
+    except ValueError as error:
+        if "power of two" not in str(error):
+            raise
+    else:
+        raise AssertionError("invalid CUDA launch size must be rejected")
 
     with tempfile.TemporaryDirectory(prefix="pls-runner-test-") as temporary:
         campaign_dir = Path(temporary)
@@ -362,6 +408,10 @@ def main() -> int:
         }
         if float(by_backend_units[("openmp", "2")]["solve_speedup"]) != 2.0:
             raise AssertionError("solve speedup should use matching medians")
+        if float(by_backend_units[("openmp", "2")]["operation_speedup"]) != 2.0:
+            raise AssertionError(
+                "operation speedup should use matching end-to-end medians"
+            )
         if (
             by_backend_units[("mpi", "2")]["ranks"] != "2"
             or float(

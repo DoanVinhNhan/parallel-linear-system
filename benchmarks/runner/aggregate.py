@@ -15,6 +15,7 @@ from typing import Any
 
 METRICS = (
     "solve_ms",
+    "operation_ms",
     "allocation_ms",
     "h2d_ms",
     "d2h_ms",
@@ -146,6 +147,9 @@ def aggregate_campaign(campaign_dir: Path) -> dict[str, Any]:
         "sequential_solve_ms_median",
         "parallel_solve_ms_median",
         "solve_speedup",
+        "sequential_operation_ms_median",
+        "parallel_operation_ms_median",
+        "operation_speedup",
         "sequential_total_ms_median",
         "parallel_total_ms_median",
         "total_speedup",
@@ -168,6 +172,13 @@ def aggregate_campaign(campaign_dir: Path) -> dict[str, Any]:
         solve_speedup = (
             baseline["solve_ms_median"] / row["solve_ms_median"]
         )
+        sequential_operation_ms = baseline["operation_ms_median"]
+        parallel_operation_ms = row["operation_ms_median"]
+        operation_speedup = (
+            sequential_operation_ms / parallel_operation_ms
+            if sequential_operation_ms != "" and parallel_operation_ms != ""
+            else ""
+        )
         speedup_rows.append(
             {
                 "dataset_id": row["dataset_id"],
@@ -181,6 +192,9 @@ def aggregate_campaign(campaign_dir: Path) -> dict[str, Any]:
                 "sequential_solve_ms_median": baseline["solve_ms_median"],
                 "parallel_solve_ms_median": row["solve_ms_median"],
                 "solve_speedup": solve_speedup,
+                "sequential_operation_ms_median": sequential_operation_ms,
+                "parallel_operation_ms_median": parallel_operation_ms,
+                "operation_speedup": operation_speedup,
                 "sequential_total_ms_median": baseline["total_ms_median"],
                 "parallel_total_ms_median": row["total_ms_median"],
                 "total_speedup": baseline["total_ms_median"]

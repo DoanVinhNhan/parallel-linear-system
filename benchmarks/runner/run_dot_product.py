@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run reproducible sequential, OpenMP and MPI dot-product campaigns."""
+"""Run reproducible sequential, OpenMP, MPI and CUDA dot-product campaigns."""
 
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ from run import (
 
 
 SUPPORTED_GENERATOR = "periodic-positive-int-v1"
-ALLOWED_BACKENDS = {"sequential", "openmp", "mpi"}
+ALLOWED_BACKENDS = {"sequential", "openmp", "mpi", "cuda"}
 
 
 def validate_dot_campaign_config(config: dict[str, Any]) -> None:
@@ -68,7 +68,7 @@ def validate_dot_campaign_config(config: dict[str, Any]) -> None:
     binary_backends = set(config["binaries"])
     if not binary_backends or not binary_backends.issubset(ALLOWED_BACKENDS):
         raise ValueError(
-            "binaries must define one or more of sequential, openmp, and mpi"
+            "binaries must define one or more supported dot-product backends"
         )
     mpi_launcher = config.get("mpi_launcher")
     if mpi_launcher is not None:
@@ -110,32 +110,53 @@ def expand_dot_cases(config: dict[str, Any]) -> list[dict[str, Any]]:
                 ranks_values = (
                     backend_spec.get("ranks", [1]) if backend == "mpi" else [None]
                 )
+                threads_per_block_values = (
+                    backend_spec.get("threads_per_block", [256])
+                    if backend == "cuda"
+                    else [None]
+                )
                 for threads in threads_values:
                     if not isinstance(threads, int) or threads < 1:
                         raise ValueError("thread counts must be positive integers")
-                    if backend in {"sequential", "mpi"} and threads != 1:
+                    if backend in {"sequential", "mpi", "cuda"} and threads != 1:
                         raise ValueError(
-                            "sequential and MPI dot-product cases use one CPU thread"
+                            "sequential, MPI and CUDA dot-product cases use "
+                            "one CPU thread"
                         )
                     for ranks in ranks_values:
                         if ranks is not None and (
                             not isinstance(ranks, int) or ranks < 1
                         ):
-                            raise ValueError("MPI rank counts must be positive integers")
-                        case: dict[str, Any] = {
-                            "dataset_id": dataset_id,
-                            "solver": "dot_product",
-                            "backend": backend,
-                            "n": n,
-                            "threads": threads,
-                            "block_size": 0,
-                            "input_generator": config["input_generator"],
-                            "accepted_statuses": list(accepted_statuses),
-                        }
-                        if ranks is not None:
-                            case["ranks"] = ranks
-                        case["config_id"] = canonical_hash(case)[:16]
-                        cases.append(case)
+                            raise ValueError(
+                                "MPI rank counts must be positive integers"
+                            )
+                        for threads_per_block in threads_per_block_values:
+                            if threads_per_block is not None and (
+                                not isinstance(threads_per_block, int)
+                                or threads_per_block < 32
+                                or threads_per_block > 1024
+                                or threads_per_block & (threads_per_block - 1)
+                            ):
+                                raise ValueError(
+                                    "CUDA threads per block must be a power of two "
+                                    "between 32 and 1024"
+                                )
+                            case: dict[str, Any] = {
+                                "dataset_id": dataset_id,
+                                "solver": "dot_product",
+                                "backend": backend,
+                                "n": n,
+                                "threads": threads,
+                                "block_size": 0,
+                                "input_generator": config["input_generator"],
+                                "accepted_statuses": list(accepted_statuses),
+                            }
+                            if ranks is not None:
+                                case["ranks"] = ranks
+                            if threads_per_block is not None:
+                                case["threads_per_block"] = threads_per_block
+                            case["config_id"] = canonical_hash(case)[:16]
+                            cases.append(case)
 
     unique: dict[str, dict[str, Any]] = {}
     for case in cases:
@@ -171,6 +192,10 @@ def dot_command(
             str(case["ranks"]),
             *command,
         ]
+    elif case["backend"] == "cuda":
+        command.extend(
+            ["--threads-per-block", str(case["threads_per_block"])]
+        )
     return command
 
 
@@ -394,7 +419,8 @@ def main() -> int:
             print(
                 f"[{case_index}/{len(cases)}] n={case['n']} "
                 f"{case['backend']} t={case['threads']} "
-                f"ranks={case.get('ranks', '-')}",
+                f"ranks={case.get('ranks', '-')} "
+                f"tpb={case.get('threads_per_block', '-')}",
                 flush=True,
             )
             for phase, count in (

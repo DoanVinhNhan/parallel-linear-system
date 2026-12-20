@@ -414,7 +414,20 @@ Nhật ký ghi nhận các lượt trao đổi về chọn đề tài và lập 
 - **Phần đã sử dụng** — Kết quả verified `results/verified/lightning-dot-product-cpu/`, metadata `benchmarks/environments/lightning-dot-product-cpu-16-20261220.json`, `human-doc/dot_product_benchmark.md`, ba hình `human-doc/figures/dot-product-*.svg`, tài liệu OpenMP/MPI tích vô hướng, runbook và README.
 - **Chỉnh sửa của nhóm** — `solve_ms` MPI giữ đúng phạm vi end-to-end của API hiện tại: phát kích thước, cấp phát đoạn cục bộ, hai `Scatterv`, tính cục bộ và `Allreduce`; khởi động tiến trình và sinh dữ liệu nằm ngoài. Báo cáo tách speedup so với tuần tự khỏi strong scaling theo mốc một đơn vị xử lý để tránh kết luận sai. Không suy đoán credit vì không đọc số dư đầu/cuối phiên.
 - **Kiểm chứng** — Remote: topology/toolchain đạt preflight; ba preset build và CTest đạt; validation 10/10; main có 51 warm-up, 255 measurement, 306 `run_id` duy nhất, mọi record `success`, sai số tuyệt đối lớn nhất 0, stderr khác rỗng bằng 0. `raw.jsonl` main có SHA-256 `2c49c802...1ecf0`; archive remote/local cùng SHA-256 `afd784af...c63e8`. Local: kiểm tra lại toàn bộ JSONL, JSON metadata, `git diff --check`; ba SVG được tạo lại hai lần với checksum không đổi. SDK xác nhận Studio `Stopped` sau khi đồng bộ.
-- **Commit/issue liên quan** — lastest commit - complete dot product benchmark
+- **Commit/issue liên quan** — `da1e966` (complete dot product benchmark).
+
+## 32. Chuẩn bị benchmark tích vô hướng CUDA trên Lightning AI
+
+- **Thời gian** — 20/12/2026.
+- **Người sử dụng** — Đoàn Vĩnh Nhân.
+- **Công cụ/mô hình** — Codex.
+- **Mục đích** — Hoàn thiện đường chạy CUDA độc lập cho tích vô hướng và khóa sẵn cổng kiểm tra, cấu hình L4/A100 cùng quy trình lưu metadata trước khi bật GPU tính phí.
+- **Prompt chính hoặc bản tóm tắt** — Người dùng yêu cầu chuẩn bị để mở GPU sau khi benchmark tích vô hướng OpenMP/MPI đã hoàn tất. Cần tận dụng kernel reduction hiện có, không chạy GPU ở bước chuẩn bị, không suy đoán kết quả và phải bảo đảm phiên GPU có thể bắt đầu từ một commit sạch.
+- **Kết quả** — Nối backend CUDA vào `pls_dot_product`, thêm tham số thread/block và các số đo cấp phát, H2D, reduction, toàn bộ lời gọi từ dữ liệu host, D2H, đồng bộ scalar cùng peak device memory. Mở rộng runner cho CUDA, khóa bốn campaign L4/A100 gồm 4 ca validation và 15 cấu hình chính mỗi GPU, thêm Compute Sanitizer riêng cho tích vô hướng và runbook quy định thứ tự preflight, build, CTest, sanitizer, validation, benchmark, checksum và dừng Studio. Ba độ dài chính là `2^20`, `2^24`, `2^26`; mỗi cấu hình chạy một warm-up và năm measurement với 64/128/256/512 thread mỗi block.
+- **Phần đã sử dụng** — Giao diện và mã CUDA tích vô hướng, ứng dụng `pls_dot_product`, CMake ứng dụng, `run_dot_product.py`, test CUDA/runner, bốn cấu hình `dot-product-lightning-{l4,a100}-{validation,main}.json`, script `gpu_sanitize_dot_product.sh`, tài liệu CUDA, runbook GPU và README.
+- **Chỉnh sửa của nhóm** — GPU chưa được bật trong bước này. L4 được chọn làm điểm chạy đầu tiên; A100 được chuẩn bị như phép so sánh tùy chọn. Efficiency không được tính từ số CUDA thread; `d2h_ms` và `scalar_sync_ms` cùng đo lần lấy scalar cuối nên không được cộng như hai pha độc lập.
+- **Kiểm chứng** — Local chạy `py_compile`, kiểm tra cú pháp bốn JSON, `bash -n`, `tests/benchmark_runner_test.py` và `git diff --check`; tất cả đạt. Test xác nhận đúng 4/15 cấu hình cho mỗi GPU, config ID duy nhất, lệnh giữ thread/block và loại kích thước block không phải lũy thừa hai. CMake CPU không-CUDA cấu hình/build thành công bằng Unix Makefiles; smoke test `n=17` và `n=2^20` trả `success`, sai số tuyệt đối 0. Local không có `nvcc` hoặc GPU nên build CUDA, CTest CUDA, Compute Sanitizer và số liệu hiệu năng vẫn là cổng bắt buộc sau khi bật Studio.
+- **Commit/issue liên quan** — lastest commit - prepare GPU dot product benchmark
 
 
 

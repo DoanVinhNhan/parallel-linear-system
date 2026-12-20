@@ -62,6 +62,9 @@ if(PLS_ENABLE_CUDA)
       pls::cholesky_cuda
   )
   target_compile_definitions(pls_solve PRIVATE PLS_HAS_CUDA=1)
+
+  target_link_libraries(pls_dot_product PRIVATE pls::dot_product_cuda)
+  target_compile_definitions(pls_dot_product PRIVATE PLS_HAS_CUDA=1)
 endif()
 
 target_compile_features(pls_solve PRIVATE cxx_std_17)

@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "campaign_id": "dot-product-lightning-a100-main-v1",
+  "provider": "lightning-dot-product-gpu",
+  "environment_id": "lightning-a100-80gb",
+  "result_class": "verified",
+  "require_clean_worktree": true,
+  "required_commit": null,
+  "planning_note": "Repeat the L4 launch-size matrix on A100. Keep every launch size so the hardware comparison does not assume that the L4 winner is also the A100 winner.",
+  "warmups": 1,
+  "repetitions": 5,
+  "input_generator": "periodic-positive-int-v1",
+  "binaries": {
+    "sequential": "build/cuda-a100-release/apps/pls_dot_product",
+    "cuda": "build/cuda-a100-release/apps/pls_dot_product"
+  },
+  "build_presets": [
+    "cuda-a100-release"
+  ],
+  "experiments": [
+    {
+      "vector_lengths": [
+        1048576,
+        16777216,
+        67108864
+      ],
+      "backends": [
+        {
+          "name": "sequential",
+          "threads": [
+            1
+          ]
+        },
+        {
+          "name": "cuda",
+          "threads": [
+            1
+          ],
+          "threads_per_block": [
+            64,
+            128,
+            256,
+            512
+          ]
+        }
+      ],
+      "accepted_statuses": [
+        "success"
+      ]
+    }
+  ]
+}

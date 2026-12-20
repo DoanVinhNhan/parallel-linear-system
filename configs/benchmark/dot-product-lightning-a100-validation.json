@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "campaign_id": "dot-product-lightning-a100-validation-v1",
+  "provider": "lightning-dot-product-gpu",
+  "environment_id": "lightning-a100-80gb",
+  "result_class": "scratch",
+  "require_clean_worktree": true,
+  "required_commit": null,
+  "planning_note": "Gate the standalone CUDA dot product on a remainder size and a representative size before the verified campaign.",
+  "warmups": 1,
+  "repetitions": 1,
+  "input_generator": "periodic-positive-int-v1",
+  "binaries": {
+    "sequential": "build/cuda-a100-release/apps/pls_dot_product",
+    "cuda": "build/cuda-a100-release/apps/pls_dot_product"
+  },
+  "build_presets": [
+    "cuda-a100-release"
+  ],
+  "experiments": [
+    {
+      "vector_lengths": [
+        17,
+        1048576
+      ],
+      "backends": [
+        {
+          "name": "sequential",
+          "threads": [
+            1
+          ]
+        },
+        {
+          "name": "cuda",
+          "threads": [
+            1
+          ],
+          "threads_per_block": [
+            128
+          ]
+        }
+      ],
+      "accepted_statuses": [
+        "success"
+      ]
+    }
+  ]
+}

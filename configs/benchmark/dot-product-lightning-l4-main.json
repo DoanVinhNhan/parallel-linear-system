@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "campaign_id": "dot-product-lightning-l4-main-v1",
+  "provider": "lightning-dot-product-gpu",
+  "environment_id": "lightning-l4",
+  "result_class": "verified",
+  "require_clean_worktree": true,
+  "required_commit": null,
+  "planning_note": "Measure a same-host sequential baseline and CUDA reduction with four launch sizes. CUDA efficiency is not computed from thread count; compare solve and end-to-end speedup, throughput and transfer shares.",
+  "warmups": 1,
+  "repetitions": 5,
+  "input_generator": "periodic-positive-int-v1",
+  "binaries": {
+    "sequential": "build/cuda-release/apps/pls_dot_product",
+    "cuda": "build/cuda-release/apps/pls_dot_product"
+  },
+  "build_presets": [
+    "cuda-release"
+  ],
+  "experiments": [
+    {
+      "vector_lengths": [
+        1048576,
+        16777216,
+        67108864
+      ],
+      "backends": [
+        {
+          "name": "sequential",
+          "threads": [
+            1
+          ]
+        },
+        {
+          "name": "cuda",
+          "threads": [
+            1
+          ],
+          "threads_per_block": [
+            64,
+            128,
+            256,
+            512
+          ]
+        }
+      ],
+      "accepted_statuses": [
+        "success"
+      ]
+    }
+  ]
+}

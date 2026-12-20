@@ -15,8 +15,18 @@ namespace pls::dot_product {
 #endif
 
 #ifdef PLS_HAS_CUDA
+struct CudaMetrics {
+  double solve_ms{0.0};
+  double allocation_ms{0.0};
+  double h2d_ms{0.0};
+  double d2h_ms{0.0};
+  double scalar_sync_ms{0.0};
+  std::size_t peak_device_bytes{0};
+};
+
 [[nodiscard]] double cuda(const Vector& left, const Vector& right,
-                          std::size_t threads_per_block = 256);
+                          std::size_t threads_per_block = 256,
+                          CudaMetrics* metrics = nullptr);
 #endif
 
 #ifdef PLS_HAS_MPI
