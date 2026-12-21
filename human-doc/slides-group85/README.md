@@ -13,8 +13,8 @@ khảo và bản PDF để có thể biên dịch lại trực tiếp từ repos
 - `fami-logo.png`: logo của template khoa.
 - `main.pdf`: PDF sinh trực tiếp khi biên dịch.
 - `nhom-85-giai-he-tuyen-tinh-song-song.pdf` là bản dùng để nộp hoặc trình chiếu.
-- Bản `nhom-29-giai-he-tuyen-tinh-song-song.pdf` giữ đường dẫn cũ để các liên kết
-  góp ý vẫn mở được cùng nội dung.
+- `nhom-29-giai-he-tuyen-tinh-song-song.pdf` là bản sao giữ tên tệp cũ.
+  Các liên kết góp ý cần trỏ tới thư mục `human-doc/slides-group85/`.
 
 ## Biên dịch
 

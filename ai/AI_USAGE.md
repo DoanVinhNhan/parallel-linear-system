@@ -468,7 +468,20 @@ Nhật ký ghi nhận các lượt trao đổi về chọn đề tài và lập 
 - **Kiểm chứng** — Đối chiếu 339 giá trị trong bảng với `results/verified/`, kiểm tra số lần lặp trong `raw.jsonl` và xem các trang đã sửa. `latexmk` xác nhận PDF cập nhật, `cmp` xác nhận hai bản PDF giống nhau. Không chạy lại benchmark.
 - **Bổ sung ngày 21/12/2026** — Theo yêu cầu của nhóm, đổi số nhóm từ 29 thành 85 trên bìa, chân trang, trang cảm ơn và thông tin tác giả PDF. Thay dòng nội dung trên bìa bằng thông tin giảng viên hướng dẫn và thêm tên, mã số của hai thành viên theo danh sách nhóm cung cấp. Bản nộp mang tên `nhom-85-giai-he-tuyen-tinh-song-song.pdf`. Giữ đường dẫn cũ cho các góp ý đã có.
 - **Kiểm chứng bổ sung** — Biên dịch lại bằng `latexmk`, xem trang bìa và trang cảm ơn. Đối chiếu văn bản cả 72 trang với bản trước, xác nhận tên và mã số trên bìa, kiểm tra nội dung từ trang 2 đến trang 72 chỉ đổi số nhóm. Hai bản xuất trùng với `main.pdf` theo `cmp`.
-- **Commit/issue liên quan** — `424d87f` (refine group 29 slides on parallel CG and solver efficiency), lastest commit - update group 85 slide cover with advisor and team members
+- **Commit/issue liên quan** — `424d87f` (refine group 29 slides on parallel CG and solver efficiency), `a84ad80` (update group 85 slide cover with advisor and team members).
+
+## 36. Đổi tên thư mục slide Nhóm 85
+
+- **Thời gian** — 21/12/2026.
+- **Người sử dụng** — Đoàn Vĩnh Nhân.
+- **Công cụ/mô hình** — Codex.
+- **Mục đích** — Đồng bộ tên thư mục với số nhóm trên bản trình chiếu.
+- **Prompt chính hoặc bản tóm tắt** — Tăng cỡ chữ thông tin trên bìa, đổi tên thư mục thành `slides-group85`, commit và đẩy lên GitHub với thông điệp đã chỉ định.
+- **Kết quả** — Chuyển toàn bộ dự án Beamer sang `human-doc/slides-group85/`. Cỡ chữ học phần, giảng viên và thành viên trên bìa tăng từ 8 lên 11 pt.
+- **Phần đã sử dụng** — Nguồn LaTeX, tài nguyên, hướng dẫn biên dịch và các bản PDF trong thư mục mới.
+- **Chỉnh sửa của nhóm** — Giữ tên các tệp PDF hiện có. Bản nộp là `nhom-85-giai-he-tuyen-tinh-song-song.pdf`.
+- **Kiểm chứng** — So sánh văn bản 72 trang trước và sau khi tăng cỡ chữ. Tại thư mục mới, `latexmk` xác nhận bản biên dịch đã cập nhật, `pdfinfo` xác nhận tác giả Nhóm 85 và `cmp` xác nhận các bản xuất trùng nhau.
+- **Commit/issue liên quan** — lastest commit - change directory name cause mistake
 
 ## Mẫu cho phiên tiếp theo
 
