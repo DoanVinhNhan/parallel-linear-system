@@ -481,7 +481,7 @@ Nhật ký ghi nhận các lượt trao đổi về chọn đề tài và lập 
 - **Phần đã sử dụng** — Nguồn LaTeX, tài nguyên, hướng dẫn biên dịch và các bản PDF trong thư mục mới.
 - **Chỉnh sửa của nhóm** — Giữ tên các tệp PDF hiện có. Bản nộp là `nhom-85-giai-he-tuyen-tinh-song-song.pdf`.
 - **Kiểm chứng** — So sánh văn bản 72 trang trước và sau khi tăng cỡ chữ. Tại thư mục mới, `latexmk` xác nhận bản biên dịch đã cập nhật, `pdfinfo` xác nhận tác giả Nhóm 85 và `cmp` xác nhận các bản xuất trùng nhau.
-- **Commit/issue liên quan** — lastest commit - change directory name cause mistake
+- **Commit/issue liên quan** — `a95543a`.
 
 
 ## 37. Rà soát và cập nhật cấu trúc báo cáo
@@ -495,9 +495,7 @@ Nhật ký ghi nhận các lượt trao đổi về chọn đề tài và lập 
 - **Phần được sử dụng:** Cấu trúc mục lục, mô tả nội dung từng mục, liên hệ với checklist và bảng phân công.
 - **Quyết định của người sử dụng:** Thống nhất khung báo cáo 5 chương và phân công theo nội dung phụ trách. Giữ nguyên checklist 16 bước.
 - **Kiểm chứng:** Cấu trúc mới đã được thống nhất. Cần đối chiếu nội dung báo cáo với mã nguồn, log thực nghiệm và tài liệu tham khảo trong quá trình viết. Lần trao đổi này không tạo kết quả thực nghiệm mới.
-- **Commit/issue liên quan** — `lastest commit - prepare enviroment`.
-
-lastest commit - Update report outline and AI documentation
+- **Commit/issue liên quan** — `d39eb2e`.
 
 ## Mẫu cho phiên tiếp theo
 
