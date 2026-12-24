@@ -483,6 +483,22 @@ Nhật ký ghi nhận các lượt trao đổi về chọn đề tài và lập 
 - **Kiểm chứng** — So sánh văn bản 72 trang trước và sau khi tăng cỡ chữ. Tại thư mục mới, `latexmk` xác nhận bản biên dịch đã cập nhật, `pdfinfo` xác nhận tác giả Nhóm 85 và `cmp` xác nhận các bản xuất trùng nhau.
 - **Commit/issue liên quan** — lastest commit - change directory name cause mistake
 
+
+## 37. Rà soát và cập nhật cấu trúc báo cáo
+
+- **Thời gian:** 24/12/2026.
+- **Người sử dụng:** Đặng Thị Thùy Dương.
+- **Công cụ/mô hình:** ChatGPT (GPT-6.2).
+- **Mục đích:** Tham khảo cách tổ chức báo cáo phù hợp với phạm vi triển khai thực tế của đồ án và hạn chế nội dung trùng lặp.
+- **Nội dung trao đổi với AI:** Rà soát khung báo cáo 7 chương, xem xét các mục có thể gộp, phân biệt phần lý thuyết, thiết kế PCAM, cài đặt và thực nghiệm. Tham khảo phương án phân công giữa hai thành viên.
+- **Kết quả hỗ trợ:** AI đề xuất khung 5 chương và hỗ trợ soạn bản cập nhật `human-doc/outline_table.md` theo cấu trúc đã thống nhất.
+- **Phần được sử dụng:** Cấu trúc mục lục, mô tả nội dung từng mục, liên hệ với checklist và bảng phân công.
+- **Quyết định của người sử dụng:** Thống nhất khung báo cáo 5 chương và phân công theo nội dung phụ trách. Giữ nguyên checklist 16 bước.
+- **Kiểm chứng:** Cấu trúc mới đã được thống nhất. Cần đối chiếu nội dung báo cáo với mã nguồn, log thực nghiệm và tài liệu tham khảo trong quá trình viết. Lần trao đổi này không tạo kết quả thực nghiệm mới.
+- **Commit/issue liên quan** — `lastest commit - prepare enviroment`.
+
+lastest commit - Update report outline and AI documentation
+
 ## Mẫu cho phiên tiếp theo
 
 - **Thời gian** — [ĐIỀN].
